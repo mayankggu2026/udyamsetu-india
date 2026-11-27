@@ -199,6 +199,7 @@ function buildRuleBasedAdvisory(
 ): string {
   const ruleOverride = evaluateAdvisorRuleOverride({
     question: String(body.question || ""),
+    languageCode: body.languageCode,
     profile: body.profile,
     statePolicy: body.statePolicy,
     stackingSummary: body.stackingSummary,
@@ -1234,6 +1235,7 @@ Rules:
     // DETERMINISTIC PRE-AI RULE CHECK (MUST OVERRIDE MODEL SO IT NEVER CONTRADICTS APP RULES)
     const ruleOverride = evaluateAdvisorRuleOverride({
       question: String(question),
+      languageCode: effectiveLang.code,
       profile,
       statePolicy,
       stackingSummary,
@@ -1401,6 +1403,7 @@ Entrepreneur's Question (Answer strictly in ${effectiveLang.name} / ${effectiveL
     // DETERMINISTIC PRE-AI RULE CHECK (OVERRIDES MODEL ON HARD SCHEME RULES)
     const ruleOverride = evaluateAdvisorRuleOverride({
       question: String(message),
+      languageCode: effectiveLang.code,
       profile,
       statePolicy,
       stackingSummary,

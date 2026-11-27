@@ -1,3 +1,4 @@
+import { freeRegistrationAnswer, preSanctionMachineryAnswer, toRuleLang } from '../data/advisorRuleTranslations';
 import {
   ADVISOR_CONFIRMATION_FOOTER,
   DEFAULT_SCHEME_RULES,
@@ -8,6 +9,8 @@ import {
 
 export interface AdvisorRuleContext {
   question: string;
+  /** Selected app language (e.g. 'hi', 'mr'). Hindi and Marathi get translated rule answers. */
+  languageCode?: string;
   profile?: {
     enterpriseName?: string;
     tier?: string;
@@ -121,7 +124,21 @@ export function evaluateAdvisorRuleOverride(ctx: AdvisorRuleContext): AdvisorRul
     ((mentionsPmegp && (mentionsStateSubsidy || /pmfme|cmegp|second\s+subsidy|another\s+subsidy/i.test(lower))) ||
       /same\s+machin|two\s+capital\s+subsid/i.test(lower));
 
+  const ruleLang = toRuleLang(ctx.languageCode);
+
   if (mentionsAlreadyBought && (mentionsPmegp || mentionsMachinery)) {
+    if (ruleLang) {
+      return {
+        matched: true,
+        ruleId: 'pre_sanction_machinery',
+        verdict: 'No',
+        answer: preSanctionMachineryAnswer(ruleLang, {
+          alsoStateOrDoubleDip: mentionsDoubleDip || mentionsStateSubsidy,
+          nodalAgency,
+          statePolicyName,
+        }),
+      };
+    }
     const reasons: string[] = [
       '1. Machinery bought before bank loan sanction and subsidy approval is NOT eligible under PMEGP — under scheme rules, the lending bank must pay the GST machinery vendor directly via RTGS after sanction.',
       '2. PMEGP is strictly for new units before capital expenditure; it does not reimburse already-purchased machinery paid with your own cash.',
@@ -218,6 +235,15 @@ export function evaluateAdvisorRuleOverride(ctx: AdvisorRuleContext): AdvisorRul
     /(?:agent|broker|consultant|middleman|pay\s+(?:₹|rs\.?|fee|money|commission)|charges?|paid\s+website|fake\s+portal)/i.test(
       lower
     ) && /\b(?:udyam|gst|gstin|pmegp|msme\s+registration)\b/i.test(lower);
+
+  if (mentionsAgentFee && ruleLang) {
+    return {
+      matched: true,
+      ruleId: 'free_registration_agent_fee',
+      verdict: 'No',
+      answer: freeRegistrationAnswer(ruleLang),
+    };
+  }
 
   if (mentionsAgentFee) {
     return {

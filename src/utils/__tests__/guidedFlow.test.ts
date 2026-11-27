@@ -113,3 +113,41 @@ describe('voice fallback for Marathi on machines without a Marathi voice', () =>
     expect(pickSameScriptFallbackVoice([{ name: 'x', lang: 'en-IN' }], 'mr-IN')).toBeNull();
   });
 });
+
+import { evaluateAdvisorRuleOverride } from '../advisorRules';
+import { JUDGE_DEMO_ADVISOR_QUESTION_EN, JUDGE_DEMO_PROFILE } from '../../data/voiceHomeCopy';
+
+describe('advisor rule answers follow the selected language', () => {
+  const ctx = { question: JUDGE_DEMO_ADVISOR_QUESTION_EN, profile: JUDGE_DEMO_PROFILE } as any;
+
+  it('answers the judge-demo question in Marathi when Marathi is selected', () => {
+    const r = evaluateAdvisorRuleOverride({ ...ctx, languageCode: 'mr' });
+    expect(r.ruleId).toBe('pre_sanction_machinery');
+    expect(r.answer).toMatch(/^नाही\./);
+    expect(r.answer).toContain('दुहेरी लाभ नाही');
+    expect(r.answer).not.toMatch(/\bYou cannot claim\b/);
+  });
+
+  it('answers in Hindi when Hindi is selected', () => {
+    const r = evaluateAdvisorRuleOverride({ ...ctx, languageCode: 'hi' });
+    expect(r.answer).toMatch(/^नहीं।/);
+    expect(r.verdict).toBe('No');
+  });
+
+  it('keeps English unchanged when no language or English is selected', () => {
+    for (const code of [undefined, 'en']) {
+      const r = evaluateAdvisorRuleOverride({ ...ctx, languageCode: code });
+      expect(r.answer).toMatch(/^No\. You cannot claim PMEGP/);
+    }
+  });
+
+  it('translates the free-registration warning too', () => {
+    const r = evaluateAdvisorRuleOverride({
+      question: 'Should I pay an agent 2000 rupees for Udyam registration?',
+      languageCode: 'hi',
+    } as any);
+    expect(r.ruleId).toBe('free_registration_agent_fee');
+    expect(r.answer).toContain('₹0');
+    expect(r.answer).toContain('udyamregistration.gov.in');
+  });
+});

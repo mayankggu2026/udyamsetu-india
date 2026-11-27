@@ -265,6 +265,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
             statePolicy,
             stackingSummary,
             schemeRules,
+            languageCode: activeLangCode,
             languageName: activeLangInfo.englishName,
             nativeName: activeLangInfo.nativeName,
             script: activeLangInfo.script,
