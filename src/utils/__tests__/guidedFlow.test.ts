@@ -93,3 +93,23 @@ describe('repair businesses are services, shops are retail', () => {
     expect(parseProfileVoiceCommand(spoken, base).updatedProfile.sector).toBe(sector);
   });
 });
+
+import { pickSameScriptFallbackVoice } from '../speech';
+
+describe('voice fallback for Marathi on machines without a Marathi voice', () => {
+  const windowsChromeVoices = [
+    { name: 'Microsoft Ravi - English (India)', lang: 'en-IN' },
+    { name: 'Microsoft Heera - English (India)', lang: 'en-IN' },
+    { name: 'Google हिन्दी', lang: 'hi-IN' },
+  ];
+  it('uses the Hindi voice for Marathi, not an English voice', () => {
+    expect(pickSameScriptFallbackVoice(windowsChromeVoices, 'mr-IN')?.name).toBe('Google हिन्दी');
+  });
+  it('does not touch languages with a different script', () => {
+    expect(pickSameScriptFallbackVoice(windowsChromeVoices, 'ta-IN')).toBeNull();
+    expect(pickSameScriptFallbackVoice(windowsChromeVoices, 'en-IN')).toBeNull();
+  });
+  it('returns null when no Hindi voice exists', () => {
+    expect(pickSameScriptFallbackVoice([{ name: 'x', lang: 'en-IN' }], 'mr-IN')).toBeNull();
+  });
+});

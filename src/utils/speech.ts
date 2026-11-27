@@ -141,6 +141,26 @@ export function stopSpeech(): void {
   }
 }
 
+/** Languages written in Devanagari, like Hindi. */
+const DEVANAGARI_LANG_PREFIXES = ['mr', 'ne', 'sa', 'kok', 'mai', 'doi', 'brx'];
+
+/**
+ * When the browser has no voice for a Devanagari language (common for Marathi on
+ * Windows), return a Hindi voice, which can read the same script. Otherwise null.
+ */
+export function pickSameScriptFallbackVoice<T extends { lang: string }>(
+  voices: T[],
+  speechLang: string
+): T | null {
+  const prefix = speechLang.split('-')[0].toLowerCase();
+  if (!DEVANAGARI_LANG_PREFIXES.includes(prefix)) return null;
+  return (
+    voices.find((v) => v.lang.toLowerCase() === 'hi-in') ??
+    voices.find((v) => v.lang.toLowerCase().startsWith('hi')) ??
+    null
+  );
+}
+
 export function speakText(
   text: string,
   speechLang: string,
@@ -194,6 +214,10 @@ export function speakText(
       v.lang.toLowerCase().startsWith((speechLang || 'en-IN').toLowerCase())
     );
     const prefixVoice = voices.find((v) => v.lang.toLowerCase().startsWith(langPrefix));
+    // Marathi, Nepali, Sanskrit, Konkani etc. share the Devanagari script with Hindi.
+    // Most Windows/Chrome machines have no Marathi voice; a Hindi voice reads it
+    // understandably, while an English (India) voice cannot read the script at all.
+    const sameScriptVoice = pickSameScriptFallbackVoice(voices, speechLang || 'en-IN');
     const indianFallback = voices.find((v) => v.lang.toLowerCase().endsWith('-in'));
 
     const utterance = new SpeechSynthesisUtterance(cleanText);
@@ -203,7 +227,10 @@ export function speakText(
 
     if (exactVoice) utterance.voice = exactVoice;
     else if (prefixVoice) utterance.voice = prefixVoice;
-    else if (indianFallback) utterance.voice = indianFallback;
+    else if (sameScriptVoice) {
+      utterance.voice = sameScriptVoice;
+      utterance.lang = sameScriptVoice.lang;
+    } else if (indianFallback) utterance.voice = indianFallback;
 
     activeUtterance = utterance;
 
