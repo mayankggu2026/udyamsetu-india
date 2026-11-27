@@ -1,0 +1,348 @@
+import {
+  ADVISOR_CONFIRMATION_FOOTER,
+  DEFAULT_SCHEME_RULES,
+  getGstThresholdForState,
+  INDICATIVE_VERIFY_NOTICE,
+  SchemeRuleParameters,
+} from '../data/schemeRules';
+
+export interface AdvisorRuleContext {
+  question: string;
+  profile?: {
+    enterpriseName?: string;
+    tier?: string;
+    sector?: string;
+    category?: string;
+    zone?: string;
+    ownership?: string;
+    stateCode?: string;
+    fixedCapexLakhs?: number;
+    workingCapitalLakhs?: number;
+    projectedYear1SalesLakhs?: number;
+  };
+  statePolicy?: {
+    code?: string;
+    name?: string;
+    policyName?: string;
+    nodalAgency?: string;
+    nodalPortal?: string;
+    cisPercentGeneral?: number;
+    cisPercentSpecial?: number;
+    interestSubsidyPercent?: number;
+    sgstReimbursementPercent?: number;
+  };
+  stackingSummary?: {
+    centralCapitalSubsidyLakhs?: number;
+    stateCapitalSubsidyLakhs?: number;
+    effectiveCapitalSubsidyLakhs?: number;
+    totalFiveYearRevenueBenefitLakhs?: number;
+    totalBankExposureLakhs?: number;
+    ownEquityLakhs?: number;
+    promoterContributionPercent?: number;
+    cgtmseCoveragePercent?: number;
+    effectiveMonthlyEmiInr?: number;
+    nominalMonthlyEmiInr?: number;
+  };
+  schemeRules?: SchemeRuleParameters;
+}
+
+export interface AdvisorRuleMatch {
+  matched: boolean;
+  ruleId?:
+    | 'pre_sanction_machinery'
+    | 'pmegp_expansion_existing_unit'
+    | 'double_dip_capital_subsidy'
+    | 'free_registration_agent_fee'
+    | 'gst_threshold_check';
+  verdict?: 'Yes' | 'No' | 'Depends';
+  answer?: string;
+}
+
+export function ensureAdvisorFooter(text: string): string {
+  const trimmed = (text || '').trim();
+  if (!trimmed) {
+    return ADVISOR_CONFIRMATION_FOOTER;
+  }
+  const normalized = trimmed.toLowerCase();
+  if (normalized.includes('confirm with your district industries centre or bank before paying anything')) {
+    return trimmed;
+  }
+  return `${trimmed}\n\n${ADVISOR_CONFIRMATION_FOOTER}`;
+}
+
+function extractSalesLakhsFromQuestion(question: string): number | null {
+  const lower = question.toLowerCase().replace(/,/g, '');
+  // Match "30 lakh", "₹30L", "30 lakhs", "30 lac", "30l"
+  const lakhMatch = lower.match(/(?:₹|rs\.?\s*)?(\d+(?:\.\d+)?)\s*(?:lakhs?|lacs?|l\b)/i);
+  if (lakhMatch) {
+    const num = Number(lakhMatch[1]);
+    if (Number.isFinite(num) && num > 0) return num;
+  }
+  // Match "1.5 crore", "2 cr"
+  const croreMatch = lower.match(/(?:₹|rs\.?\s*)?(\d+(?:\.\d+)?)\s*(?:crores?|cr\b)/i);
+  if (croreMatch) {
+    const num = Number(croreMatch[1]);
+    if (Number.isFinite(num) && num > 0) return Number((num * 100).toFixed(2));
+  }
+  return null;
+}
+
+/**
+ * Runs deterministic MSME scheme compliance guardrails BEFORE the AI model answers.
+ * Overrides the AI model whenever the user asks about hard statutory / scheme rules
+ * so the advisor never contradicts UdyamSetu's rules or calculations.
+ */
+export function evaluateAdvisorRuleOverride(ctx: AdvisorRuleContext): AdvisorRuleMatch {
+  const q = (ctx.question || '').trim();
+  if (!q) return { matched: false };
+
+  const lower = q.toLowerCase();
+  const stateCode = ctx.statePolicy?.code || ctx.profile?.stateCode || 'IN';
+  const stateName = ctx.statePolicy?.name || 'your state';
+  const statePolicyName = ctx.statePolicy?.policyName || `${stateName} State Industrial Policy`;
+  const nodalAgency = ctx.statePolicy?.nodalAgency || 'District Industries Centre (DIC)';
+  const rules = ctx.schemeRules ?? DEFAULT_SCHEME_RULES;
+
+  const mentionsPmegp = /\bpmegp\b|prime minister'?s? employment|margin money/i.test(lower);
+  const mentionsStateSubsidy = /state\s*(?:capital\s*)?subsidy|state\s*cis|\bcis\b|state\s*grant|state\s*scheme/i.test(lower);
+  const mentionsMachinery = /machin|equipment|mill|plant|setup|asset|boiler|lathe|loom|cnc/i.test(lower);
+
+  // RULE 1: Machinery bought BEFORE bank loan sanction / subsidy approval is NOT eligible for PMEGP
+  const mentionsAlreadyBought =
+    /already\s+(?:bought|purchased|paid|ordered|installed|procured)|bought\s+(?:my|the|a|some)?[^.?]{0,40}(?:last\s+(?:month|week|year)|yesterday|earlier|before|with\s+my\s+own\s+money|from\s+own\s+funds|in\s+cash)|purchased\s+before\s+(?:sanction|loan|approval)|own\s+money[^.?]{0,30}(?:bought|purchased)|bought[^.?]{0,30}(?:own\s+money|cash)/i.test(
+      lower
+    );
+
+  // RULE 3: Double-dipping two capital subsidies on the same machine
+  const mentionsDoubleDip =
+    /(?:both|also|together|same\s+machine|same\s+machinery|two\s+(?:capital\s+)?subsid|double[\s-]?dip|stack\s+pmegp\s+(?:and|with)\s+(?:state\s+cis|pmfme|state\s+capital))/.test(
+      lower
+    ) &&
+    ((mentionsPmegp && (mentionsStateSubsidy || /pmfme|cmegp|second\s+subsidy|another\s+subsidy/i.test(lower))) ||
+      /same\s+machin|two\s+capital\s+subsid/i.test(lower));
+
+  if (mentionsAlreadyBought && (mentionsPmegp || mentionsMachinery)) {
+    const reasons: string[] = [
+      '1. Machinery bought before bank loan sanction and subsidy approval is NOT eligible under PMEGP — under scheme rules, the lending bank must pay the GST machinery vendor directly via RTGS after sanction.',
+      '2. PMEGP is strictly for new units before capital expenditure; it does not reimburse already-purchased machinery paid with your own cash.',
+    ];
+    if (mentionsDoubleDip || mentionsStateSubsidy) {
+      reasons.push(
+        '3. No double-dipping: the same machine cannot receive two capital subsidies (such as PMEGP + State Capital Investment Subsidy) for the same asset cost.'
+      );
+    }
+
+    const nextStep = mentionsStateSubsidy
+      ? `Next best step: Do not apply for PMEGP on the already-purchased machine. Check with ${nodalAgency} whether ${statePolicyName} permits a single State CIS / Interest / Power claim on valid GST tax invoices within its post-investment window, or use MUDRA / CGTMSE working capital for operations (and keep any future expansion machine unbought until bank sanction).`
+      : `Next best step: Use MUDRA or CGTMSE working capital for the current unit, and if you plan a separate eligible expansion later, collect GST Proforma Invoices and wait for bank sanction before paying any vendor.`;
+
+    return {
+      matched: true,
+      ruleId: 'pre_sanction_machinery',
+      verdict: 'No',
+      answer: ensureAdvisorFooter(
+        [
+          mentionsDoubleDip || mentionsStateSubsidy
+            ? 'No. You cannot claim PMEGP capital subsidy on machinery you already bought before bank loan sanction, and you cannot claim both PMEGP and a State capital subsidy on the same machine.'
+            : 'No. Machinery bought before bank loan sanction and subsidy approval is not eligible for PMEGP capital subsidy.',
+          '',
+          ...reasons,
+          '',
+          nextStep,
+        ].join('\n')
+      ),
+    };
+  }
+
+  // RULE 2: PMEGP is for NEW units only, not for expansion of an already-running unit
+  const mentionsExistingExpansion =
+    mentionsPmegp &&
+    /(?:expand|expansion|existing\s+(?:unit|business|factory|shop|mill)|already[\s-]+running|running\s+(?:unit|business|factory)|old\s+business|upgrade\s+my\s+(?:existing|current))/i.test(
+      lower
+    );
+
+  if (mentionsExistingExpansion) {
+    return {
+      matched: true,
+      ruleId: 'pmegp_expansion_existing_unit',
+      verdict: 'No',
+      answer: ensureAdvisorFooter(
+        [
+          'No. Regular PMEGP capital subsidy is strictly for new greenfield units, not for expanding an already-running business.',
+          '',
+          '1. Standard PMEGP margin money applies only to newly established units that have not yet started commercial production.',
+          '2. The only exception is a PMEGP 2nd Loan (up to ₹1 Cr manufacturing / ₹25L services, 15% subsidy) — and only if your existing unit was originally set up under PMEGP or MUDRA and repaid the first loan cleanly.',
+          `3. For a non-PMEGP running unit, expanding under ${statePolicyName} (expansion CIS where allowed) or CGTMSE collateral-free credit is the compliant path.`,
+          '',
+          `Next best step: Ask ${nodalAgency} if your existing unit qualifies for expansion incentives under ${statePolicyName}, or apply for a CGTMSE-backed term loan (up to ₹${rules.cgtmse.maxEligibleLoanLakhs}L) with fresh machinery proforma quotes.`,
+        ].join('\n')
+      ),
+    };
+  }
+
+  // RULE 3 (Standalone): Double-dipping two capital subsidies on the same machine
+  if (mentionsDoubleDip) {
+    const centralAmt = ctx.stackingSummary?.centralCapitalSubsidyLakhs;
+    const stateAmt = ctx.stackingSummary?.stateCapitalSubsidyLakhs;
+    const hasCalculatedBoth =
+      typeof centralAmt === 'number' &&
+      typeof stateAmt === 'number' &&
+      (centralAmt > 0 || stateAmt > 0);
+
+    const comparisonLine = hasCalculatedBoth
+      ? centralAmt >= stateAmt
+        ? `2. Based on your active UdyamSetu profile (${INDICATIVE_VERIFY_NOTICE}), Central Grant (₹${centralAmt.toFixed(2)}L) is higher than or equal to ${stateName} State CIS (₹${stateAmt.toFixed(2)}L) — so pick the Central grant as your single capital subsidy.`
+        : `2. Based on your active UdyamSetu profile (${INDICATIVE_VERIFY_NOTICE}), ${stateName} State CIS (₹${stateAmt.toFixed(2)}L) exceeds the Central grant (₹${centralAmt.toFixed(2)}L) — so pick State CIS as your single capital subsidy.`
+      : `2. Compare your calculated Central grant (PMEGP/PMFME) against ${stateName} State CIS in Step 02 (Subsidy Stacker) and claim ONLY the higher single capital grant.`;
+
+    return {
+      matched: true,
+      ruleId: 'double_dip_capital_subsidy',
+      verdict: 'No',
+      answer: ensureAdvisorFooter(
+        [
+          'No. The same machine cannot receive two capital subsidies (such as PMEGP + State CIS or PMEGP + PMFME) for the same asset cost.',
+          '',
+          '1. Central and State subsidy rules strictly prohibit double-dipping on identical Plant & Machinery invoices.',
+          comparisonLine,
+          `3. What you CAN legally stack alongside your chosen capital grant are ${stateName} revenue incentives — Interest Subsidy (${ctx.statePolicy?.interestSubsidyPercent ?? 5}% p.a.), Net SGST Reimbursement (${ctx.statePolicy?.sgstReimbursementPercent ?? 75}%), Stamp Duty Waiver, and Power Duty Relief.`,
+          '',
+          `Next best step: Select the single higher capital grant in Step 02, then apply separately for ${stateName} revenue incentives through ${nodalAgency}.`,
+        ].join('\n')
+      ),
+    };
+  }
+
+  // RULE 4: Never pay an agent/broker for free registrations (Udyam, GST, PMEGP)
+  const mentionsAgentFee =
+    /(?:agent|broker|consultant|middleman|pay\s+(?:₹|rs\.?|fee|money|commission)|charges?|paid\s+website|fake\s+portal)/i.test(
+      lower
+    ) && /\b(?:udyam|gst|gstin|pmegp|msme\s+registration)\b/i.test(lower);
+
+  if (mentionsAgentFee) {
+    return {
+      matched: true,
+      ruleId: 'free_registration_agent_fee',
+      verdict: 'No',
+      answer: ensureAdvisorFooter(
+        [
+          'No. Do not pay any agent, broker, or private website for Udyam or GST registration — both have ₹0 government fee.',
+          '',
+          '1. Official Udyam Registration is 100% free only on udyamregistration.gov.in (avoid .org/.com/.co lookalike portals charging ₹1,500–₹5,000).',
+          '2. Official GST Registration (Form REG-01) is 100% free on gst.gov.in using Aadhaar OTP.',
+          '3. PMEGP and JanSamarth portal submissions also carry ₹0 government filing fee — never promise any broker a percentage cut of your subsidy.',
+          '',
+          'Next best step: File directly on udyamregistration.gov.in and gst.gov.in, or get free/nominal assisted help at your nearest Common Service Centre (CSC) or District Industries Centre (DIC) helpdesk.',
+        ].join('\n')
+      ),
+    };
+  }
+
+  // RULE 5: GST Registration threshold query (uses configurable schemeRules.gstThresholds!)
+  const mentionsGstNeed =
+    /\bgst\b|\bgstin\b/i.test(lower) &&
+    /(?:need|require|mandatory|compulsory|threshold|limit|turnover|sales|lakh|crore|register)/i.test(lower);
+
+  if (mentionsGstNeed) {
+    const gst = getGstThresholdForState(stateCode, rules);
+    const mentionedSales = extractSalesLakhsFromQuestion(q);
+    const salesLakhs = mentionedSales ?? ctx.profile?.projectedYear1SalesLakhs ?? null;
+
+    const mentionsInterState = /inter[\s-]?state|outside\s+(?:my\s+)?state|other\s+state|export|amazon|flipkart|e[\s-]?commerce/i.test(lower);
+    const mentionsGoodsOnly = /\b(?:goods|product|flour|oil|mill|manufactur|garment|shop|retail|trading)\b/i.test(lower) && !/\bservice/i.test(lower);
+    const mentionsServicesOnly = /\b(?:service|consult|repair|salon|coaching|software|agency|clinic|catering)\b/i.test(lower) && !/\bgoods\b/i.test(lower);
+
+    let verdict: 'Yes' | 'Depends' = 'Depends';
+    let openingLine = '';
+
+    if (mentionsInterState) {
+      verdict = 'Yes';
+      openingLine = `Yes. Inter-state outward supply or e-commerce selling requires mandatory GST registration from Day 1, regardless of turnover.`;
+    } else if (salesLakhs !== null && salesLakhs >= Math.max(gst.goodsLakhs, gst.servicesLakhs)) {
+      verdict = 'Yes';
+      openingLine = `Yes. With ₹${salesLakhs} lakh annual sales in ${stateName}, you cross both the configured Goods threshold (₹${gst.goodsLakhs}L) and Services threshold (₹${gst.servicesLakhs}L).`;
+    } else if (salesLakhs !== null && salesLakhs >= gst.servicesLakhs && salesLakhs < gst.goodsLakhs) {
+      verdict = 'Depends';
+      openingLine = `Depends. At ₹${salesLakhs} lakh annual sales in ${stateName}, GST registration depends on whether you sell goods or services and whether you make inter-state sales.`;
+    } else if (salesLakhs !== null) {
+      verdict = 'Depends';
+      openingLine = `Depends. At ₹${salesLakhs} lakh annual sales in ${stateName}, you are below the intra-state Goods (₹${gst.goodsLakhs}L) and Services (₹${gst.servicesLakhs}L) limits, but GST still depends on inter-state sales and subsidy claims.`;
+    } else {
+      verdict = 'Depends';
+      openingLine = `Depends. GST registration in ${stateName} depends on your annual turnover, whether you supply goods or services, and whether you sell outside ${stateName}.`;
+    }
+
+    const clarifyingQuestion =
+      !mentionsInterState && !(mentionsGoodsOnly || mentionsServicesOnly)
+        ? `Clarifying question: Are you supplying goods or services, and will you make any inter-state sales outside ${stateName}?`
+        : !mentionsInterState
+        ? `Clarifying question: Will you sell any goods or services to buyers outside ${stateName} (inter-state)?`
+        : '';
+
+    const lines = [
+      openingLine,
+      '',
+      `1. Goods threshold (${stateName}, ${gst.isSpecialState ? 'Special Category State' : 'Standard State'}): ₹${gst.goodsLakhs} lakh/year (${
+        salesLakhs !== null
+          ? salesLakhs >= gst.goodsLakhs
+            ? `₹${salesLakhs}L is at/above ₹${gst.goodsLakhs}L → mandatory`
+            : `₹${salesLakhs}L is below ₹${gst.goodsLakhs}L for intra-state goods only`
+          : INDICATIVE_VERIFY_NOTICE
+      }).`,
+      `2. Services threshold (${stateName}): ₹${gst.servicesLakhs} lakh/year (${
+        salesLakhs !== null
+          ? salesLakhs >= gst.servicesLakhs
+            ? `₹${salesLakhs}L is at/above ₹${gst.servicesLakhs}L → mandatory for services`
+            : `₹${salesLakhs}L is below ₹${gst.servicesLakhs}L`
+          : INDICATIVE_VERIFY_NOTICE
+      }).`,
+      `3. Inter-state sales & subsidies: Any inter-state supply or e-commerce sale makes GST mandatory immediately; voluntary GST is also needed to claim 18% Input Tax Credit on machinery and ${stateName} Net SGST Reimbursement.`,
+      ...(clarifyingQuestion ? ['', clarifyingQuestion] : []),
+      '',
+      'Next best step: If GST applies (or you want SGST reimbursement / B2B ITC), register yourself for ₹0 government fee on gst.gov.in — never pay an agent for free registration.',
+    ];
+
+    return {
+      matched: true,
+      ruleId: 'gst_threshold_check',
+      verdict,
+      answer: ensureAdvisorFooter(lines.join('\n')),
+    };
+  }
+
+  return { matched: false };
+}
+
+/**
+ * Guaranteed deterministic client/server fallback when AI is unavailable or fails.
+ * Never invents numbers outside the provided profile & stacking summary.
+ */
+export function buildSafeAdvisorFallback(ctx: AdvisorRuleContext): string {
+  const ruleCheck = evaluateAdvisorRuleOverride(ctx);
+  if (ruleCheck.matched && ruleCheck.answer) {
+    return ruleCheck.answer;
+  }
+
+  const stateName = ctx.statePolicy?.name || ctx.profile?.stateCode || 'your state';
+  const policyName = ctx.statePolicy?.policyName || `${stateName} MSME Policy`;
+  const capex = ctx.profile?.fixedCapexLakhs;
+  const wc = ctx.profile?.workingCapitalLakhs;
+  const sales = ctx.profile?.projectedYear1SalesLakhs;
+  const capSub = ctx.stackingSummary?.effectiveCapitalSubsidyLakhs;
+  const revSub = ctx.stackingSummary?.totalFiveYearRevenueBenefitLakhs;
+  const bankLoan = ctx.stackingSummary?.totalBankExposureLakhs;
+  const cgtmse = ctx.stackingSummary?.cgtmseCoveragePercent;
+  const gst = getGstThresholdForState(ctx.statePolicy?.code || ctx.profile?.stateCode || 'IN', ctx.schemeRules ?? DEFAULT_SCHEME_RULES);
+
+  const lines = [
+    `Depends — here is the rule-based summary from your active UdyamSetu profile (${INDICATIVE_VERIFY_NOTICE}):`,
+    '',
+    `1. Active Profile Numbers: Capex ₹${capex ?? 0}L, Working Capital ₹${wc ?? 0}L, Projected Year-1 Sales ₹${sales ?? 0}L (${ctx.profile?.tier || 'Micro'} · ${ctx.profile?.sector || 'MSME'} · ${ctx.profile?.ownership || 'Proprietorship'}).`,
+    `2. Calculated Subsidies & Credit (${policyName}): Effective Capital Subsidy ₹${typeof capSub === 'number' ? capSub.toFixed(2) : '0.00'}L + 5-Yr State Revenue Savings ₹${typeof revSub === 'number' ? revSub.toFixed(2) : '0.00'}L; Net Bank Exposure ₹${typeof bankLoan === 'number' ? bankLoan.toFixed(2) : '0.00'}L${typeof cgtmse === 'number' && cgtmse > 0 ? ` (CGTMSE ${cgtmse}% cover)` : ''}.`,
+    `3. Key Guardrails: Do not buy machinery before bank loan sanction under PMEGP, do not claim two capital subsidies on the same machine, Udyam & GST registrations are ₹0 government fee, and ${gst.ruleLabel}.`,
+    '',
+    `Next best step: Review the "Assumptions Used" panel and take your Step 03 DPR + GST machinery quotes to ${ctx.statePolicy?.nodalAgency || 'your District Industries Centre (DIC)'} or your bank branch.`,
+  ];
+
+  return ensureAdvisorFooter(lines.join('\n'));
+}

@@ -1,0 +1,214 @@
+import type { EnterpriseProfile } from '../types/msme';
+import { normalizeIndicDigits } from './voiceProfileParser';
+
+/**
+ * Helpers for the 4-question voice flow on the home screen
+ * (idea -> place -> budget -> owner).
+ *
+ * They make sure a real user's answers replace the demo profile instead of
+ * silently inheriting it, and that the way people actually speak
+ * ("Lucknow", "dus lakh", "15 लाख") is understood.
+ */
+
+// ---------------------------------------------------------------------------
+// 1. Fresh profile for a real user
+// ---------------------------------------------------------------------------
+
+/**
+ * Starts a real user's journey from neutral values. Keeps loan assumptions
+ * (tenure, interest rate) but clears everything that belongs to the demo
+ * founder: name, existing Udyam number, GSTIN, category and sector.
+ */
+export function freshGuidedProfile(current: EnterpriseProfile): EnterpriseProfile {
+  return {
+    ...current,
+    enterpriseName: '',
+    promoterName: '',
+    existingUdyamNumber: '',
+    existingGstin: '',
+    category: 'General',
+    ownership: 'Proprietorship',
+    sector: 'Services',
+    tier: 'Micro',
+    // Conservative default; the place answer switches it to Rural when a village is mentioned.
+    zone: 'Urban / Metro',
+  };
+}
+
+// ---------------------------------------------------------------------------
+// 2. Place -> state (people usually say a city, not a state)
+// ---------------------------------------------------------------------------
+
+/** City or district (lower case, English or local script) -> state/UT code. */
+export const CITY_TO_STATE: Record<string, string> = {
+  // Uttar Pradesh
+  lucknow: 'UP', 'लखनऊ': 'UP', kanpur: 'UP', 'कानपुर': 'UP', varanasi: 'UP', banaras: 'UP', 'वाराणसी': 'UP',
+  agra: 'UP', 'आगरा': 'UP', prayagraj: 'UP', allahabad: 'UP', 'प्रयागराज': 'UP', meerut: 'UP', 'मेरठ': 'UP',
+  ghaziabad: 'UP', 'गाजियाबाद': 'UP', 'ग़ाज़ियाबाद': 'UP', noida: 'UP', 'नोएडा': 'UP', gorakhpur: 'UP', 'गोरखपुर': 'UP',
+  bareilly: 'UP', 'बरेली': 'UP', aligarh: 'UP', 'अलीगढ़': 'UP', moradabad: 'UP', 'मुरादाबाद': 'UP', jhansi: 'UP', 'झांसी': 'UP',
+  ayodhya: 'UP', 'अयोध्या': 'UP', mathura: 'UP', 'मथुरा': 'UP', saharanpur: 'UP', 'सहारनपुर': 'UP',
+  // Bihar
+  patna: 'BR', 'पटना': 'BR', gaya: 'BR', 'गया': 'BR', muzaffarpur: 'BR', 'मुजफ्फरपुर': 'BR', bhagalpur: 'BR', 'भागलपुर': 'BR',
+  darbhanga: 'BR', 'दरभंगा': 'BR', purnia: 'BR', 'पूर्णिया': 'BR',
+  // Madhya Pradesh
+  indore: 'MP', 'इंदौर': 'MP', bhopal: 'MP', 'भोपाल': 'MP', gwalior: 'MP', 'ग्वालियर': 'MP', jabalpur: 'MP', 'जबलपुर': 'MP',
+  ujjain: 'MP', 'उज्जैन': 'MP', sagar: 'MP', 'सागर': 'MP', rewa: 'MP', 'रीवा': 'MP', satna: 'MP', 'सतना': 'MP',
+  // Rajasthan
+  jaipur: 'RJ', 'जयपुर': 'RJ', jodhpur: 'RJ', 'जोधपुर': 'RJ', udaipur: 'RJ', 'उदयपुर': 'RJ', kota: 'RJ', 'कोटा': 'RJ',
+  ajmer: 'RJ', 'अजमेर': 'RJ', bikaner: 'RJ', 'बीकानेर': 'RJ', alwar: 'RJ', 'अलवर': 'RJ', bhilwara: 'RJ', 'भीलवाड़ा': 'RJ',
+  // Maharashtra
+  mumbai: 'MH', 'मुंबई': 'MH', pune: 'MH', 'पुणे': 'MH', nagpur: 'MH', 'नागपुर': 'MH', 'नागपूर': 'MH', nashik: 'MH', 'नाशिक': 'MH',
+  kolhapur: 'MH', 'कोल्हापुर': 'MH', 'कोल्हापूर': 'MH', aurangabad: 'MH', 'chhatrapati sambhajinagar': 'MH', 'औरंगाबाद': 'MH',
+  solapur: 'MH', 'सोलापुर': 'MH', 'सोलापूर': 'MH', thane: 'MH', 'ठाणे': 'MH', satara: 'MH', 'सातारा': 'MH', sangli: 'MH', 'सांगली': 'MH',
+  amravati: 'MH', 'अमरावती': 'MH', jalgaon: 'MH', 'जळगाव': 'MH', latur: 'MH', 'लातूर': 'MH', ahmednagar: 'MH', 'अहमदनगर': 'MH',
+  // Gujarat
+  ahmedabad: 'GJ', 'अहमदाबाद': 'GJ', 'અમદાવાદ': 'GJ', surat: 'GJ', 'सूरत': 'GJ', 'સુરત': 'GJ', vadodara: 'GJ', baroda: 'GJ', 'વડોદરા': 'GJ',
+  rajkot: 'GJ', 'राजकोट': 'GJ', 'રાજકોટ': 'GJ', bhavnagar: 'GJ', jamnagar: 'GJ', gandhinagar: 'GJ', anand: 'GJ',
+  // Punjab, Haryana, Delhi, Chandigarh
+  ludhiana: 'PB', 'लुधियाना': 'PB', 'ਲੁਧਿਆਣਾ': 'PB', amritsar: 'PB', 'अमृतसर': 'PB', 'ਅੰਮ੍ਰਿਤਸਰ': 'PB', jalandhar: 'PB', 'ਜਲੰਧਰ': 'PB',
+  patiala: 'PB', 'ਪਟਿਆਲਾ': 'PB', bathinda: 'PB', mohali: 'PB',
+  gurugram: 'HR', gurgaon: 'HR', 'गुरुग्राम': 'HR', faridabad: 'HR', 'फरीदाबाद': 'HR', panipat: 'HR', 'पानीपत': 'HR',
+  hisar: 'HR', 'हिसार': 'HR', karnal: 'HR', 'करनाल': 'HR', rohtak: 'HR', 'रोहतक': 'HR', ambala: 'HR', sonipat: 'HR',
+  delhi: 'DL', 'new delhi': 'DL', 'दिल्ली': 'DL', 'नई दिल्ली': 'DL', chandigarh: 'CH', 'चंडीगढ़': 'CH',
+  // Uttarakhand, Himachal, J&K
+  dehradun: 'UK', 'देहरादून': 'UK', haridwar: 'UK', 'हरिद्वार': 'UK', haldwani: 'UK', rudrapur: 'UK',
+  shimla: 'HP', 'शिमला': 'HP', mandi: 'HP', solan: 'HP', kangra: 'HP', dharamshala: 'HP',
+  srinagar: 'JK', jammu: 'JK', 'जम्मू': 'JK', leh: 'LA',
+  // Chhattisgarh, Jharkhand, Odisha, West Bengal
+  raipur: 'CG', 'रायपुर': 'CG', bilaspur: 'CG', 'बिलासपुर': 'CG', durg: 'CG', bhilai: 'CG',
+  ranchi: 'JH', 'रांची': 'JH', jamshedpur: 'JH', 'जमशेदपुर': 'JH', dhanbad: 'JH', 'धनबाद': 'JH', bokaro: 'JH',
+  bhubaneswar: 'OD', 'ଭୁବନେଶ୍ୱର': 'OD', cuttack: 'OD', 'କଟକ': 'OD', rourkela: 'OD', sambalpur: 'OD', puri: 'OD', berhampur: 'OD',
+  kolkata: 'WB', calcutta: 'WB', 'কলকাতা': 'WB', 'कोलकाता': 'WB', howrah: 'WB', 'হাওড়া': 'WB', siliguri: 'WB', 'শিলিগুড়ি': 'WB',
+  durgapur: 'WB', asansol: 'WB', kharagpur: 'WB',
+  // South
+  bengaluru: 'KA', bangalore: 'KA', 'ಬೆಂಗಳೂರು': 'KA', mysuru: 'KA', mysore: 'KA', 'ಮೈಸೂರು': 'KA', hubli: 'KA', hubballi: 'KA',
+  mangaluru: 'KA', mangalore: 'KA', belagavi: 'KA', belgaum: 'KA', davangere: 'KA', kalaburagi: 'KA',
+  chennai: 'TN', 'சென்னை': 'TN', coimbatore: 'TN', 'கோயம்புத்தூர்': 'TN', madurai: 'TN', 'மதுரை': 'TN', tiruppur: 'TN', 'திருப்பூர்': 'TN',
+  salem: 'TN', tiruchirappalli: 'TN', trichy: 'TN', erode: 'TN', vellore: 'TN', tirunelveli: 'TN',
+  hyderabad: 'TS', 'హైదరాబాద్': 'TS', warangal: 'TS', 'వరంగల్': 'TS', karimnagar: 'TS', nizamabad: 'TS', khammam: 'TS',
+  visakhapatnam: 'AP', vizag: 'AP', 'విశాఖపట్నం': 'AP', vijayawada: 'AP', 'విజయవాడ': 'AP', guntur: 'AP', tirupati: 'AP',
+  nellore: 'AP', kurnool: 'AP', kakinada: 'AP', anantapur: 'AP',
+  kochi: 'KL', cochin: 'KL', ernakulam: 'KL', 'കൊച്ചി': 'KL', thiruvananthapuram: 'KL', trivandrum: 'KL', 'തിരുവനന്തപുരം': 'KL',
+  kozhikode: 'KL', calicut: 'KL', thrissur: 'KL', kollam: 'KL', kannur: 'KL', palakkad: 'KL',
+  panaji: 'GA', margao: 'GA', 'पणजी': 'GA', puducherry: 'PY', pondicherry: 'PY',
+  // North-East
+  guwahati: 'AS', 'গুৱাহাটী': 'AS', dibrugarh: 'AS', jorhat: 'AS', silchar: 'AS', shillong: 'ML', imphal: 'MN',
+  agartala: 'TR', aizawl: 'MZ', kohima: 'NL', dimapur: 'NL', itanagar: 'AR', gangtok: 'SK',
+  'port blair': 'AN',
+};
+
+const VILLAGE_WORDS = [
+  'village', 'gaon', 'gaav', 'gav', 'gram', 'rural', 'dehat', 'taluka', 'tehsil', 'block',
+  'गांव', 'गाँव', 'गाव', 'गावात', 'ग्राम', 'देहात', 'तहसील', 'तालुका', 'গ্রাম', 'கிராமம்', 'గ్రామం', 'ગામ', 'ಗ್ರಾಮ', 'ഗ്രാമം', 'ਪਿੰਡ', 'ଗ୍ରାମ',
+];
+
+function containsWord(haystack: string, needle: string): boolean {
+  const n = needle.toLowerCase();
+  if (/^[a-z][a-z\s.-]*$/.test(n)) {
+    const escaped = n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp(`(^|[^a-z])${escaped}([^a-z]|$)`, 'i').test(haystack);
+  }
+  return haystack.includes(n);
+}
+
+function titleCase(s: string): string {
+  return /^[a-z]/.test(s) ? s.replace(/\b[a-z]/g, (c) => c.toUpperCase()) : s;
+}
+
+export interface PlaceResolution {
+  /** State/UT code found from a known city, or null if none matched. */
+  stateCode: string | null;
+  /** Canonical city/district name when a known city was mentioned. */
+  district: string | null;
+  /** True when the speaker mentioned a village / rural area. */
+  isVillage: boolean;
+}
+
+/** Finds the state from a city name said in English or a local script. */
+export function resolvePlaceFromCity(text: string): PlaceResolution {
+  const lower = normalizeIndicDigits(text).toLowerCase();
+  const isVillage = VILLAGE_WORDS.some((w) => containsWord(lower, w));
+  // Longest names first so "new delhi" wins over "delhi".
+  const entries = Object.entries(CITY_TO_STATE).sort((a, b) => b[0].length - a[0].length);
+  for (const [city, code] of entries) {
+    if (containsWord(lower, city)) {
+      return { stateCode: code, district: titleCase(city), isVillage };
+    }
+  }
+  return { stateCode: null, district: null, isVillage };
+}
+
+// ---------------------------------------------------------------------------
+// 3. Spoken budget -> lakhs
+// ---------------------------------------------------------------------------
+
+const NUMBER_WORDS: Record<string, number> = {
+  // English
+  one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+  eleven: 11, twelve: 12, fifteen: 15, twenty: 20, 'twenty five': 25, thirty: 30, forty: 40,
+  fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90, hundred: 100, half: 0.5,
+  // Hinglish (romanised Hindi)
+  ek: 1, do: 2, teen: 3, tin: 3, char: 4, chaar: 4, paanch: 5, panch: 5, chhe: 6, che: 6, chhah: 6,
+  saat: 7, sat: 7, aath: 8, ath: 8, nau: 9, das: 10, dus: 10, gyarah: 11, barah: 12, pandrah: 15,
+  bees: 20, bis: 20, pachees: 25, pachchees: 25, tees: 30, chalis: 40, chalees: 40, pachas: 50, pachaas: 50,
+  saath: 60, sattar: 70, assi: 80, nabbe: 90, sau: 100, dedh: 1.5, dhai: 2.5, adhai: 2.5,
+  // Hindi (Devanagari)
+  'एक': 1, 'दो': 2, 'तीन': 3, 'चार': 4, 'पांच': 5, 'पाँच': 5, 'छह': 6, 'छः': 6, 'सात': 7, 'आठ': 8, 'नौ': 9,
+  'दस': 10, 'ग्यारह': 11, 'बारह': 12, 'पंद्रह': 15, 'बीस': 20, 'पच्चीस': 25, 'तीस': 30, 'चालीस': 40,
+  'पचास': 50, 'साठ': 60, 'सत्तर': 70, 'अस्सी': 80, 'नब्बे': 90, 'सौ': 100, 'डेढ़': 1.5, 'ढाई': 2.5,
+  // Marathi
+  'दोन': 2, 'पाच': 5, 'सहा': 6, 'नऊ': 9, 'दहा': 10, 'वीस': 20, 'पंचवीस': 25, 'पन्नास': 50, 'शंभर': 100, 'अडीच': 2.5, 'दीड': 1.5,
+};
+
+const UNIT_MULTIPLIER_TO_LAKHS: Array<[RegExp, number]> = [
+  [/^(crore|crores|cr|karod|karor|करोड़|करोड|कोटी|কোটি|கோடி|కోట్లు|కోటి|કરોડ|ಕೋಟಿ|കോടി|ਕਰੋੜ|କୋଟି)$/i, 100],
+  [/^(lakh|lakhs|lac|lacs|laakh|lakh\.|लाख|লাখ|লক্ষ|லட்சம்|లక్షలు|లక్ష|લાખ|ಲಕ್ಷ|ലക്ഷം|ਲੱਖ|ଲକ୍ଷ)$/i, 1],
+  [/^(thousand|hazar|hazaar|hajar|हज़ार|हजार|হাজার|ஆயிரம்|వేలు|હજાર|ಸಾವಿರ|ആയിരം|ਹਜ਼ਾਰ|ହଜାର)$/i, 0.01],
+];
+
+/**
+ * Reads a spoken budget and returns it in lakhs.
+ * "25 lakh" -> 25, "dus lakh" -> 10, "15 लाख" -> 15, "1.5 crore" -> 150,
+ * "50 hazar" -> 0.5, "500000" -> 5. Returns null if no amount was said.
+ */
+export function parseSpokenAmountLakhs(text: string): number | null {
+  const cleaned = normalizeIndicDigits(text)
+    .toLowerCase()
+    .replace(/₹|rs\.?|rupees?|rupaye|रुपये|रुपए|रुपया/g, ' ')
+    .replace(/(\d),(?=\d)/g, '$1')
+    .replace(/[?!।,]/g, ' ');
+  const tokens = cleaned.split(/\s+/).filter(Boolean);
+
+  for (let i = 0; i < tokens.length; i += 1) {
+    let value: number | null = null;
+    let consumed = 1;
+    const tok = tokens[i];
+
+    if (/^\d+(\.\d+)?$/.test(tok)) {
+      value = Number(tok);
+    } else {
+      const two = `${tok} ${tokens[i + 1] ?? ''}`.trim();
+      if (NUMBER_WORDS[two] !== undefined) {
+        value = NUMBER_WORDS[two];
+        consumed = 2;
+      } else if (NUMBER_WORDS[tok] !== undefined) {
+        value = NUMBER_WORDS[tok];
+      }
+    }
+    if (value === null) continue;
+
+    // Look for a unit right after the number (skip one filler word, e.g. "25 se lakh" is rare but "25 ke" is not a unit).
+    const next = tokens[i + consumed] ?? '';
+    for (const [pattern, mult] of UNIT_MULTIPLIER_TO_LAKHS) {
+      if (pattern.test(next)) {
+        return Number((value * mult).toFixed(2));
+      }
+    }
+    // A bare word number without a unit (e.g. "do") is too ambiguous; skip it.
+    if (!/^\d/.test(tok)) continue;
+    // Bare digits: a big number is rupees, a small one is lakhs.
+    if (value >= 10000) return Number((value / 100000).toFixed(2));
+    if (value > 0 && value <= 1000) return value;
+  }
+  return null;
+}

@@ -1,0 +1,46 @@
+# Runs the app exactly as the hackathon judges will: `docker compose up`,
+# with no .env file and no API keys, then checks that the main screen loads.
+name: Docker check
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  docker-compose-up:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Make sure no real .env file is committed
+        run: test ! -f .env
+
+      - name: Start the app with docker compose (no keys)
+        run: docker compose up -d --build
+
+      - name: Check that the main screen loads
+        run: |
+          for i in $(seq 1 60); do
+            if curl -sf http://localhost:3000/ -o page.html; then break; fi
+            sleep 3
+          done
+          grep -q "UdyamSetu" page.html
+          curl -sf http://localhost:3000/api/health
+          echo "App started and main screen loaded without any API key."
+
+      - name: Show container logs if something failed
+        if: failure()
+        run: docker compose logs
+
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test

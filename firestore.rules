@@ -1,0 +1,291 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net - Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Bootstrapped Admin + /admins lookup for verified MSME domain experts
+    function isExpertAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == '18sch024.mayanksharma@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Validation Helper: AdvisorProfile
+    function isValidAdvisorProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'role', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'role', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.role in ['founder', 'advisor']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Helper: ClientDossier
+    function isValidClientDossier(data, userId, dossierId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'clientLabel', 'enterpriseName', 'promoterName',
+          'stateCode', 'district', 'zone', 'category', 'tier', 'sector',
+          'fixedCapexLakhs', 'workingCapitalLakhs', 'projectedYear1SalesLakhs',
+          'loanTenureYears', 'interestRatePercent', 'existingUdyamNumber',
+          'existingGstin', 'userMode', 'language', 'auditedDpr',
+          'verifiedDocument', 'openedLegal', 'exploredRadar',
+          'totalCombinedBenefitLakhs', 'averageDscr', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'clientLabel', 'enterpriseName', 'promoterName',
+          'stateCode', 'district', 'zone', 'category', 'tier', 'sector',
+          'fixedCapexLakhs', 'workingCapitalLakhs', 'projectedYear1SalesLakhs',
+          'loanTenureYears', 'interestRatePercent', 'existingUdyamNumber',
+          'existingGstin', 'userMode', 'language', 'auditedDpr',
+          'verifiedDocument', 'openedLegal', 'exploredRadar',
+          'totalCombinedBenefitLakhs', 'averageDscr', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == dossierId
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && data.clientLabel is string && data.clientLabel.size() >= 1 && data.clientLabel.size() <= 140
+        && data.enterpriseName is string && data.enterpriseName.size() <= 140
+        && data.promoterName is string && data.promoterName.size() <= 120
+        && data.stateCode is string && data.stateCode.size() >= 2 && data.stateCode.size() <= 10 && data.stateCode.matches('^[A-Z]{2,6}$')
+        && data.district is string && data.district.size() <= 100
+        && data.zone is string && data.zone.size() >= 1 && data.zone.size() <= 60
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 60
+        && data.tier in ['Micro', 'Small', 'Medium']
+        && data.sector is string && data.sector.size() >= 1 && data.sector.size() <= 60
+        && data.fixedCapexLakhs is number && data.fixedCapexLakhs >= 0 && data.fixedCapexLakhs <= 100000
+        && data.workingCapitalLakhs is number && data.workingCapitalLakhs >= 0 && data.workingCapitalLakhs <= 100000
+        && data.projectedYear1SalesLakhs is number && data.projectedYear1SalesLakhs >= 0 && data.projectedYear1SalesLakhs <= 1000000
+        && data.loanTenureYears is number && data.loanTenureYears >= 1 && data.loanTenureYears <= 30
+        && data.interestRatePercent is number && data.interestRatePercent >= 0 && data.interestRatePercent <= 36
+        && data.existingUdyamNumber is string && data.existingUdyamNumber.size() <= 40
+        && data.existingGstin is string && data.existingGstin.size() <= 20
+        && data.userMode in ['self', 'advisor']
+        && data.language is string && data.language.size() >= 2 && data.language.size() <= 10
+        && data.auditedDpr is bool
+        && data.verifiedDocument is bool
+        && data.openedLegal is bool
+        && data.exploredRadar is bool
+        && data.totalCombinedBenefitLakhs is number && data.totalCombinedBenefitLakhs >= 0 && data.totalCombinedBenefitLakhs <= 100000
+        && data.averageDscr is number && data.averageDscr >= 0 && data.averageDscr <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Helper: ExpertTicket
+    function isValidExpertTicket(data, ticketId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'requesterName', 'phone', 'requestType',
+          'deskCategory', 'topic', 'preferredSlot', 'preferredLanguage',
+          'stateCode', 'district', 'sector', 'notes', 'status',
+          'assignedExpertName', 'assignedExpertEmail', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'requesterName', 'phone', 'requestType',
+          'deskCategory', 'topic', 'preferredSlot', 'preferredLanguage',
+          'stateCode', 'district', 'sector', 'notes', 'status',
+          'assignedExpertName', 'assignedExpertEmail', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == ticketId
+        && isValidId(data.ownerId)
+        && data.requesterName is string && data.requesterName.size() >= 1 && data.requesterName.size() <= 120
+        && data.phone is string && data.phone.size() <= 20
+        && data.requestType in ['chat', 'callback']
+        && data.deskCategory in ['loan_subsidy', 'udyam_dic', 'licenses_noc', 'dpr_ca']
+        && data.topic is string && data.topic.size() >= 1 && data.topic.size() <= 240
+        && data.preferredSlot is string && data.preferredSlot.size() >= 1 && data.preferredSlot.size() <= 80
+        && data.preferredLanguage is string && data.preferredLanguage.size() >= 1 && data.preferredLanguage.size() <= 60
+        && data.stateCode is string && data.stateCode.size() >= 2 && data.stateCode.size() <= 10 && data.stateCode.matches('^[A-Z]{2,6}$')
+        && data.district is string && data.district.size() <= 100
+        && data.sector is string && data.sector.size() >= 1 && data.sector.size() <= 60
+        && data.notes is string && data.notes.size() <= 1200
+        && data.status in ['queued', 'connected', 'scheduled', 'resolved']
+        && data.assignedExpertName is string && data.assignedExpertName.size() <= 120
+        && data.assignedExpertEmail is string && data.assignedExpertEmail.size() <= 160
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Helper: ExpertMessage
+    function isValidExpertMessage(data, ticketId, messageId) {
+      return data.keys().hasAll([
+          'id', 'ticketId', 'ticketOwnerId', 'senderUid',
+          'senderName', 'senderRole', 'body', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ticketId', 'ticketOwnerId', 'senderUid',
+          'senderName', 'senderRole', 'body', 'createdAt'
+        ])
+        && isValidId(data.id)
+        && data.id == messageId
+        && isValidId(data.ticketId)
+        && data.ticketId == ticketId
+        && isValidId(data.ticketOwnerId)
+        && isValidId(data.senderUid)
+        && data.senderUid == request.auth.uid
+        && data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 120
+        && data.senderRole in ['founder', 'expert']
+        && data.body is string && data.body.size() >= 1 && data.body.size() <= 1500
+        && data.createdAt is timestamp;
+    }
+
+    // Admins Collection (Read-only self check; provisioned only by console/backend)
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isOwner(adminId);
+      allow list: if false;
+      allow write: if false;
+    }
+
+    // Users Collection (PII strictly isolated to owner)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isVerifiedUser()
+        && isOwner(userId)
+        && isValidAdvisorProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isVerifiedUser()
+        && isOwner(userId)
+        && isValidAdvisorProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'role', 'updatedAt']);
+      allow delete: if false;
+
+      // Client Dossiers Subcollection (Master Gate checks parent /users/{userId})
+      match /dossiers/{dossierId} {
+        allow get: if isValidId(userId) && isValidId(dossierId)
+          && isOwner(userId)
+          && existing().ownerId == request.auth.uid;
+        allow list: if isOwner(userId)
+          && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(dossierId)
+          && isVerifiedUser()
+          && isOwner(userId)
+          && isValidClientDossier(incoming(), userId, dossierId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId) && isValidId(dossierId)
+          && isVerifiedUser()
+          && isOwner(userId)
+          && isValidClientDossier(incoming(), userId, dossierId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'clientLabel', 'enterpriseName', 'promoterName',
+            'stateCode', 'district', 'zone', 'category', 'tier', 'sector',
+            'fixedCapexLakhs', 'workingCapitalLakhs', 'projectedYear1SalesLakhs',
+            'loanTenureYears', 'interestRatePercent', 'existingUdyamNumber',
+            'existingGstin', 'userMode', 'language', 'auditedDpr',
+            'verifiedDocument', 'openedLegal', 'exploredRadar',
+            'totalCombinedBenefitLakhs', 'averageDscr', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(dossierId)
+          && isVerifiedUser()
+          && isOwner(userId)
+          && existing().ownerId == request.auth.uid;
+      }
+    }
+
+    // Expert Tickets & Callback Requests (PII strictly isolated to owner or verified MSME expert/admin)
+    match /expertTickets/{ticketId} {
+      allow get: if isValidId(ticketId)
+        && isSignedIn()
+        && (existing().ownerId == request.auth.uid || isExpertAdmin());
+      allow list: if isSignedIn()
+        && (resource.data.ownerId == request.auth.uid || isExpertAdmin());
+      allow create: if isValidId(ticketId)
+        && isVerifiedUser()
+        && isValidExpertTicket(incoming(), ticketId)
+        && incoming().ownerId == request.auth.uid
+        && incoming().status == 'queued'
+        && incoming().assignedExpertName == ''
+        && incoming().assignedExpertEmail == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(ticketId)
+        && isVerifiedUser()
+        && isValidExpertTicket(incoming(), ticketId)
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && existing().status != 'resolved'
+        && (
+          (isOwner(existing().ownerId)
+            && incoming().diff(existing()).affectedKeys().hasOnly(['topic', 'preferredSlot', 'notes', 'updatedAt'])) ||
+          (isExpertAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'assignedExpertName', 'assignedExpertEmail', 'updatedAt']))
+        );
+      allow delete: if isValidId(ticketId)
+        && isVerifiedUser()
+        && (existing().ownerId == request.auth.uid || isExpertAdmin());
+
+      // Consultation Chat Messages Subcollection (Master Gate checks parent /expertTickets/{ticketId})
+      match /messages/{messageId} {
+        allow get: if isValidId(ticketId) && isValidId(messageId)
+          && isSignedIn()
+          && (
+            get(/databases/$(database)/documents/expertTickets/$(ticketId)).data.ownerId == request.auth.uid ||
+            isExpertAdmin()
+          );
+        allow list: if isSignedIn()
+          && (resource.data.ticketOwnerId == request.auth.uid || isExpertAdmin());
+        allow create: if isValidId(ticketId) && isValidId(messageId)
+          && isVerifiedUser()
+          && isValidExpertMessage(incoming(), ticketId, messageId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/expertTickets/$(ticketId))
+          && incoming().ticketOwnerId == get(/databases/$(database)/documents/expertTickets/$(ticketId)).data.ownerId
+          && (
+            (get(/databases/$(database)/documents/expertTickets/$(ticketId)).data.ownerId == request.auth.uid && incoming().senderRole == 'founder') ||
+            (isExpertAdmin() && incoming().senderRole == 'expert')
+          );
+        allow update, delete: if false;
+      }
+    }
+  }
+}

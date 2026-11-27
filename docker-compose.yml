@@ -1,0 +1,13 @@
+services:
+  app:
+    build: .
+    container_name: udyamsetu-india
+    ports:
+      - "3000:3000"
+    environment:
+      # Optional. Leave empty to run without AI; the app still opens and works with its rule engine.
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      PORT: "3000"
+      NODE_ENV: production
+    restart: unless-stopped

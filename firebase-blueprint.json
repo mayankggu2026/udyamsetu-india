@@ -1,0 +1,412 @@
+{
+  "entities": {
+    "AdvisorProfile": {
+      "title": "AdvisorProfile",
+      "description": "Authenticated founder or CSC/VLE advisor user profile stored strictly under their own UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name of the founder or advisor.",
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified Google account email.",
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["founder", "advisor"],
+          "description": "Workspace operating role."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": ["uid", "displayName", "email", "role", "createdAt", "updatedAt"]
+    },
+    "ClientDossier": {
+      "title": "ClientDossier",
+      "description": "Saved MSME enterprise profile, financial metrics, and milestone progress belonging to an authenticated user.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Dossier document ID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "UID of the owning founder or CSC advisor.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "clientLabel": {
+          "type": "string",
+          "description": "Client or unit folder label.",
+          "maxLength": 140
+        },
+        "enterpriseName": {
+          "type": "string",
+          "description": "Enterprise or MSME unit name.",
+          "maxLength": 140
+        },
+        "promoterName": {
+          "type": "string",
+          "description": "Promoter or applicant name.",
+          "maxLength": 120
+        },
+        "stateCode": {
+          "type": "string",
+          "description": "State or UT code.",
+          "maxLength": 10,
+          "pattern": "^[A-Z]{2,6}$"
+        },
+        "district": {
+          "type": "string",
+          "description": "District name.",
+          "maxLength": 100
+        },
+        "zone": {
+          "type": "string",
+          "description": "Location zone classification.",
+          "maxLength": 60
+        },
+        "category": {
+          "type": "string",
+          "description": "Applicant social/enterprise category.",
+          "maxLength": 60
+        },
+        "tier": {
+          "type": "string",
+          "enum": ["Micro", "Small", "Medium"],
+          "description": "Udyam enterprise tier."
+        },
+        "sector": {
+          "type": "string",
+          "description": "Primary MSME sector.",
+          "maxLength": 60
+        },
+        "fixedCapexLakhs": {
+          "type": "number",
+          "description": "Fixed capital expenditure in INR Lakhs."
+        },
+        "workingCapitalLakhs": {
+          "type": "number",
+          "description": "Working capital requirement in INR Lakhs."
+        },
+        "projectedYear1SalesLakhs": {
+          "type": "number",
+          "description": "Projected Year-1 gross sales in INR Lakhs."
+        },
+        "loanTenureYears": {
+          "type": "number",
+          "description": "Term loan repayment tenure in years."
+        },
+        "interestRatePercent": {
+          "type": "number",
+          "description": "Annual bank interest rate percentage."
+        },
+        "existingUdyamNumber": {
+          "type": "string",
+          "description": "Optional Udyam Registration Number.",
+          "maxLength": 40
+        },
+        "existingGstin": {
+          "type": "string",
+          "description": "Optional GSTIN.",
+          "maxLength": 20
+        },
+        "userMode": {
+          "type": "string",
+          "enum": ["self", "advisor"],
+          "description": "Operating mode for this dossier."
+        },
+        "language": {
+          "type": "string",
+          "description": "Preferred UI language code.",
+          "maxLength": 10
+        },
+        "auditedDpr": {
+          "type": "boolean",
+          "description": "Whether DPR underwriting audit was completed."
+        },
+        "verifiedDocument": {
+          "type": "boolean",
+          "description": "Whether compliance/document verification was completed."
+        },
+        "openedLegal": {
+          "type": "boolean",
+          "description": "Whether Legal Shield step was reviewed."
+        },
+        "exploredRadar": {
+          "type": "boolean",
+          "description": "Whether Policy Radar step was reviewed."
+        },
+        "totalCombinedBenefitLakhs": {
+          "type": "number",
+          "description": "Computed total stacked subsidy benefit in INR Lakhs."
+        },
+        "averageDscr": {
+          "type": "number",
+          "description": "Computed 5-year average DSCR."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "clientLabel",
+        "enterpriseName",
+        "promoterName",
+        "stateCode",
+        "district",
+        "zone",
+        "category",
+        "tier",
+        "sector",
+        "fixedCapexLakhs",
+        "workingCapitalLakhs",
+        "projectedYear1SalesLakhs",
+        "loanTenureYears",
+        "interestRatePercent",
+        "existingUdyamNumber",
+        "existingGstin",
+        "userMode",
+        "language",
+        "auditedDpr",
+        "verifiedDocument",
+        "openedLegal",
+        "exploredRadar",
+        "totalCombinedBenefitLakhs",
+        "averageDscr",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ExpertTicket": {
+      "title": "ExpertTicket",
+      "description": "MSME human expert consultation chat session or callback request submitted by a founder.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique expert ticket identifier.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "UID of the founder who created the ticket.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "requesterName": {
+          "type": "string",
+          "description": "Name of the entrepreneur or advisor requesting support.",
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "string",
+          "description": "10-digit Indian mobile/WhatsApp number for callback or optional empty string for chat-only tickets.",
+          "maxLength": 20
+        },
+        "requestType": {
+          "type": "string",
+          "enum": ["chat", "callback"],
+          "description": "Whether the user initiated a live chat session or requested a callback."
+        },
+        "deskCategory": {
+          "type": "string",
+          "enum": ["loan_subsidy", "udyam_dic", "licenses_noc", "dpr_ca"],
+          "description": "Target MSME domain expert desk."
+        },
+        "topic": {
+          "type": "string",
+          "description": "Concise issue summary.",
+          "maxLength": 240
+        },
+        "preferredSlot": {
+          "type": "string",
+          "description": "Preferred callback window.",
+          "maxLength": 80
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "description": "Preferred spoken/written language.",
+          "maxLength": 60
+        },
+        "stateCode": {
+          "type": "string",
+          "description": "Enterprise State/UT code.",
+          "maxLength": 10,
+          "pattern": "^[A-Z]{2,6}$"
+        },
+        "district": {
+          "type": "string",
+          "description": "District name.",
+          "maxLength": 100
+        },
+        "sector": {
+          "type": "string",
+          "description": "MSME business sector.",
+          "maxLength": 60
+        },
+        "notes": {
+          "type": "string",
+          "description": "Detailed context or question for the human MSME expert.",
+          "maxLength": 1200
+        },
+        "status": {
+          "type": "string",
+          "enum": ["queued", "connected", "scheduled", "resolved"],
+          "description": "Server-tracked expert assistance lifecycle status."
+        },
+        "assignedExpertName": {
+          "type": "string",
+          "description": "Name of assigned human MSME expert.",
+          "maxLength": 120
+        },
+        "assignedExpertEmail": {
+          "type": "string",
+          "description": "Verified email of assigned human MSME expert.",
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "requesterName",
+        "phone",
+        "requestType",
+        "deskCategory",
+        "topic",
+        "preferredSlot",
+        "preferredLanguage",
+        "stateCode",
+        "district",
+        "sector",
+        "notes",
+        "status",
+        "assignedExpertName",
+        "assignedExpertEmail",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ExpertMessage": {
+      "title": "ExpertMessage",
+      "description": "Immutable real-time chat message inside an ExpertTicket consultation thread.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique message identifier.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ticketId": {
+          "type": "string",
+          "description": "Parent ExpertTicket ID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ticketOwnerId": {
+          "type": "string",
+          "description": "UID of the parent ticket owner for query isolation.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderUid": {
+          "type": "string",
+          "description": "UID of message author.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderName": {
+          "type": "string",
+          "description": "Display name of message author.",
+          "maxLength": 120
+        },
+        "senderRole": {
+          "type": "string",
+          "enum": ["founder", "expert"],
+          "description": "Participant role inside the consultation."
+        },
+        "body": {
+          "type": "string",
+          "description": "Plain text chat message body.",
+          "maxLength": 1500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "ticketId",
+        "ticketOwnerId",
+        "senderUid",
+        "senderName",
+        "senderRole",
+        "body",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/AdvisorProfile" },
+      "description": "Stores isolated user profile and role preference for authenticated Google users."
+    },
+    "/users/{userId}/dossiers/{dossierId}": {
+      "schema": { "$ref": "#/entities/ClientDossier" },
+      "description": "Stores multi-client MSME enterprise dossiers owned strictly by the parent user."
+    },
+    "/expertTickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/ExpertTicket" },
+      "description": "Stores MSME founder callback requests and live human consultation sessions accessible strictly to the owning founder and verified MSME experts/admins."
+    },
+    "/expertTickets/{ticketId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ExpertMessage" },
+      "description": "Stores immutable real-time consultation chat messages bound to a parent ExpertTicket."
+    }
+  }
+}

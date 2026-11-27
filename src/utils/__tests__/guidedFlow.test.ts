@@ -1,0 +1,95 @@
+import { describe, expect, it } from 'vitest';
+import { DEMO_PRESETS } from '../../data/demoPresets';
+import {
+  freshGuidedProfile,
+  parseSpokenAmountLakhs,
+  resolvePlaceFromCity,
+} from '../guidedFlowHelpers';
+import { parseProfileVoiceCommand } from '../voiceProfileParser';
+
+describe('freshGuidedProfile', () => {
+  it('never lets a real user inherit the demo founder details', () => {
+    const fresh = freshGuidedProfile({ ...DEMO_PRESETS[0].profile });
+    expect(fresh.existingUdyamNumber).toBe('');
+    expect(fresh.existingGstin).toBe('');
+    expect(fresh.promoterName).toBe('');
+    expect(fresh.category).toBe('General');
+  });
+});
+
+describe('resolvePlaceFromCity', () => {
+  it.each([
+    ['Lucknow', 'UP'],
+    ['Patna', 'BR'],
+    ['जयपुर', 'RJ'],
+    ['Indore', 'MP'],
+    ['नाशिक', 'MH'],
+    ['near Coimbatore', 'TN'],
+    ['New Delhi', 'DL'],
+    ['Bengaluru', 'KA'],
+  ])('%s -> %s', (spoken, code) => {
+    expect(resolvePlaceFromCity(spoken).stateCode).toBe(code);
+  });
+
+  it('does not match a city inside another word', () => {
+    expect(resolvePlaceFromCity('my pune-like town').stateCode).toBe('MH');
+    expect(resolvePlaceFromCity('agrarian area').stateCode).toBeNull();
+  });
+
+  it('detects a village', () => {
+    expect(resolvePlaceFromCity('mere gaon mein, Gaya ke paas').isVillage).toBe(true);
+    expect(resolvePlaceFromCity('Gaya').isVillage).toBe(false);
+  });
+
+  it('returns null for an unknown town so the app asks again', () => {
+    expect(resolvePlaceFromCity('Rampurhat Kalan').stateCode).toBeNull();
+  });
+});
+
+describe('parseSpokenAmountLakhs', () => {
+  it.each([
+    ['25 lakh', 25],
+    ['10 lakh se shuru', 10],
+    ['15 लाख रुपये', 15],
+    ['dus lakh', 10],
+    ['दस लाख', 10],
+    ['around 8 lakhs', 8],
+    ['1.5 crore', 150],
+    ['50 hazar', 0.5],
+    ['₹5,00,000', 5],
+    ['dedh lakh', 1.5],
+    ['पाच लाख', 5],
+    ['२० लाख', 20],
+    ['3', 3],
+  ])('%s -> %s lakh', (spoken, lakhs) => {
+    expect(parseSpokenAmountLakhs(spoken)).toBe(lakhs);
+  });
+
+  it('returns null when no amount is said', () => {
+    expect(parseSpokenAmountLakhs('pata nahi')).toBeNull();
+    expect(parseSpokenAmountLakhs('I do not know yet')).toBeNull();
+  });
+});
+
+describe('sector from everyday Hinglish', () => {
+  const base = freshGuidedProfile({ ...DEMO_PRESETS[0].profile });
+  it.each([
+    ['silai ka kaam shuru karna hai', 'Textiles & Apparel'],
+    ['beauty parlour kholna hai', 'Services'],
+    ['dairy farm', 'Agri & Food Processing'],
+    ['agarbatti banane ki unit', 'Manufacturing'],
+  ])('%s -> %s', (spoken, sector) => {
+    expect(parseProfileVoiceCommand(spoken, base).updatedProfile.sector).toBe(sector);
+  });
+});
+
+describe('repair businesses are services, shops are retail', () => {
+  const base = freshGuidedProfile({ ...DEMO_PRESETS[0].profile });
+  it.each([
+    ['mobile repair shop', 'Services'],
+    ['kirana shop', 'Trading / Retail'],
+    ['general store kholna hai', 'Trading / Retail'],
+  ])('%s -> %s', (spoken, sector) => {
+    expect(parseProfileVoiceCommand(spoken, base).updatedProfile.sector).toBe(sector);
+  });
+});

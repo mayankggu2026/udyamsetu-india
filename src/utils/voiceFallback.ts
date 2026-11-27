@@ -1,0 +1,157 @@
+// Pure Voice Input Resilience, Confidence Check, and Voice Activity Detection (VAD) Utilities
+
+export interface SpeechFailureCheck {
+  supported: boolean;
+  errorCode?: string;
+  transcript?: string;
+  confidence?: number;
+  manualCancel?: boolean;
+  /** True when navigator.mediaDevices.getUserMedia already succeeded in this session. */
+  micPermissionGranted?: boolean;
+}
+
+/**
+ * Determines whether browser SpeechRecognition failed, timed out, returned empty text,
+ * or produced low-confidence output and should transparently fall back to MediaRecorder + server transcription.
+ */
+export function shouldFallbackToMediaRecorder(check: SpeechFailureCheck): boolean {
+  if (check.manualCancel) return false;
+  if (check.errorCode === 'not-allowed' && !check.micPermissionGranted) return false;
+  if (!check.supported) return true;
+
+  if (check.errorCode) {
+    return true;
+  }
+
+  if (typeof check.transcript === 'string' && check.transcript.trim().length === 0) {
+    return true;
+  }
+
+  if (
+    typeof check.confidence === 'number' &&
+    check.confidence > 0 &&
+    check.confidence < 0.52
+  ) {
+    return true;
+  }
+
+  return false;
+}
+
+/**
+ * Computes Root-Mean-Square (RMS) energy of PCM audio samples in [-1, 1].
+ */
+export function computeAudioRms(samples: Float32Array): number {
+  if (!samples || samples.length === 0) return 0;
+  let sumSq = 0;
+  for (let i = 0; i < samples.length; i += 1) {
+    const s = samples[i];
+    sumSq += s * s;
+  }
+  return Math.sqrt(sumSq / samples.length);
+}
+
+export interface VadTrimResult {
+  trimmed: Float32Array;
+  hasSpeech: boolean;
+  peakRms: number;
+  speechRatio: number;
+  leadingSamplesTrimmed: number;
+  trailingSamplesTrimmed: number;
+}
+
+/**
+ * Basic frame-level Voice Activity Detection (VAD) that trims leading/trailing
+ * silence and rejects stationary low-level background noise or dead silence.
+ */
+export function trimSilentAudioFrames(
+  samples: Float32Array,
+  sampleRate = 16000,
+  options?: {
+    rmsThreshold?: number;
+    frameMs?: number;
+    paddingFrames?: number;
+  }
+): VadTrimResult {
+  const rmsThreshold = options?.rmsThreshold ?? 0.015;
+  const frameMs = options?.frameMs ?? 20;
+  const paddingFrames = options?.paddingFrames ?? 2;
+
+  if (!samples || samples.length === 0 || sampleRate <= 0) {
+    return {
+      trimmed: new Float32Array(0),
+      hasSpeech: false,
+      peakRms: 0,
+      speechRatio: 0,
+      leadingSamplesTrimmed: 0,
+      trailingSamplesTrimmed: 0,
+    };
+  }
+
+  const frameSize = Math.max(64, Math.round((sampleRate * frameMs) / 1000));
+  const totalFrames = Math.ceil(samples.length / frameSize);
+  const frameEnergies: number[] = [];
+  let peakRms = 0;
+  let activeFrames = 0;
+  let firstActive = -1;
+  let lastActive = -1;
+
+  for (let f = 0; f < totalFrames; f += 1) {
+    const start = f * frameSize;
+    const end = Math.min(samples.length, start + frameSize);
+    const slice = samples.subarray(start, end);
+    const rms = computeAudioRms(slice);
+    frameEnergies.push(rms);
+    if (rms > peakRms) peakRms = rms;
+    if (rms >= rmsThreshold) {
+      activeFrames += 1;
+      if (firstActive === -1) firstActive = f;
+      lastActive = f;
+    }
+  }
+
+  const speechRatio = totalFrames > 0 ? activeFrames / totalFrames : 0;
+  const hasSpeech = activeFrames >= 2 && peakRms >= rmsThreshold;
+
+  if (!hasSpeech || firstActive === -1 || lastActive === -1) {
+    return {
+      trimmed: new Float32Array(0),
+      hasSpeech: false,
+      peakRms,
+      speechRatio,
+      leadingSamplesTrimmed: samples.length,
+      trailingSamplesTrimmed: 0,
+    };
+  }
+
+  const startFrame = Math.max(0, firstActive - paddingFrames);
+  const endFrame = Math.min(totalFrames - 1, lastActive + paddingFrames);
+  const startSample = startFrame * frameSize;
+  const endSample = Math.min(samples.length, (endFrame + 1) * frameSize);
+
+  return {
+    trimmed: samples.slice(startSample, endSample),
+    hasSpeech: true,
+    peakRms,
+    speechRatio,
+    leadingSamplesTrimmed: startSample,
+    trailingSamplesTrimmed: Math.max(0, samples.length - endSample),
+  };
+}
+
+export function pickSupportedAudioMimeType(
+  isTypeSupported?: (mime: string) => boolean
+): string {
+  const candidates = [
+    'audio/webm;codecs=opus',
+    'audio/webm',
+    'audio/mp4',
+    'audio/ogg;codecs=opus',
+  ];
+  if (typeof isTypeSupported === 'function') {
+    for (const mime of candidates) {
+      if (isTypeSupported(mime)) return mime;
+    }
+  }
+  return 'audio/webm';
+}
