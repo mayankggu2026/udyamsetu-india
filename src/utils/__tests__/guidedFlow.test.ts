@@ -151,3 +151,21 @@ describe('advisor rule answers follow the selected language', () => {
     expect(r.answer).toContain('udyamregistration.gov.in');
   });
 });
+
+describe('safety rules also catch questions asked in Hindi and Marathi', () => {
+  it.each([
+    ['मैंने पिछले महीने अपने पैसे से मशीन पहले ही खरीद ली है, क्या मुझे PMEGP सब्सिडी मिलेगी?', 'hi', 'pre_sanction_machinery', /^नहीं।/],
+    ['मी आधीच माझ्या पैशाने मशीन विकत घेतली आहे, मला PMEGP मिळेल का?', 'mr', 'pre_sanction_machinery', /^नाही\./],
+    ['क्या मुझे उद्यम रजिस्ट्रेशन के लिए एजेंट को 2000 रुपये देने चाहिए?', 'hi', 'free_registration_agent_fee', /₹0/],
+    ['उद्यम नोंदणीसाठी दलालाला पैसे द्यावे का?', 'mr', 'free_registration_agent_fee', /₹0/],
+  ])('%s', (question, languageCode, ruleId, answerPattern) => {
+    const r = evaluateAdvisorRuleOverride({ question, languageCode } as any);
+    expect(r.ruleId).toBe(ruleId);
+    expect(r.answer).toMatch(answerPattern);
+  });
+
+  it('does not fire on an ordinary Hindi question', () => {
+    const r = evaluateAdvisorRuleOverride({ question: 'मुझे कौन से दस्तावेज़ चाहिए?', languageCode: 'hi' } as any);
+    expect(r.matched).toBe(false);
+  });
+});

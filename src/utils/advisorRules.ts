@@ -106,15 +106,26 @@ export function evaluateAdvisorRuleOverride(ctx: AdvisorRuleContext): AdvisorRul
   const nodalAgency = ctx.statePolicy?.nodalAgency || 'District Industries Centre (DIC)';
   const rules = ctx.schemeRules ?? DEFAULT_SCHEME_RULES;
 
-  const mentionsPmegp = /\bpmegp\b|prime minister'?s? employment|margin money/i.test(lower);
-  const mentionsStateSubsidy = /state\s*(?:capital\s*)?subsidy|state\s*cis|\bcis\b|state\s*grant|state\s*scheme/i.test(lower);
-  const mentionsMachinery = /machin|equipment|mill|plant|setup|asset|boiler|lathe|loom|cnc/i.test(lower);
+  // Hindi / Marathi phrasing (Devanagari), so voice users get the same safety answers.
+  const indicPmegp = /पीएमईजीपी|पी\s*एम\s*ई\s*जी\s*पी|मार्जिन\s*मनी/.test(q);
+  const indicStateSubsidy = /राज्य\s*(?:की\s*|सरकारचे\s*|सरकार\s*की\s*)?(?:सब्सिडी|अनुदान)/.test(q);
+  const indicMachinery = /मशीन|मशिन|यंत्र|उपकरण|गिरणी|चक्की/.test(q);
+  const indicAlreadyBought =
+    /पहले\s*ही\s*(?:खरीद|ले\s*ल|मंगवा)|खरीद\s*(?:ली|लिया|लिए|चुक)|अपने\s*पैसे\s*से|आधीच\s*(?:विकत|खरेदी)|विकत\s*घेतल|खरेदी\s*केल|माझ्या\s*पैशाने|स्वतःच्या\s*पैशाने/.test(
+      q
+    );
+  const indicBothSubsidies = /दोनों|दोन्ही|एक\s*ही\s*मशीन|एकाच\s*मशीन/.test(q);
+
+  const mentionsPmegp = /\bpmegp\b|prime minister'?s? employment|margin money/i.test(lower) || indicPmegp;
+  const mentionsStateSubsidy =
+    /state\s*(?:capital\s*)?subsidy|state\s*cis|\bcis\b|state\s*grant|state\s*scheme/i.test(lower) || indicStateSubsidy;
+  const mentionsMachinery = /machin|equipment|mill|plant|setup|asset|boiler|lathe|loom|cnc/i.test(lower) || indicMachinery;
 
   // RULE 1: Machinery bought BEFORE bank loan sanction / subsidy approval is NOT eligible for PMEGP
   const mentionsAlreadyBought =
     /already\s+(?:bought|purchased|paid|ordered|installed|procured)|bought\s+(?:my|the|a|some)?[^.?]{0,40}(?:last\s+(?:month|week|year)|yesterday|earlier|before|with\s+my\s+own\s+money|from\s+own\s+funds|in\s+cash)|purchased\s+before\s+(?:sanction|loan|approval)|own\s+money[^.?]{0,30}(?:bought|purchased)|bought[^.?]{0,30}(?:own\s+money|cash)/i.test(
       lower
-    );
+    ) || indicAlreadyBought;
 
   // RULE 3: Double-dipping two capital subsidies on the same machine
   const mentionsDoubleDip =
@@ -122,7 +133,8 @@ export function evaluateAdvisorRuleOverride(ctx: AdvisorRuleContext): AdvisorRul
       lower
     ) &&
     ((mentionsPmegp && (mentionsStateSubsidy || /pmfme|cmegp|second\s+subsidy|another\s+subsidy/i.test(lower))) ||
-      /same\s+machin|two\s+capital\s+subsid/i.test(lower));
+      /same\s+machin|two\s+capital\s+subsid/i.test(lower))
+    || (indicBothSubsidies && (mentionsPmegp || indicStateSubsidy));
 
   const ruleLang = toRuleLang(ctx.languageCode);
 
@@ -232,9 +244,11 @@ export function evaluateAdvisorRuleOverride(ctx: AdvisorRuleContext): AdvisorRul
 
   // RULE 4: Never pay an agent/broker for free registrations (Udyam, GST, PMEGP)
   const mentionsAgentFee =
-    /(?:agent|broker|consultant|middleman|pay\s+(?:₹|rs\.?|fee|money|commission)|charges?|paid\s+website|fake\s+portal)/i.test(
+    (/(?:agent|broker|consultant|middleman|pay\s+(?:₹|rs\.?|fee|money|commission)|charges?|paid\s+website|fake\s+portal)/i.test(
       lower
-    ) && /\b(?:udyam|gst|gstin|pmegp|msme\s+registration)\b/i.test(lower);
+    ) && /\b(?:udyam|gst|gstin|pmegp|msme\s+registration)\b/i.test(lower)) ||
+    (/एजेंट|एजंट|दलाल|बिचौलि|कमीशन|कमिशन/.test(q) &&
+      /उद्यम|उद्यम\s*रजिस्ट्रेशन|udyam|gst|जीएसटी|पंजीकरण|रजिस्ट्रेशन|नोंदणी/i.test(q));
 
   if (mentionsAgentFee && ruleLang) {
     return {
