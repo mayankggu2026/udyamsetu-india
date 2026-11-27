@@ -1,6 +1,6 @@
 {
   "name": "UdyamSetu India",
-  "description": "Speak your business idea. Get your complete setup roadmap, from Udyam to bank loan. Working voice input and output in English, Hindi, Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada, Malayalam, Punjabi, and Odia across 28 States and 8 UTs.",
+  "description": "Speak your business idea. Get your complete setup roadmap, from Udyam to bank loan. Screens in 11 Indian languages, with a full voice journey in Hindi, Marathi and English, across 28 States and 8 UTs.",
   "requestFramePermissions": [
     "microphone"
   ],

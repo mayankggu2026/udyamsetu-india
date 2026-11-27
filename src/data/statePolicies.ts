@@ -942,6 +942,16 @@ export const STATE_POLICIES: StatePolicyRecord[] = [
   },
 ];
 
+/** Older or alternative state codes used by voice input, GPS and other data sources. */
+const STATE_CODE_ALIASES: Record<string, string> = {
+  TS: 'TG', // Telangana
+  OR: 'OD', // Odisha
+  UT: 'UK', // Uttarakhand
+  CT: 'CG', // Chhattisgarh
+};
+
 export function getStatePolicy(code: string): StatePolicyRecord {
-  return STATE_POLICIES.find((s) => s.code === code) ?? STATE_POLICIES[13]; // Default MH
+  const upper = (code || '').toUpperCase();
+  const normalized = STATE_CODE_ALIASES[upper] ?? upper;
+  return STATE_POLICIES.find((s) => s.code === normalized) ?? STATE_POLICIES[13]; // Default MH
 }

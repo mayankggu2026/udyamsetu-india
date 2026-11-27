@@ -29,7 +29,11 @@ Built to be safe with real users:
 - If the app cannot tell the state or the budget from what was said, it asks again instead of guessing, because subsidies depend on both.
 - Amounts are shown as indicative, with links to the official .gov.in sources.
 
-Language support: questions, cards and spoken answers in English, Hindi, Marathi, Bengali, Telugu, Tamil, Gujarati, Kannada, Malayalam, Punjabi and Odia. Speech quality depends on the voices available in the user's browser; the app tells the user when it falls back to another language.
+Language support:
+- **Full voice journey (speak and listen): Hindi, Marathi and English.** Marathi is read aloud with a Hindi voice when the device has no Marathi voice.
+- **Screens, the four questions, answer understanding and the 5 cards: all 11 languages** (English, Hindi, Marathi, Bengali, Telugu, Tamil, Gujarati, Kannada, Malayalam, Punjabi, Odia).
+- **Spoken replies in the other 8 languages** depend on the device having a voice for that language (most Android phones do; most Windows laptops do not). When none is available, the app says so and shows the answer as text.
+- **Key safety answers** (machinery bought before loan sanction, double subsidy, paying agents for free registrations) are understood and answered in Hindi, Marathi and English; other languages get them in English for now.
 
 Deeper tools (project report, compliance check, legal letters, scheme updates) sit under "Advanced tools" below the home screen.
 

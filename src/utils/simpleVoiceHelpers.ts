@@ -632,7 +632,7 @@ export const WORKING_VOICE_LANGUAGES_LIST =
 const TOP_HERO_COPY: Record<string, TopHeroPositioningCopy> = {
   en: {
     headline: 'Speak your business idea. Get your complete setup roadmap, from Udyam to bank loan.',
-    voiceLanguagesLine: `Working voice input & output (11 languages): ${WORKING_VOICE_LANGUAGES_LIST}`,
+    voiceLanguagesLine: `Available in 11 languages: ${WORKING_VOICE_LANGUAGES_LIST}`,
     subline:
       'Business Idea · Stacked Subsidies · Bankable DPR · Mandatory Documents · Nearest DIC Office · Human Expert Help',
     listenLabel: 'Listen Intro',
@@ -641,7 +641,7 @@ const TOP_HERO_COPY: Record<string, TopHeroPositioningCopy> = {
   },
   hi: {
     headline: 'अपना बिज़नेस आइडिया बोलें। उद्यम से बैंक लोन तक पूरा सेटअप रोडमैप पाएँ।',
-    voiceLanguagesLine: `कार्यशील वॉइस इनपुट व आउटपुट (11 भाषाएँ): ${WORKING_VOICE_LANGUAGES_LIST}`,
+    voiceLanguagesLine: `11 भाषाओं में उपलब्ध: ${WORKING_VOICE_LANGUAGES_LIST}`,
     subline:
       'व्यवसाय आइडिया · सरकारी सब्सिडी · बैंक DPR · ज़रूरी कागज़ात मैप · नज़दीकी DIC ऑफिस व विशेषज्ञ सहायता',
     listenLabel: 'परिचय सुनें',
@@ -650,7 +650,7 @@ const TOP_HERO_COPY: Record<string, TopHeroPositioningCopy> = {
   },
   bn: {
     headline: 'আপনার ব্যবসার ধারণা বলুন। উদ্যম থেকে ব্যাংক ঋণ পর্যন্ত সম্পূর্ণ সেটআপ রোডম্যাপ পান।',
-    voiceLanguagesLine: `কার্যকর ভয়েস ইনপুট ও আউটপুট (১১টি ভাষা): ${WORKING_VOICE_LANGUAGES_LIST}`,
+    voiceLanguagesLine: `১১টি ভাষায় উপলব্ধ: ${WORKING_VOICE_LANGUAGES_LIST}`,
     subline:
       'ব্যবসার ধারণা · সরকারি ভর্তুকি · ব্যাংক DPR · প্রয়োজনীয় কাগজপত্র ও নিকটস্থ DIC অফিসের ঠিকানা',
     listenLabel: 'পরিচিতি শুনুন',
@@ -659,7 +659,7 @@ const TOP_HERO_COPY: Record<string, TopHeroPositioningCopy> = {
   },
   mr: {
     headline: 'तुमची व्यवसाय कल्पना बोला. उद्यमपासून बँक कर्जापर्यंत संपूर्ण सेटअप रोडमॅप मिळवा.',
-    voiceLanguagesLine: `कार्यरत व्हॉइस इनपुट व आउटपुट (११ भाषा): ${WORKING_VOICE_LANGUAGES_LIST}`,
+    voiceLanguagesLine: `११ भाषांमध्ये उपलब्ध: ${WORKING_VOICE_LANGUAGES_LIST}`,
     subline:
       'व्यवसाय कल्पना · सरकारी अनुदान · बँक DPR · आवश्यक कागदपत्रे व जवळचे DIC कार्यालय',
     listenLabel: 'माहिती ऐका',
@@ -668,7 +668,7 @@ const TOP_HERO_COPY: Record<string, TopHeroPositioningCopy> = {
   },
   te: {
     headline: 'మీ వ్యాపార ఆలోచనను చెప్పండి. ఉద్యమ్ నుండి బ్యాంక్ లోన్ వరకు పూర్తి సెటప్ రోడ్‌మ్యాప్ పొందండి.',
-    voiceLanguagesLine: `పనిచేసే వాయిస్ ఇన్‌పుట్ & అవుట్‌పుట్ (11 భాషలు): ${WORKING_VOICE_LANGUAGES_LIST}`,
+    voiceLanguagesLine: `11 భాషల్లో అందుబాటులో ఉంది: ${WORKING_VOICE_LANGUAGES_LIST}`,
     subline:
       'వ్యాపార ఆలోచన · ప్రభుత్వ సబ్సిడీలు · బ్యాంక్ DPR · తప్పనిసరి పత్రాలు & సమీప DIC కార్యాలయం',
     listenLabel: 'పరిచయం వినండి',
@@ -677,7 +677,7 @@ const TOP_HERO_COPY: Record<string, TopHeroPositioningCopy> = {
   },
   ta: {
     headline: 'உங்கள் தொழில் யோசனையைச் சொல்லுங்கள். உத்யம் முதல் வங்கிக் கடன் வரை முழுமையான அமைப்பு வழிகாட்டியைப் பெறுங்கள்.',
-    voiceLanguagesLine: `செயல்படும் குரல் உள்ளீடு & வெளியீடு (11 மொழிகள்): ${WORKING_VOICE_LANGUAGES_LIST}`,
+    voiceLanguagesLine: `11 மொழிகளில் கிடைக்கிறது: ${WORKING_VOICE_LANGUAGES_LIST}`,
     subline:
       'தொழில் யோசனை · அரசு மானியம் · வங்கி DPR · கட்டாய ஆவணங்கள் & அருகிலுள்ள DIC அலுவலகம்',
     listenLabel: 'விளக்கம் கேட்க',
@@ -686,7 +686,7 @@ const TOP_HERO_COPY: Record<string, TopHeroPositioningCopy> = {
   },
   gu: {
     headline: 'તમારો બિઝનેસ આઇડિયા બોલો. ઉદ્યમથી બેંક લોન સુધીનો સંપૂર્ણ સેટઅપ રોડમેપ મેળવો.',
-    voiceLanguagesLine: `કાર્યરત વોઇસ ઇનપુટ અને આઉટપુટ (૧૧ ભાષાઓ): ${WORKING_VOICE_LANGUAGES_LIST}`,
+    voiceLanguagesLine: `૧૧ ભાષાઓમાં ઉપલબ્ધ: ${WORKING_VOICE_LANGUAGES_LIST}`,
     subline:
       'બિઝનેસ આઇડિયા · સરકારી સબસિડી · બેંક DPR · જરૂરી દસ્તાવેજો અને નજીકની DIC કચેરી',
     listenLabel: 'પરિચય સાંભળો',
@@ -695,7 +695,7 @@ const TOP_HERO_COPY: Record<string, TopHeroPositioningCopy> = {
   },
   kn: {
     headline: 'ನಿಮ್ಮ ವ್ಯಾಪಾರದ ಕಲ್ಪನೆಯನ್ನು ಹೇಳಿ. ಉದ್ಯಮ್‌ನಿಂದ ಬ್ಯಾಂಕ್ ಸಾಲದವರೆಗೆ ಸಂಪೂರ್ಣ ಸೆಟಪ್ ಮಾರ್ಗಸೂಚಿ ಪಡೆಯಿರಿ.',
-    voiceLanguagesLine: `ಕಾರ್ಯನಿರ್ವಹಿಸುವ ಧ್ವನಿ ಇನ್‌ಪುಟ್ ಮತ್ತು ಔಟ್‌ಪುಟ್ (11 ಭಾಷೆಗಳು): ${WORKING_VOICE_LANGUAGES_LIST}`,
+    voiceLanguagesLine: `11 ಭಾಷೆಗಳಲ್ಲಿ ಲಭ್ಯವಿದೆ: ${WORKING_VOICE_LANGUAGES_LIST}`,
     subline:
       'ವ್ಯವಹಾರ ಕಲ್ಪನೆ · ಸರ್ಕಾರಿ ಸಬ್ಸಿಡಿ · ಬ್ಯಾಂಕ್ DPR · ಅಗತ್ಯ ದಾಖಲೆಗಳು ಮತ್ತು ಹತ್ತಿರದ DIC ಕಚೇರಿ',
     listenLabel: 'ಪರಿಚಯ ಕೇಳಿ',
@@ -704,7 +704,7 @@ const TOP_HERO_COPY: Record<string, TopHeroPositioningCopy> = {
   },
   ml: {
     headline: 'നിങ്ങളുടെ ബിസിനസ്സ് ആശയം പറയൂ. ഉദ്യം മുതൽ ബാങ്ക് വായ്പ വരെ സമ്പൂർണ്ണ സെറ്റപ്പ് റോഡ്‌മാപ്പ് നേടൂ.',
-    voiceLanguagesLine: `പ്രവർത്തിക്കുന്ന വോയ്‌സ് ഇൻപുട്ടും ഔട്ട്പുട്ടും (11 ഭാഷകൾ): ${WORKING_VOICE_LANGUAGES_LIST}`,
+    voiceLanguagesLine: `11 ഭാഷകളിൽ ലഭ്യമാണ്: ${WORKING_VOICE_LANGUAGES_LIST}`,
     subline:
       'സംരംഭ ആശയം · സർക്കാർ സബ്‌സിഡി · ബാങ്ക് DPR · രേഖകളുടെ മാപ്പ് · അടുത്തുള്ള DIC ഓഫീസ്',
     listenLabel: 'വിവരണം കേൾക്കുക',
@@ -713,7 +713,7 @@ const TOP_HERO_COPY: Record<string, TopHeroPositioningCopy> = {
   },
   pa: {
     headline: 'ਆਪਣਾ ਕਾਰੋਬਾਰ ਵਿਚਾਰ ਬੋਲੋ। ਉੱਦਮ ਤੋਂ ਬੈਂਕ ਕਰਜ਼ੇ ਤੱਕ ਪੂਰਾ ਸੈੱਟਅੱਪ ਰੋਡਮੈਪ ਪ੍ਰਾਪਤ ਕਰੋ।',
-    voiceLanguagesLine: `ਕੰਮ ਕਰਨ ਵਾਲਾ ਵੌਇਸ ਇਨਪੁੱਟ ਅਤੇ ਆਊਟਪੁੱਟ (11 ਭਾਸ਼ਾਵਾਂ): ${WORKING_VOICE_LANGUAGES_LIST}`,
+    voiceLanguagesLine: `11 ਭਾਸ਼ਾਵਾਂ ਵਿੱਚ ਉਪਲਬਧ: ${WORKING_VOICE_LANGUAGES_LIST}`,
     subline:
       'ਕਾਰੋਬਾਰ ਵਿਚਾਰ · ਸਰਕਾਰੀ ਸਬਸਿਡੀ · ਬੈਂਕ DPR · ਜ਼ਰੂਰੀ ਕਾਗਜ਼ਾਤ ਅਤੇ ਨੇੜਲਾ DIC ਦਫ਼ਤਰ',
     listenLabel: 'ਜਾਣ-ਪਛਾਣ ਸੁਣੋ',
@@ -722,7 +722,7 @@ const TOP_HERO_COPY: Record<string, TopHeroPositioningCopy> = {
   },
   or: {
     headline: 'ଆପଣଙ୍କ ବ୍ୟବସାୟ ଚିନ୍ତାଧାରା କୁହନ୍ତୁ। ଉଦ୍ୟମରୁ ବ୍ୟାଙ୍କ ଋଣ ପର୍ଯ୍ୟନ୍ତ ସମ୍ପୂର୍ଣ୍ଣ ସେଟଅପ୍ ରୋଡମ୍ୟାପ୍ ପାଆନ୍ତୁ।',
-    voiceLanguagesLine: `କାର୍ଯ୍ୟକ୍ଷମ ଭଏସ୍ ଇନପୁଟ୍ ଓ ଆଉଟପୁଟ୍ (୧୧ଟି ଭାଷା): ${WORKING_VOICE_LANGUAGES_LIST}`,
+    voiceLanguagesLine: `୧୧ଟି ଭାଷାରେ ଉପଲବ୍ଧ: ${WORKING_VOICE_LANGUAGES_LIST}`,
     subline:
       'ବ୍ୟବସାୟ ଚିନ୍ତାଧାରା · ସରକାରୀ ସବସିଡି · ବ୍ୟାଙ୍କ DPR · ଆବଶ୍ୟକ କାଗଜପତ୍ର ଓ ନିକଟସ୍ଥ DIC କାର୍ଯ୍ୟାଳୟ',
     listenLabel: 'ପରିଚୟ ଶୁଣନ୍ତୁ',

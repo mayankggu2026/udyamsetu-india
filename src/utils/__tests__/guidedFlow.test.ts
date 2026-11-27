@@ -169,3 +169,22 @@ describe('safety rules also catch questions asked in Hindi and Marathi', () => {
     expect(r.matched).toBe(false);
   });
 });
+
+import { getStatePolicy } from '../../data/statePolicies';
+
+describe('state codes from voice and GPS map to the right state policy', () => {
+  it.each([
+    ['TS', 'Telangana'],
+    ['TG', 'Telangana'],
+    ['OR', 'Odisha'],
+    ['UT', 'Uttarakhand'],
+    ['CT', 'Chhattisgarh'],
+    ['up', 'Uttar Pradesh'],
+  ])('%s -> %s', (code, name) => {
+    expect(getStatePolicy(code).name).toBe(name);
+  });
+
+  it('a Hyderabad answer reaches the Telangana policy', () => {
+    expect(getStatePolicy(resolvePlaceFromCity('Hyderabad').stateCode!).name).toBe('Telangana');
+  });
+});
