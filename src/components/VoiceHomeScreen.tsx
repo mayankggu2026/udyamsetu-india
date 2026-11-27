@@ -55,6 +55,7 @@ import {
 } from '../data/voiceHomeCopy';
 import { getTopHeroPositioningCopy } from '../utils/simpleVoiceHelpers';
 import {
+  canSpeakLanguageOnDevice,
   speakText,
   startResilientVoiceInput,
   stopSpeech,
@@ -305,6 +306,17 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
     [profile, language, statePolicy, stacking, schemeRules, copy.friendlyNetworkError]
   );
 
+  // Does this device have a voice that can read the selected language aloud?
+  const [deviceCanSpeak, setDeviceCanSpeak] = useState(true);
+  useEffect(() => {
+    const check = () =>
+      setDeviceCanSpeak(canSpeakLanguageOnDevice(langSupport.requested.speechLang));
+    check();
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    window.speechSynthesis.addEventListener?.('voiceschanged', check);
+    return () => window.speechSynthesis.removeEventListener?.('voiceschanged', check);
+  }, [langSupport.requested.speechLang]);
+
   // Parse spoken/typed answer for steps 1-4 and advance
   const handleStepInput = useCallback(
     (rawText: string, currentStep: HomeStep) => {
@@ -400,7 +412,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
 
       if (currentStep === 4) {
         const lower = text.toLowerCase();
-        if (/woman|women|mahila|महिला|মহিলা|மகளிர்|మహిళ|महिळ/i.test(lower)) {
+        if (/woman|women|female|lady|mahila|aurat|महिला|औरत|স্ত্রী|মহিলা|নারী|மகளிர்|பெண்|మహిళ|महिळ|મહિલા|ಮಹಿಳ|വനിത|സ്ത്രീ|ਮਹਿਲਾ|ਔਰਤ|ମହିଳା/i.test(lower)) {
           nextProfile.category = 'Women-Owned (>=51%)';
         } else if (/shg|fpo|group|समूह|बचत|गट|coop/i.test(lower)) {
           nextProfile.category = 'SHG / FPO / Cooperative';
@@ -944,6 +956,17 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
             <p className="text-xs sm:text-sm text-slate-600 font-medium">
               {copy.privacyNote}
             </p>
+
+            {!deviceCanSpeak && (
+              <p
+                role="note"
+                className="text-xs sm:text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2"
+              >
+                🔈 This device has no {langSupport.requested.englishName} voice, so answers
+                are shown as text only. Most Android phones can read{' '}
+                {langSupport.requested.nativeName} aloud.
+              </p>
+            )}
           </div>
         </div>
       )}

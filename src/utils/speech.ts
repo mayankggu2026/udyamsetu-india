@@ -79,6 +79,19 @@ export function hasNativeSpeechVoice(speechLang: string): boolean {
   return voices.some((v) => v.lang.toLowerCase().startsWith(prefix));
 }
 
+/**
+ * True when this device has a voice that can read the language aloud, either
+ * its own voice or (for Devanagari languages such as Marathi) a Hindi voice.
+ * Returns true while the voice list is still loading, to avoid a false alarm.
+ */
+export function canSpeakLanguageOnDevice(speechLang: string): boolean {
+  if (!isSpeechSynthesisSupported() || !speechLang) return false;
+  const voices = window.speechSynthesis.getVoices();
+  if (!voices || voices.length === 0) return true;
+  if (hasNativeSpeechVoice(speechLang)) return true;
+  return pickSameScriptFallbackVoice(voices, speechLang) !== null;
+}
+
 export function shouldUseCloudTtsFallback(speechLang: string): boolean {
   if (!speechLang) return false;
   if (!isSpeechSynthesisSupported()) return typeof Audio !== 'undefined';
