@@ -1,6 +1,7 @@
 // Web Speech API + Gemini Cloud TTS Fallback + Resilient MediaRecorder + VAD Utilities
 
 import { LanguageCode } from '../types/msme';
+import { toSpokenText } from './spokenText';
 import {
   computeAudioRms,
   pickSupportedAudioMimeType,
@@ -181,7 +182,8 @@ export function speakText(
   onEnd?: () => void,
   options?: { preferCloudTts?: boolean }
 ): void {
-  const cleanText = text.trim();
+  // Read money the way people say it: "₹50.00L" → "50 lakh rupees".
+  const cleanText = toSpokenText(text.trim(), speechLang);
   if (!cleanText) {
     onEnd?.();
     return;
