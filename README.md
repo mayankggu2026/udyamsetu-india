@@ -56,6 +56,8 @@ Copy `.env.example` to `.env` only if you want the AI features. All variables ar
 | `GEMINI_API_KEY` | No | Google Gemini API key. Turns on AI speech-to-text, text-to-speech, the live voice advisor and AI-written summaries. Without it the app uses its rule engine. |
 | `APP_URL` | No | Public URL where the app is hosted. Defaults to `http://localhost:3000`. |
 | `PORT` | No | Port the server listens on. Defaults to `3000`. |
+| `NODE_ENV` | No | `production` serves the built app (set by Docker). `development` runs the Vite dev server. |
+| `DISABLE_HMR` | No | Development only. `true` turns off hot reload and file watching. |
 
 The Firebase web configuration in `firebase-applet-config.json` is the public client configuration used for optional Google sign-in and saving a user's dossier. It is not a server secret; access is controlled by `firestore.rules`.
 
