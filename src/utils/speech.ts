@@ -183,7 +183,8 @@ export function speakText(
   options?: { preferCloudTts?: boolean }
 ): void {
   // Read money the way people say it: "₹50.00L" → "50 lakh rupees".
-  const cleanText = toSpokenText(text.trim(), speechLang);
+  const rawText = text.trim();
+  const cleanText = toSpokenText(rawText, speechLang);
   if (!cleanText) {
     onEnd?.();
     return;
@@ -235,7 +236,13 @@ export function speakText(
     const sameScriptVoice = pickSameScriptFallbackVoice(voices, speechLang || 'en-IN');
     const indianFallback = voices.find((v) => v.lang.toLowerCase().endsWith('-in'));
 
-    const utterance = new SpeechSynthesisUtterance(cleanText);
+    // If the device has no voice for this language and we fall back to another
+    // script's voice (e.g. English reading Hindi text), say amounts in that
+    // voice's language, so "₹40L" is still heard as "40 lakh rupees".
+    const usingForeignFallback = !exactVoice && !prefixVoice && !sameScriptVoice && !!indianFallback;
+    const textForVoice = usingForeignFallback ? toSpokenText(rawText, indianFallback!.lang) : cleanText;
+
+    const utterance = new SpeechSynthesisUtterance(textForVoice);
     utterance.lang = speechLang || 'en-IN';
     utterance.rate = 0.96;
     utterance.pitch = 1.0;
@@ -261,7 +268,7 @@ export function speakText(
     }, 1500);
     activeSpeechTimers.push(startWatchdog);
 
-    const maxSpeakMs = Math.min(22000, Math.max(6000, cleanText.length * 130));
+    const maxSpeakMs = Math.min(22000, Math.max(6000, textForVoice.length * 130));
     const completionWatchdog = setTimeout(() => {
       finishSpeech();
     }, maxSpeakMs);
