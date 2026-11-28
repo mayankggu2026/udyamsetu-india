@@ -1,4 +1,10 @@
-import { freeRegistrationAnswer, preSanctionMachineryAnswer, toRuleLang } from '../data/advisorRuleTranslations';
+import {
+  buyBeforeSanctionAnswer,
+  doubleDipAnswer,
+  freeRegistrationAnswer,
+  preSanctionMachineryAnswer,
+  toRuleLang,
+} from '../data/advisorRuleTranslations';
 import {
   ADVISOR_CONFIRMATION_FOOTER,
   DEFAULT_SCHEME_RULES,
@@ -115,6 +121,20 @@ export function evaluateAdvisorRuleOverride(ctx: AdvisorRuleContext): AdvisorRul
       q
     );
   const indicBothSubsidies = /दोनों|दोन्ही|एक\s*ही\s*मशीन|एकाच\s*मशीन/.test(q);
+  // "Two subsidies on one machine" said without naming PMEGP or the state scheme.
+  const indicTwoSubsidies = /दो\s*(?:पूंजी\s*|पूँजी\s*)?(?:सब्सिडी|अनुदान)|दोन\s*(?:भांडवली\s*)?अनुदान/.test(q);
+  // Asking whether to buy BEFORE the loan is sanctioned (not yet bought).
+  const indicBuyBeforeSanction =
+    (/(?:लोन|ऋण|कर्ज|सैंक्शन|स्वीकृति|मंजूर|मंज़ूर)[^?।]{0,30}पहले/.test(q) && /खरीद/.test(q)) ||
+    (/(?:कर्ज|मंजुरी|मंजूर|सँक्शन)[^?।]{0,25}(?:पूर्वी|आधी)/.test(q) && /खरेदी|विकत/.test(q));
+
+  // Hinglish written in Latin letters (typed, or from an English-locale recogniser).
+  const hinglishAlreadyBought =
+    /(?:pehle\s+hi|pahle\s+hi|already)[^.?]{0,30}(?:kharid|khareed|le\s+li|le\s+liya)|(?:kharid|khareed)\s*(?:li|liya|chuka|chuki|liye)\b/i.test(q);
+  const hinglishBuyBeforeSanction =
+    /(?:loan|sanction|approval|manjoori|manzoori|manjuri)[^.?]{0,25}(?:se\s+)?(?:pehle|pahle)/i.test(q) &&
+    /kharid|khareed|\ble\s+(?:sakta|sakti|sakte|lu|loon|lun)\b|\bbuy|purchase/i.test(q);
+  const hinglishBoth = /\bdono\b|\bdonon\b|ek\s+hi\s+machine|\bdo\s+subsid/i.test(q);
 
   const mentionsPmegp = /\bpmegp\b|prime minister'?s? employment|margin money/i.test(lower) || indicPmegp;
   const mentionsStateSubsidy =
@@ -125,7 +145,16 @@ export function evaluateAdvisorRuleOverride(ctx: AdvisorRuleContext): AdvisorRul
   const mentionsAlreadyBought =
     /already\s+(?:bought|purchased|paid|ordered|installed|procured)|bought\s+(?:my|the|a|some)?[^.?]{0,40}(?:last\s+(?:month|week|year)|yesterday|earlier|before|with\s+my\s+own\s+money|from\s+own\s+funds|in\s+cash)|purchased\s+before\s+(?:sanction|loan|approval)|own\s+money[^.?]{0,30}(?:bought|purchased)|bought[^.?]{0,30}(?:own\s+money|cash)/i.test(
       lower
-    ) || indicAlreadyBought;
+    ) || indicAlreadyBought || hinglishAlreadyBought;
+
+  // Same rule, asked before buying: "Can I buy the machine before loan sanction?"
+  const mentionsBuyBeforeSanction =
+    !mentionsAlreadyBought &&
+    (/(?:buy|purchase|order|pay\s+for|install)[^.?]{0,40}\bbefore\b[^.?]{0,25}(?:sanction|loan|approval|bank)/i.test(lower) ||
+      /\bbefore\b[^.?]{0,25}(?:sanction|loan\s+approval|approval)[^.?]{0,40}(?:buy|purchase)/i.test(lower) ||
+      /(?:buy|purchase)[^.?]{0,60}(?:subsid|pmegp)[^.?]{0,20}\blater\b/i.test(lower) ||
+      indicBuyBeforeSanction ||
+      hinglishBuyBeforeSanction);
 
   // RULE 3: Double-dipping two capital subsidies on the same machine
   const mentionsDoubleDip =
@@ -134,7 +163,10 @@ export function evaluateAdvisorRuleOverride(ctx: AdvisorRuleContext): AdvisorRul
     ) &&
     ((mentionsPmegp && (mentionsStateSubsidy || /pmfme|cmegp|second\s+subsidy|another\s+subsidy/i.test(lower))) ||
       /same\s+machin|two\s+capital\s+subsid/i.test(lower))
-    || (indicBothSubsidies && (mentionsPmegp || indicStateSubsidy));
+    || (indicBothSubsidies && (mentionsPmegp || indicStateSubsidy))
+    || /two\s+(?:capital\s+)?subsid[^.?]{0,40}(?:one|same|single|a)\s+machin|(?:one|single|same)\s+machin[^.?]{0,40}(?:two|both|2)\s+(?:capital\s+)?subsid|double\s+subsid/i.test(lower)
+    || (indicTwoSubsidies && indicMachinery)
+    || (hinglishBoth && /machin/i.test(lower) && (mentionsPmegp || mentionsStateSubsidy || /subsid/i.test(lower)));
 
   const ruleLang = toRuleLang(ctx.languageCode);
 
@@ -183,6 +215,18 @@ export function evaluateAdvisorRuleOverride(ctx: AdvisorRuleContext): AdvisorRul
     };
   }
 
+  // RULE 1b: Asked BEFORE buying — "Can I buy the machine before loan sanction?"
+  if (mentionsBuyBeforeSanction && (mentionsPmegp || mentionsMachinery)) {
+    return {
+      matched: true,
+      ruleId: 'pre_sanction_machinery',
+      verdict: 'No',
+      answer: ruleLang
+        ? buyBeforeSanctionAnswer(ruleLang, { alsoDoubleDip: mentionsDoubleDip, nodalAgency })
+        : ensureAdvisorFooter(buyBeforeSanctionAnswer('en', { alsoDoubleDip: mentionsDoubleDip, nodalAgency })),
+    };
+  }
+
   // RULE 2: PMEGP is for NEW units only, not for expansion of an already-running unit
   const mentionsExistingExpansion =
     mentionsPmegp &&
@@ -223,6 +267,22 @@ export function evaluateAdvisorRuleOverride(ctx: AdvisorRuleContext): AdvisorRul
         ? `2. Based on your active UdyamSetu profile (${INDICATIVE_VERIFY_NOTICE}), Central Grant (₹${centralAmt.toFixed(2)}L) is higher than or equal to ${stateName} State CIS (₹${stateAmt.toFixed(2)}L) — so pick the Central grant as your single capital subsidy.`
         : `2. Based on your active UdyamSetu profile (${INDICATIVE_VERIFY_NOTICE}), ${stateName} State CIS (₹${stateAmt.toFixed(2)}L) exceeds the Central grant (₹${centralAmt.toFixed(2)}L) — so pick State CIS as your single capital subsidy.`
       : `2. Compare your calculated Central grant (PMEGP/PMFME) against ${stateName} State CIS in Step 02 (Subsidy Stacker) and claim ONLY the higher single capital grant.`;
+
+    if (ruleLang) {
+      return {
+        matched: true,
+        ruleId: 'double_dip_capital_subsidy',
+        verdict: 'No',
+        answer: doubleDipAnswer(ruleLang, {
+          centralAmt: hasCalculatedBoth ? (centralAmt as number) : null,
+          stateAmt: hasCalculatedBoth ? (stateAmt as number) : null,
+          stateName,
+          nodalAgency,
+          interestPct: ctx.statePolicy?.interestSubsidyPercent ?? 5,
+          sgstPct: ctx.statePolicy?.sgstReimbursementPercent ?? 75,
+        }),
+      };
+    }
 
     return {
       matched: true,
