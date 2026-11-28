@@ -101,3 +101,120 @@ export function freeRegistrationAnswer(lang: RuleLang): string {
     LOCALIZED_FOOTER.hi,
   ].join('\n');
 }
+
+/**
+ * Rule 1b: asked before buying ("Can I buy the machine before loan sanction?").
+ * Same scheme rule as Rule 1, worded as advice before the purchase.
+ * 'en' returns the English text without the footer; the caller adds it.
+ */
+export function buyBeforeSanctionAnswer(
+  lang: RuleLang | 'en',
+  opts: { alsoDoubleDip: boolean; nodalAgency: string }
+): string {
+  const { alsoDoubleDip, nodalAgency } = opts;
+
+  if (lang === 'en') {
+    const lines = [
+      'No. Do not buy the machinery before your bank loan is sanctioned. Machinery bought before bank loan sanction and subsidy approval is not eligible for PMEGP capital subsidy.',
+      '',
+      '1. Under PMEGP rules, after sanction the lending bank pays the GST-registered machinery vendor directly by RTGS.',
+      '2. PMEGP is for new units before capital expenditure; it does not reimburse machinery you paid for yourself.',
+    ];
+    if (alsoDoubleDip) {
+      lines.push('3. No double-dipping: the same machine cannot receive two capital subsidies (such as PMEGP + State Capital Investment Subsidy).');
+    }
+    lines.push(
+      '',
+      `Next best step: Collect GST proforma invoices from the vendor, apply with your project report, and pay nothing until the bank sanctions the loan. Ask ${nodalAgency} if you are unsure.`
+    );
+    return lines.join('\n');
+  }
+
+  if (lang === 'mr') {
+    const lines = [
+      'नाही. बँक कर्ज मंजूर होण्यापूर्वी मशीन खरेदी करू नका. बँक कर्ज मंजुरी आणि अनुदान मंजुरीपूर्वी घेतलेली मशिनरी PMEGP भांडवली अनुदानासाठी पात्र नाही.',
+      '',
+      '१. PMEGP नियमांनुसार, मंजुरीनंतर बँक थेट GST नोंदणीकृत विक्रेत्याला RTGS ने पैसे देते.',
+      '२. PMEGP फक्त नवीन उद्योगांसाठी, भांडवली खर्च करण्यापूर्वी आहे. स्वतःच्या पैशाने घेतलेल्या मशीनचे पैसे ते परत देत नाही.',
+    ];
+    if (alsoDoubleDip) {
+      lines.push('३. दुहेरी लाभ नाही: एकाच मशीनवर दोन भांडवली अनुदाने (उदा. PMEGP + राज्य भांडवली गुंतवणूक अनुदान) मिळत नाहीत.');
+    }
+    lines.push(
+      '',
+      `पुढील योग्य पाऊल: विक्रेत्याकडून GST प्रोफॉर्मा बिले घ्या, प्रकल्प अहवालासह अर्ज करा, आणि बँक कर्ज मंजूर होईपर्यंत कोणतेही पैसे देऊ नका. शंका असल्यास ${nodalAgency} कडे विचारा.`,
+      '',
+      LOCALIZED_FOOTER.mr
+    );
+    return lines.join('\n');
+  }
+
+  const lines = [
+    'नहीं। बैंक ऋण स्वीकृत होने से पहले मशीन न खरीदें। बैंक ऋण स्वीकृति और सब्सिडी मंज़ूरी से पहले खरीदी गई मशीनरी PMEGP पूंजी सब्सिडी के लिए पात्र नहीं है।',
+    '',
+    '1. PMEGP नियमों के अनुसार, स्वीकृति के बाद बैंक सीधे GST पंजीकृत विक्रेता को RTGS से भुगतान करता है।',
+    '2. PMEGP केवल नई इकाइयों के लिए है, पूंजी खर्च करने से पहले। यह अपने पैसे से खरीदी गई मशीन का पैसा वापस नहीं देता।',
+  ];
+  if (alsoDoubleDip) {
+    lines.push('3. दोहरा लाभ नहीं: एक ही मशीन पर दो पूंजी सब्सिडी (जैसे PMEGP + राज्य पूंजी निवेश सब्सिडी) नहीं मिलतीं।');
+  }
+  lines.push(
+    '',
+    `अगला सही कदम: विक्रेता से GST प्रोफ़ॉर्मा बिल लें, प्रोजेक्ट रिपोर्ट के साथ आवेदन करें, और बैंक ऋण स्वीकृत होने तक कोई भुगतान न करें। संदेह हो तो ${nodalAgency} से पूछें।`,
+    '',
+    LOCALIZED_FOOTER.hi
+  );
+  return lines.join('\n');
+}
+
+/** Rule 3: two capital subsidies on the same machine. */
+export function doubleDipAnswer(
+  lang: RuleLang,
+  opts: {
+    centralAmt: number | null;
+    stateAmt: number | null;
+    stateName: string;
+    nodalAgency: string;
+    interestPct: number;
+    sgstPct: number;
+  }
+): string {
+  const { centralAmt, stateAmt, stateName, nodalAgency, interestPct, sgstPct } = opts;
+  const haveBoth = centralAmt !== null && stateAmt !== null;
+
+  if (lang === 'mr') {
+    const compare = haveBoth
+      ? centralAmt! >= stateAmt!
+        ? `२. तुमच्या प्रोफाइलनुसार (अंदाजे आकडे, खात्री करा) केंद्राचे अनुदान (₹${centralAmt!.toFixed(2)} लाख) ${stateName} राज्य अनुदानापेक्षा (₹${stateAmt!.toFixed(2)} लाख) जास्त किंवा समान आहे — म्हणून केंद्राचे अनुदान हेच तुमचे एकमेव भांडवली अनुदान निवडा.`
+        : `२. तुमच्या प्रोफाइलनुसार (अंदाजे आकडे, खात्री करा) ${stateName} राज्य अनुदान (₹${stateAmt!.toFixed(2)} लाख) केंद्राच्या अनुदानापेक्षा (₹${centralAmt!.toFixed(2)} लाख) जास्त आहे — म्हणून राज्य अनुदान हेच तुमचे एकमेव भांडवली अनुदान निवडा.`
+      : `२. पायरी 02 (Subsidy Stacker) मध्ये केंद्राचे अनुदान (PMEGP/PMFME) आणि ${stateName} राज्य अनुदान यांची तुलना करा आणि फक्त जास्त असलेले एकच भांडवली अनुदान घ्या.`;
+    return [
+      'नाही. एकाच मशीनच्या किमतीवर दोन भांडवली अनुदाने (उदा. PMEGP + राज्य अनुदान किंवा PMEGP + PMFME) मिळत नाहीत.',
+      '',
+      '१. केंद्र आणि राज्याचे नियम एकाच मशिनरी बिलावर दुहेरी लाभ घेण्यास मनाई करतात.',
+      compare,
+      `३. निवडलेल्या भांडवली अनुदानासोबत तुम्ही ${stateName} चे महसूल लाभ घेऊ शकता — व्याज सवलत (${interestPct}% वार्षिक), निव्वळ SGST परतावा (${sgstPct}%), मुद्रांक शुल्क माफी आणि वीज शुल्क सवलत.`,
+      '',
+      `पुढील योग्य पाऊल: पायरी 02 मध्ये जास्त असलेले एकच भांडवली अनुदान निवडा, आणि ${stateName} च्या महसूल लाभांसाठी ${nodalAgency} मार्फत वेगळा अर्ज करा.`,
+      '',
+      LOCALIZED_FOOTER.mr,
+    ].join('\n');
+  }
+
+  const compare = haveBoth
+    ? centralAmt! >= stateAmt!
+      ? `2. आपकी प्रोफ़ाइल के अनुसार (अनुमानित आंकड़े, पुष्टि करें) केंद्र की सब्सिडी (₹${centralAmt!.toFixed(2)} लाख) ${stateName} राज्य सब्सिडी (₹${stateAmt!.toFixed(2)} लाख) से ज़्यादा या बराबर है — इसलिए केंद्र की सब्सिडी को ही अपनी एकमात्र पूंजी सब्सिडी चुनें।`
+      : `2. आपकी प्रोफ़ाइल के अनुसार (अनुमानित आंकड़े, पुष्टि करें) ${stateName} राज्य सब्सिडी (₹${stateAmt!.toFixed(2)} लाख) केंद्र की सब्सिडी (₹${centralAmt!.toFixed(2)} लाख) से ज़्यादा है — इसलिए राज्य सब्सिडी को ही अपनी एकमात्र पूंजी सब्सिडी चुनें।`
+    : `2. चरण 02 (Subsidy Stacker) में केंद्र की सब्सिडी (PMEGP/PMFME) की तुलना ${stateName} राज्य सब्सिडी से करें और केवल ज़्यादा वाली एक पूंजी सब्सिडी लें।`;
+  return [
+    'नहीं। एक ही मशीन की लागत पर दो पूंजी सब्सिडी (जैसे PMEGP + राज्य सब्सिडी या PMEGP + PMFME) नहीं मिलतीं।',
+    '',
+    '1. केंद्र और राज्य के नियम एक ही मशीनरी बिल पर दोहरा लाभ लेने की अनुमति नहीं देते।',
+    compare,
+    `3. चुनी गई पूंजी सब्सिडी के साथ आप ${stateName} के राजस्व लाभ ले सकते हैं — ब्याज सब्सिडी (${interestPct}% वार्षिक), नेट SGST प्रतिपूर्ति (${sgstPct}%), स्टाम्प ड्यूटी छूट और बिजली शुल्क राहत।`,
+    '',
+    `अगला सही कदम: चरण 02 में ज़्यादा वाली एक पूंजी सब्सिडी चुनें, और ${stateName} के राजस्व लाभों के लिए ${nodalAgency} के माध्यम से अलग से आवेदन करें।`,
+    '',
+    LOCALIZED_FOOTER.hi,
+  ].join('\n');
+}
