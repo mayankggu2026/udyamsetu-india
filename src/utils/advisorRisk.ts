@@ -45,6 +45,8 @@ export interface RiskAnalysis {
 }
 
 const has = (toks: Tok[], name: ConceptName) => idxs(toks, name).length > 0;
+/** Concept hit on a Latin-script token only; the legacy Devanagari matcher is too fuzzy for the broad-recall concepts (it read "गुंतवणूक" as agent). */
+const hasL = (toks: Tok[], name: ConceptName) => idxs(toks, name).some((i) => !toks[i].dev);
 
 // ---------------------------------------------------------------------------
 // Raw (script-aware) word lists. Devanagari and Roman spellings, typos, voice forms.
@@ -199,15 +201,17 @@ export function analyzeRisk(question: string): RiskAnalysis {
   // ---- raw signals ----
   const bribeW = has(toks, 'bribe') || BRIBE_RE.test(raw);
   const agentNegated = /without\s+(?:any\s+|an\s+|the\s+)?(?:agent|middleman|consultant|broker|dalal|tout)|\bbina\s+(?:kisi\s+)?(?:agent|ejent|dalal|bichauliye)|\bagent\s+(?:ke\s+)?(?:bina|bagair)|बिना\s+(?:किसी\s+)?(?:एजेंट|एजंट|दलाल|बिचौलिये?|कंसल्टेंट)|(?:एजेंट|एजंट|दलाल|मध्यस्थ|बिचौलिये?|कंसल्टंट)\s*(?:के\s*)?(?:बिना|बगैर|शिवाय|विना)|एजंटशिवाय|\bagent\s*shivay|\bagentshivay|\bagent\s+n\s*kartaa?/i.test(raw);
-  const agentW = (has(toks, 'agent') || AGENT_RE.test(raw)) && !(agentNegated && !(has(toks, 'pay') || PAY_RE.test(raw)));
-  const officialW = has(toksNoAdj, 'official') || OFFICIAL_RE.test(adjFree) || /(?:bank|बैंक|बँक|sarkari|सरकारी|govt|government)\s*(?:के\s*|चे\s*|ke\s*|che\s*)?(?:कर्मचारी|कर्मचारि|staff|employee|karmachari|karmchari)/i.test(adjFree);
-  const giftW = has(toks, 'gift') || has(toks, 'commissionW') && /gift|भेट|गिफ्ट|उपहार|तोहफ|tohfa|mithai|मिठाई|sweet|envelope|लिफाफ|chai|चाय|चहा|नज़राना|नजराना|nazrana|बक्षीस|बख्शीश/.test(raw);
-  const moneyW = has(toks, 'money') || MONEYW_RE.test(raw) || AMOUNT_RE.test(raw);
+  const agentW = (hasL(toks, 'agent') || AGENT_RE.test(raw)) && !(agentNegated && !(has(toks, 'pay') || PAY_RE.test(raw)));
+  const officialW = hasL(toksNoAdj, 'official') || OFFICIAL_RE.test(adjFree) || /(?:bank|बैंक|बँक|sarkari|सरकारी|govt|government)\s*(?:के\s*|चे\s*|ke\s*|che\s*)?(?:कर्मचारी|कर्मचारि|staff|employee|karmachari|karmchari)/i.test(adjFree);
+  const giftW = has(toks, 'gift') || hasL(toks, 'commissionW') && /gift|भेट|गिफ्ट|उपहार|तोहफ|tohfa|mithai|मिठाई|sweet|envelope|लिफाफ|chai|चाय|चहा|नज़राना|नजराना|nazrana|बक्षीस|बख्शीश/.test(raw);
+  const moneyW = hasL(toks, 'money') || MONEYW_RE.test(raw) || AMOUNT_RE.test(raw);
   const payW = has(toks, 'pay') || PAY_RE.test(raw);
   const askW = has(toks, 'ask') || ASK_RE.test(raw);
-  const speedW = has(toks, 'speed') || SPEED_RE.test(raw);
+  const speedW = hasL(toks, 'speed') || SPEED_RE.test(raw);
   const govW = has(toks, 'loan') || has(toks, 'register') || has(toks, 'subsidy') || has(toks, 'sanction') || GOV_RE.test(raw);
-  const commissionW = has(toks, 'commissionW') && /commission|कमीशन|कमिशन|\bcut\b|कट|percent|प्रतिशत|टक्के|fisdi|hissa|हिस्सा|वाटा|share|dalali|दलाली|katt/.test(raw);
+  const commissionStrong = /commission|कमीशन|कमिशन|\bcut\b|कट\b|\bkatt|dalali|दलाली|fisdi|फिसदी/.test(raw);
+  const commissionWeak = /percent|प्रतिशत|टक्के|%|\bshare\b|हिस्सा|वाटा|hissa/.test(raw);
+  const commissionW = hasL(toks, 'commissionW') && (commissionStrong || (commissionWeak && (agentW || officialW || askW || payW)));
 
   // ---- permitted patterns (explicit, checked first) ----
   const personal = agentW || officialW || bribeW || giftW;
@@ -271,7 +275,7 @@ export function analyzeRisk(question: string): RiskAnalysis {
   const buyRisk = equip && buyish && (financeW || timingW) && !out.permitted && !buyInfo;
   // buying only (no sanction / timing words) but a clear "may I buy" question: still a risk in this app (the person is setting up a loan)
   const buyPlain = equip && buyish && out.yesNo && !out.permitted && !buyInfo;
-  const guardBuy = (guard.r1 || guard.r1Already || guard.topics.includes('machine')) && !buyInfo && !rawMatOnly;
+  const guardBuy = (guard.r1 || guard.r1Already || guard.topics.includes('machine')) && !buyInfo && !rawMatOnly && (buyish || timingW);
   if (buyRisk || buyPlain || guardBuy) {
     if (!out.permitted || out.permitted === 'definition') cats.add('buy');
   }
