@@ -1,3 +1,4 @@
+import { buildNotSureAnswer, isOnTopicForRuleEngine } from './advisorPlainAnswers';
 import type { LanguageCode } from '../types/msme.ts';
 
 export interface ResolvedAdvisoryLanguage {
@@ -196,6 +197,16 @@ export function buildLocalizedRuleBasedAdvisory(body: AdvisoryFallbackBody): str
   const category = body.profile?.category ?? 'General';
   const sector = body.profile?.sector ?? 'Manufacturing';
   const isDocQuery = isDocumentOrSetupQuestion(body.question || '');
+
+  // Off-topic question: give a short honest "not sure" instead of a long essay.
+  if (
+    body.question &&
+    body.question.trim() &&
+    (lang.code === 'en' || lang.code === 'hi' || lang.code === 'mr') &&
+    !isOnTopicForRuleEngine(body.question)
+  ) {
+    return buildNotSureAnswer(lang.code, body.question, body.statePolicy?.name);
+  }
 
   switch (lang.code) {
     case 'hi':

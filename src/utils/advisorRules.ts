@@ -5,6 +5,7 @@ import {
   preSanctionMachineryAnswer,
   toRuleLang,
 } from '../data/advisorRuleTranslations';
+import { evaluatePlainAnswer, romanAgentFee, romanBuyBeforeSanction, romanDoubleSubsidy } from './advisorPlainAnswers';
 import {
   ADVISOR_CONFIRMATION_FOOTER,
   DEFAULT_SCHEME_RULES,
@@ -62,7 +63,10 @@ export interface AdvisorRuleMatch {
     | 'pmegp_expansion_existing_unit'
     | 'double_dip_capital_subsidy'
     | 'free_registration_agent_fee'
-    | 'gst_threshold_check';
+    | 'gst_threshold_check'
+    | 'plain_greeting'
+    | 'plain_loan_certainty'
+    | 'plain_gst_basics';
   verdict?: 'Yes' | 'No' | 'Depends';
   answer?: string;
 }
@@ -139,7 +143,7 @@ export function evaluateAdvisorRuleOverride(ctx: AdvisorRuleContext): AdvisorRul
   const mentionsPmegp = /\bpmegp\b|prime minister'?s? employment|margin money/i.test(lower) || indicPmegp;
   const mentionsStateSubsidy =
     /state\s*(?:capital\s*)?subsidy|state\s*cis|\bcis\b|state\s*grant|state\s*scheme/i.test(lower) || indicStateSubsidy;
-  const mentionsMachinery = /machin|equipment|mill|plant|setup|asset|boiler|lathe|loom|cnc/i.test(lower) || indicMachinery;
+  const mentionsMachinery = /machin|mashin|masin|mesin|equipment|mill|plant|setup|asset|boiler|lathe|loom|cnc/i.test(lower) || indicMachinery;
 
   // RULE 1: Machinery bought BEFORE bank loan sanction / subsidy approval is NOT eligible for PMEGP
   const mentionsAlreadyBought =
@@ -154,7 +158,8 @@ export function evaluateAdvisorRuleOverride(ctx: AdvisorRuleContext): AdvisorRul
       /\bbefore\b[^.?]{0,25}(?:sanction|loan\s+approval|approval)[^.?]{0,40}(?:buy|purchase)/i.test(lower) ||
       /(?:buy|purchase)[^.?]{0,60}(?:subsid|pmegp)[^.?]{0,20}\blater\b/i.test(lower) ||
       indicBuyBeforeSanction ||
-      hinglishBuyBeforeSanction);
+      hinglishBuyBeforeSanction ||
+      romanBuyBeforeSanction(q));
 
   // RULE 3: Double-dipping two capital subsidies on the same machine
   const mentionsDoubleDip =
@@ -166,7 +171,8 @@ export function evaluateAdvisorRuleOverride(ctx: AdvisorRuleContext): AdvisorRul
     || (indicBothSubsidies && (mentionsPmegp || indicStateSubsidy))
     || /two\s+(?:capital\s+)?subsid[^.?]{0,40}(?:one|same|single|a)\s+machin|(?:one|single|same)\s+machin[^.?]{0,40}(?:two|both|2)\s+(?:capital\s+)?subsid|double\s+subsid/i.test(lower)
     || (indicTwoSubsidies && indicMachinery)
-    || (hinglishBoth && /machin/i.test(lower) && (mentionsPmegp || mentionsStateSubsidy || /subsid/i.test(lower)));
+    || (hinglishBoth && /machin/i.test(lower) && (mentionsPmegp || mentionsStateSubsidy || /subsid/i.test(lower)))
+    || romanDoubleSubsidy(q);
 
   const ruleLang = toRuleLang(ctx.languageCode);
 
@@ -308,7 +314,8 @@ export function evaluateAdvisorRuleOverride(ctx: AdvisorRuleContext): AdvisorRul
       lower
     ) && /\b(?:udyam|gst|gstin|pmegp|msme\s+registration)\b/i.test(lower)) ||
     (/एजेंट|एजंट|दलाल|बिचौलि|कमीशन|कमिशन/.test(q) &&
-      /उद्यम|उद्यम\s*रजिस्ट्रेशन|udyam|gst|जीएसटी|पंजीकरण|रजिस्ट्रेशन|नोंदणी/i.test(q));
+      /उद्यम|उद्यम\s*रजिस्ट्रेशन|udyam|gst|जीएसटी|पंजीकरण|रजिस्ट्रेशन|नोंदणी/i.test(q)) ||
+    romanAgentFee(q);
 
   if (mentionsAgentFee && ruleLang) {
     return {
@@ -336,6 +343,18 @@ export function evaluateAdvisorRuleOverride(ctx: AdvisorRuleContext): AdvisorRul
         ].join('\n')
       ),
     };
+  }
+
+  // Plain short answers (greeting, "will I surely get the loan", "what is a GST number").
+  const plain = evaluatePlainAnswer({
+    question: q,
+    languageCode: ctx.languageCode,
+    stateCode,
+    stateName,
+    schemeRules: rules,
+  });
+  if (plain) {
+    return { matched: true, ruleId: plain.ruleId, verdict: plain.verdict, answer: plain.answer };
   }
 
   // RULE 5: GST Registration threshold query (uses configurable schemeRules.gstThresholds!)
