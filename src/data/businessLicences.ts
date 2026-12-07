@@ -31,6 +31,7 @@ export type BusinessKindId =
   | 'coaching'
   | 'itServices'
   | 'transport'
+  | 'passengerVehicle'
   | 'manufacturing'
   | 'animalFarm'
   | 'dairy'
@@ -207,6 +208,17 @@ export const BUSINESS_KINDS: Record<BusinessKindId, BusinessKind> = {
       en: 'Transport or logistics: commercial vehicle registration and goods-carriage permit from the RTO, a valid driver licence with commercial badge, and GST registration for freight services.',
       hi: 'परिवहन या लॉजिस्टिक्स: RTO से कमर्शियल वाहन रजिस्ट्रेशन और गुड्स-कैरिज परमिट, कमर्शियल बैज वाला वैध ड्राइविंग लाइसेंस, और माल-भाड़ा सेवा के लिए GST रजिस्ट्रेशन।',
       mr: 'वाहतूक किंवा लॉजिस्टिक्स: RTO कडून व्यावसायिक वाहन नोंदणी व गुड्स-कॅरेज परमिट, व्यावसायिक बॅज असलेले वैध ड्रायव्हिंग लायसन्स, आणि माल-वाहतूक सेवेसाठी GST नोंदणी.',
+    },
+    sectorHint: 'Services',
+    source: 'udyam',
+  },
+  passengerVehicle: {
+    id: 'passengerVehicle',
+    label: { en: 'Passenger vehicle (e-rickshaw / auto)', hi: 'यात्री वाहन (ई-रिक्शा / ऑटो)', mr: 'प्रवासी वाहन (ई-रिक्षा / ऑटो)' },
+    licences: {
+      en: 'Passenger vehicle (e-rickshaw or auto): vehicle registration with your RTO, a driving licence valid for that vehicle type, motor insurance, and the passenger-vehicle permit or registration your state transport department requires (rules for e-rickshaws differ by state, so confirm with your RTO), plus any route or stand rules of your local body.',
+      hi: 'यात्री वाहन (ई-रिक्शा या ऑटो): अपने RTO में वाहन रजिस्ट्रेशन, उस वाहन के प्रकार के लिए वैध ड्राइविंग लाइसेंस, मोटर बीमा, और आपके राज्य के परिवहन विभाग द्वारा माँगा गया यात्री-वाहन परमिट या रजिस्ट्रेशन (ई-रिक्शा के नियम राज्य के अनुसार अलग हैं, इसलिए RTO से पुष्टि करें), साथ ही स्थानीय निकाय के रूट या स्टैंड के नियम।',
+      mr: 'प्रवासी वाहन (ई-रिक्षा किंवा ऑटो): तुमच्या RTO कडे वाहन नोंदणी, त्या वाहन प्रकारासाठी वैध ड्रायव्हिंग लायसन्स, मोटर विमा, आणि तुमच्या राज्याच्या परिवहन विभागाने मागितलेला प्रवासी-वाहन परवाना किंवा नोंदणी (ई-रिक्षाचे नियम राज्यानुसार वेगळे आहेत, म्हणून RTO कडून खात्री करा), तसेच स्थानिक संस्थेचे मार्ग किंवा थांब्याचे नियम.',
     },
     sectorHint: 'Services',
     source: 'udyam',
@@ -727,6 +739,12 @@ const PHRASE_RULES: PhraseRule[] = [
   {
     kind: 'food',
     test: (c) => any2(c, ['cold storage', 'coldstorage', 'cold store', 'cold room'], ['कोल्ड स्टोरेज', 'कोल्ड स्टोअरेज', 'कोल्डस्टोरेज', 'कोल्ड स्टोर', 'शीतगृह', 'शीत गृह', 'शीतभंडार', 'शीत भंडार']),
+  },
+
+  // Passenger three-wheelers: a passenger vehicle, not a goods carrier
+  {
+    kind: 'passengerVehicle',
+    test: (c) => any2(c, ['e-rickshaw', 'e rickshaw', 'erickshaw', 'e-ricksha', 'auto rickshaw', 'autorickshaw', 'rickshaw', 'ricksha'], ['ई-रिक्शा', 'ई रिक्शा', 'ईरिक्शा', 'ई-रिक्षा', 'ई रिक्षा', 'ईरिक्षा', 'रिक्शा', 'रिक्षा', 'ऑटो रिक्शा', 'ऑटोरिक्षा']),
   },
 
   // Transport

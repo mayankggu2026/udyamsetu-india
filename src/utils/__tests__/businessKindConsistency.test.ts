@@ -81,7 +81,8 @@ const CASES: Case[] = [
   },
   {
     idea: 'e-rickshaw',
-    kind: 'transport',
+    // Round 4 (R4-19): a passenger three-wheeler, not a goods carrier
+    kind: 'passengerVehicle',
     en: ['e-rickshaw', 'e rickshaw', 'electric rickshaw'],
     hi: ['ई-रिक्शा', 'ई रिक्शा चलाना', 'रिक्शा'],
     mr: ['ई-रिक्षा', 'ई रिक्षा', 'रिक्षा'],

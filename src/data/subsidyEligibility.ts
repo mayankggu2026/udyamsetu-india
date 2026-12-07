@@ -42,6 +42,7 @@ const NOT_USUALLY: BusinessKindId[] = [
   'agriInputs',
   'cropFarm',
   'transport',
+  'passengerVehicle',
 ];
 
 const LIKELY: BusinessKindId[] = [
