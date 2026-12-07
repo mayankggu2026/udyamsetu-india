@@ -110,3 +110,19 @@ describe('a bare number is not a business idea (R4-17)', () => {
     expect(isEmptyIdea(t)).toBe(false);
   });
 });
+
+import { parseProfileVoiceCommand } from '../voiceProfileParser';
+import { replaceNumberWordsWithDigits } from '../guidedFlowHelpers';
+describe('profile voice command uses the same number words (R4-6)', () => {
+  it('replaces compound and Devanagari number words with digits', () => {
+    expect(replaceNumberWordsWithDigits('budget thirty five lakh')).toBe('budget 35 lakh');
+    expect(replaceNumberWordsWithDigits('बजट पस्तीस लाख')).toBe('बजट 35 लाख');
+    expect(replaceNumberWordsWithDigits('budget forty-five lakh')).toBe('budget 45 lakh');
+    expect(replaceNumberWordsWithDigits('do ek')).toBe('do ek');
+  });
+  it('a budget of thirty five lakh is not read as 5 lakh', () => {
+    const base: any = { investmentLakhs: 10 };
+    const r = parseProfileVoiceCommand('set budget to thirty five lakh', base);
+    expect(JSON.stringify(r.updatedProfile)).not.toMatch(/"(?:plantMachineryInvestmentLakhs|investmentLakhs)":5[,}]/);
+  });
+});

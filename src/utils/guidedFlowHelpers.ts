@@ -246,6 +246,48 @@ Object.entries(EN_TENS).forEach(([w, n]) => {
   NUMBER_WORDS[w] = n;
 });
 // "do" (Hinglish two) and the English letter "ek" clash with nothing here; kept as before.
+
+/**
+ * Replaces English and Devanagari number words (1-100, including "thirty five") with digits, so a later amount parser sees "35 lakh".
+ * Romanised Hindi words ("do", "ek") are left alone because they clash with ordinary words.
+ */
+export function replaceNumberWordsWithDigits(text: string): string {
+  const parts = (text || '').replace(/(?<=[a-z])-(?=[a-z])/gi, ' ').split(/(\s+)/);
+  const out: string[] = [];
+  const isWord = (t: string) => t.trim().length > 0;
+  const idx = parts.map((_, i) => i).filter((i) => isWord(parts[i]));
+  const lookup = (raw: string): number | null => {
+    const w = raw.toLowerCase().replace(/[.,!?;:()]+$/g, '');
+    if (EN_TENS[w] !== undefined) return EN_TENS[w];
+    const eIdx = EN_ONES.indexOf(w);
+    if (eIdx >= 1) return eIdx;
+    if (w === 'hundred') return 100;
+    if (/[ऀ-ॿ]/.test(w) && NUMBER_WORDS[w] !== undefined && Number.isInteger(NUMBER_WORDS[w])) return NUMBER_WORDS[w];
+    return null;
+  };
+  const consumed = new Set<number>();
+  for (let k = 0; k < idx.length; k += 1) {
+    const i = idx[k];
+    if (consumed.has(i)) continue;
+    const a = lookup(parts[i]);
+    if (a === null) continue;
+    const nextI = idx[k + 1];
+    const w = parts[i].toLowerCase().replace(/[.,!?;:()]+$/g, '');
+    if (EN_TENS[w] !== undefined && nextI !== undefined) {
+      const rawNext = parts[nextI].toLowerCase().replace(/[-]/g, '');
+      const ones = EN_ONES.indexOf(rawNext.replace(/[.,!?;:()]+$/g, ''));
+      if (ones >= 1 && ones <= 9) {
+        parts[i] = String(a + ones);
+        parts[nextI] = '';
+        consumed.add(nextI);
+        continue;
+      }
+    }
+    parts[i] = String(a);
+  }
+  return parts.join('').replace(/\s{2,}/g, ' ');
+}
+
 /** Exported for tests: every spoken word this module reads as a plain number. */
 export const SPOKEN_NUMBER_WORDS = NUMBER_WORDS;
 export const SPOKEN_NUMBER_TABLE = { hi: HI_WORDS, mr: MR_WORDS };

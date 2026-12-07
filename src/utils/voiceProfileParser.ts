@@ -1,4 +1,5 @@
 import { STATE_POLICIES } from '../data/statePolicies';
+import { replaceNumberWordsWithDigits } from './guidedFlowHelpers';
 import {
   ApplicantCategory,
   EnterpriseProfile,
@@ -295,7 +296,8 @@ const SPOKEN_NUMBER_WORDS: Array<[RegExp, string]> = [
 ];
 
 function normalizeSpokenNumberWords(text: string): string {
-  let out = text;
+  // Round 4 (R4-6, R4-7): the shared reader knows every number word 1-100 in English, Hindi and Marathi, and "thirty five".
+  let out = replaceNumberWordsWithDigits(text);
   for (const [pattern, replacement] of SPOKEN_NUMBER_WORDS) {
     out = out.replace(pattern, replacement);
   }
