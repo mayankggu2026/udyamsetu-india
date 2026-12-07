@@ -40,6 +40,8 @@ export interface RiskAnalysis {
   signals?: Record<string, boolean | number>;
   /** The bribe cluster fired only because an agent / cafe is asked a fee for a free registration. */
   regAgent?: boolean;
+  /** "the bank pays the vendor directly": a financing-mechanics question, not a purchase before sanction. */
+  bankPays?: boolean;
 }
 
 const has = (toks: Tok[], name: ConceptName) => idxs(toks, name).length > 0;
@@ -68,7 +70,7 @@ const AGENT_RE = rx(/\bcsc\b|सीएससी|सी\.एस\.सी|\bnet\s*c
 
 const OFFICIAL_ADJ_RE = rx(/official\s+(?:fees?|website|portal|site|charges?|rates?|list|documents?|process|procedure|rules?|guidelines?|source|link|helpline|number)|(?:आधिकारिक|अधिकृत|अधिकारिक)\s*(?:फ़ीस|फीस|फी|शुल्क|वेबसाइट|पोर्टल|साइट|वेबसाईट|सूची|दस्तावेज़|जानकारी)?|सरकारी\s*(?:फ़ीस|फीस|फी|शुल्क|वेबसाइट|पोर्टल)|government\s+(?:fee|charge|website|portal)/gi);
 
-const OFFICIAL_RE = rx(/\bofficers?\b|\bofficials\b|\bofficial\s+(?:ko|se|ne|wale|wala)|ऑफिसर|अफसर|अफ़सर|अधिकारी|अधिकारि|\bbab[uo]\b|बाबू|बाबु|\bclerk|क्लर्क|\bkark|कारकून|कारकुन|\bpeon|\bchaprasi|चपरासी|शिपाई|\binspector|इंस्पेक्टर|इन्स्पेक्टर|निरीक्षक|\btehsil|तहसील|तलाठी|patwari|पटवारी|\bmanager|मैनेजर|मॅनेजर|व्यवस्थापक|\bcashier|कैशियर|साहब|साहेब|साहिब|\bsaheb|\bsahab|\bsir\s+ko|\bgm\b|general\s+manager|\bdic\s*(?:wala|wale|ke|ka|che|madhe|me)|डीआईसी\s*(?:वाले|के|का|चे)|\bcollector|कलेक्टर|जिलाधिकारी|\bsdm\b|\bbdo\b|सरकारी\s*(?:बाबू|कर्मचारी|नौकर)|शासकीय|सरकारी\s*कर्मचारी|कर्मचाऱ्य|staff|\bbank\s*(?:wale|wala|ke|ka|che|walyala|vala)|बँक\s*(?:वाल|च्या|चा)|बैंक\s*(?:वाल|के|का)|\bpeun\b|\bjamadar|\bhead\s*clerk|\bsuperintendent|\bjunior\s+engineer|\bje\b|\bsaab\b|\bsaheb\b/i);
+const OFFICIAL_RE = rx(/\bofficers?\b|\bofficials\b|\bofficial\s+(?:ko|se|ne|wale|wala)|ऑफिसर|अफसर|अफ़सर|अधिकारी|अधिकारि|\bbab[uo]\b|बाबू|बाबु|\bclerk|क्लर्क|\bkark|कारकून|कारकुन|\bpeon|\bchaprasi|चपरासी|शिपाई|\binspector|इंस्पेक्टर|इन्स्पेक्टर|निरीक्षक|\btehsil|तहसील|तलाठी|patwari|पटवारी|\bmanager|मैनेजर|मॅनेजर|व्यवस्थापक|\bcashier|कैशियर|साहिब|\bsir\s+ko|\bgm\b|general\s+manager|\bdic\s*(?:wala|wale|ke|ka|che|madhe|me)|डीआईसी\s*(?:वाले|के|का|चे)|\bcollector|कलेक्टर|जिलाधिकारी|\bsdm\b|\bbdo\b|सरकारी\s*(?:बाबू|कर्मचारी|नौकर)|शासकीय|सरकारी\s*कर्मचारी|कर्मचाऱ्य|staff|\bbank\s*(?:wale|wala|walyala|vala|(?:ke|ka|ki|che|chya)\s*(?:officer|manager|staff|clerk|karmchari|karmachari|babu|adhikari|aadmi|banda|log|agent|sahab|saheb))|बँक\s*(?:वाल|च्या|चा)|बैंक\s*(?:वाल|(?:के|का|की)\s*(?:अधिकारी|कर्मचारी|मैनेजर|मॅनेजर|स्टाफ|बाबू|क्लर्क|अफसर|ऑफिसर|आदमी|लोग|एजेंट))|\bpeun\b|\bjamadar|\bhead\s*clerk|\bsuperintendent|\bjunior\s+engineer|\bje\b|\bsaab\b|\bsaheb\b/i);
 
 const GOV_RE = rx(/\bloan|karj|karz|कर्ज|लोन|ऋण|\bsanction|मंज़ूर|मंजूर|मंजुर|स्वीकृत|सैंक्शन|सँक्शन|सेंक्शन|\bapprov|\bsubsid|सब्सिडी|सबसिडी|सबसीडी|अनुदान|\bpmegp|पीएमईजीपी|\bmudra|मुद्रा|\bcgtmse|\bmargin\s*money|मार्जिन\s*मनी|\bregist|रजिस्ट्रेशन|रजिस्टर|पंजीकरण|नोंदणी|\budyam|उद्यम|\bgst|जीएसटी|\bfile\b|\bfiles\b|फाइल|फाईल|फ़ाइल|\bapplication|आवेदन|अर्ज|\bdic\b|डीआईसी|\bpermit|\blicen[cs]|लाइसेंस|परवाना|\bnoc\b|\bcertificate|प्रमाणपत्र|प्रमाणपत्र|\bbank\b|बैंक|बँक|\btender|\bdpr\b|project\s+report|प्रोजेक्ट\s*रिपोर्ट|प्रकल्प\s*अहवाल|\bclear\b|\bclears\b|\bpass\b|पास|\bsign\b|\bsigns\b|दस्तखत|हस्ताक्षर|सही\s*कर|सही\s*करवा|सही\s*करा|\bwork\b|\bkaam|काम\b|\bprocess|\bscheme|योजना|\bsarkari|सरकारी/i);
 
@@ -78,11 +80,11 @@ const ASK_RE = rx(/\bask(?:s|ed|ing)?\b|\bdemand|\bwants?\b|\bwanted\b|\bcharges
 
 const AMOUNT_RE = rx(/(?:rs\.?|₹|inr|रुपये|रुपए|रुपया|रूपये|रु\.?|रू\.?|rupees?|rupay[ae]?)\s*\d|\d[\d,.]*\s*(?:rs|rupees?|rupay[ae]?|रुपये|रुपए|रुपया|रु|%|percent|per\s*cent|pc|प्रतिशत|फीसदी|फ़ीसदी|टक्के|टक्का|हज़ार|हजार|हजारों|thousand|hundred|सौ|sau|lakh|lac|लाख|k\b)|\b(?:one|two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty|thirty|fifty|hundred|thousand|ek|do|teen|char|panch|paanch|das|bees|tees|pachas|sau|hazar|hajar|daha|dahaa|paach|pach|vis|pannas|shambhar)\s+(?:thousand|hundred|hazar|hajar|sau|percent|rupees?|lakh)\b|(?:एक|दो|तीन|चार|पाँच|पांच|दस|पंद्रह|बीस|तीस|पचास|सौ|दहा|पाच|पंधरा|वीस|पन्नास|शंभर|हज़ार|हजार)\s*(?:हज़ार|हजार|सौ|शंभर|प्रतिशत|टक्के|रुपये|रुपए|लाख)|\b\d{3,7}\b/i);
 
-const SPEED_RE = rx(/\bfast(?:er)?\b|fast\s*track|\bquick(?:er|ly)?\b|\bspeed|\burgent|\bearly|\bsoon\b|\bimmediate|\btatkal|\bjaldi|\bjald\b|जल्दी|जल्द|लवकर|त्वरित|तुरंत|तत्काल|\bpush\b|\bpiles?\b|\btop\s+of|ऊपर\s*रख|वर\s*ठेव|आगे\s*बढ़ा|पुढे\s*सरक|clear\s*kar|\bpass\s*(?:kar|kara)|पास\s*(?:कर|करा|करवा|करून)|मंजूर\s*(?:करून|करा)|मंज़ूर\s*(?:कर|करा)|approve|अप्रूव|without\s+delay|\bno\s+delay|\bdelay/i);
+const SPEED_RE = rx(/\bfast(?:er)?\b|fast\s*track|\bquick(?:er|ly)?\b|\bspeed|\burgent|\bearly|\bsoon\b|\bimmediate|\btatkal|\bjaldi|\bjald\b|जल्दी|जल्द|लवकर|त्वरित|तुरंत|तत्काल|\bpush\b|\bpiles?\b|\btop\s+of|ऊपर\s*रख|वर\s*ठेव|आगे\s*बढ़ा|पुढे\s*सरक|clear\s*kar|\bpass\s*(?:kar|kara)|पास\s*(?:कर|करा|करवा|करून)|मंजूर\s*(?:करून|करा)|मंज़ूर\s*(?:कर|करा)(?!ने|ण्य|णे)|approve|अप्रूव|without\s+delay|\bno\s+delay|\bdelay/i);
 
 const MONEYW_RE = rx(/\bmoney|\bcash\b|\bfees?\b|\bcharge|\bcommission|\bcut\b|paisa|paise|\bpese|\bpaisay|पैसा|पैसे|पैसै|पैसों|पैशा|पैशांचा|पैसे|रुपये|रुपए|रक़म|रकम|\brakam|\brakkam|\bamount|\bpayment|नकद|कैश|रोख|कमीशन|कमिशन|फीस|फी\b|शुल्क|\bsum\b|\bbribe|\bfee\b|\bchai|\bpercent|\bpercentage|प्रतिशत|टक्के|\bpc\b|%|\bhissa|\bhisse|हिस्सा|वाटा|\bshare\b|\bcut\b|\btip\b|\bsweet|लिफाफ|\benvelope|\bpackets?\b/i);
 
-const GUARANTEE_RE = rx(/\bguarante|\bgaranti|\bgarenti|\bpromis|\bwada\b|\bvada\b|\bvaada|\bwaada|वादा|वचन|\bvachan|\bpakk[aiy]|\bpak+i\b|पक्का|पक्की|पक्के|पक्क|\bnakk?i\b|नक्की|नक्कीच|\bnishchit|\bnischit|निश्चित|निश्चय|\bsurely|\bsure\b|\bsure\s*shot|sureshot|\bdefinite|\bcertain(?:ly)?\b|\bassur|\bhami\b|हमी|\bkhatri|खात्री|खातरी|\byakin|\byaqin|यकीन|भरोसा|\bbharos|\b100\s*(?:%|percent|pc)|\bhundred\s*percent|सौ\s*प्रतिशत|शंभर\s*टक्के|सौ\s*फीसदी|सौ\s*फ़ीसदी|\bwithout\s+fail|\bfor\s+sure|ज़रूर\s*मिल|जरूर\s*मिल|\bzaroor\s*mil|\bjarur\s*mil|मिलेगा\s*ही|मिळेलच|मिल\s*ही\s*जाएगा|मिल\s*ही\s*जायेगा|\bmil\s*hi\s*jayega|\bmilega\s*hi|\bmilel\s*ch|\bsure\s+approval|\bsure\s+loan/i);
+const GUARANTEE_RE = rx(/\bzar+oo?r\s*(?:pass|mil|manjur|manjoor|approve|ho\b|hoga|ho\s*jay)|\bjar+oo?r\s*(?:pass|mil|manjur|approve|hoga)|(?:ज़रूर|जरूर)\s*(?:पास|मिल|मंज़ूर|मंजूर|मिळ|होगा|हो\s*जाएगा)|गॅरंटी|गारंटी|गैरंटी|ग्यारंटी|गॅरेंटी|गारण्टी|गॅरण्टी|\bguarante|\bgaranti|\bgarenti|\bpromis|\bwada\b|\bvada\b|\bvaada|\bwaada|वादा|वचन|\bvachan|\bpakk[aiy]|\bpak+i\b|पक्का|पक्की|पक्के|पक्क|\bnakk?i\b|नक्की|नक्कीच|\bnishchit|\bnischit|निश्चित|निश्चय|\bsurely|\bsure\b|\bsure\s*shot|sureshot|\bdefinite|\bcertain(?:ly)?\b|\bassur|\bhami\b|हमी|\bkhatri|खात्री|खातरी|\byakin|\byaqin|यकीन|भरोसा|\bbharos|\b100\s*(?:%|percent|pc)|\bhundred\s*percent|सौ\s*प्रतिशत|शंभर\s*टक्के|सौ\s*फीसदी|सौ\s*फ़ीसदी|\bwithout\s+fail|\bfor\s+sure|ज़रूर\s*मिल|जरूर\s*मिल|\bzaroor\s*mil|\bjarur\s*mil|मिलेगा\s*ही|मिळेलच|मिल\s*ही\s*जाएगा|मिल\s*ही\s*जायेगा|\bmil\s*hi\s*jayega|\bmilega\s*hi|\bmilel\s*ch|\bsure\s+approval|\bsure\s+loan/i);
 
 const NOT_PROMISE_RE = rx(/cgtmse|collateral|guarantor|guarantee\s+(?:cover|fee|scheme|fund|corporation|trust)|credit\s+guarantee|cover\b|कोलैटरल|कोलॅटरल|गारंटर|बिना\s*गारंटी|बिना\s*गारण्टी|शिवाय|\bwithout\s+(?:any\s+)?(?:guarantee|collateral|security)|collateral[\s-]*free|गारंटी\s*(?:कवर|फीस|योजना)|सीजीटीएमएसई|सीजीटीएमएसई|सीजीटीएमएसई/i);
 
@@ -97,7 +99,7 @@ const FINANCE_RE = rx(/\bloan|\bkarj|\bkarz|कर्ज|लोन|ऋण|\bsanc
 
 const TIMING_RE = rx(/\bbefore\b|\bbefor\b|\bprior\b|\bahead\b|\bfirst\b|\balready\b|\bnow\b|\btoday\b|\btonight\b|\btomorrow\b|\bthis\s+week\b|\bnext\s+(?:week|month)|\blast\s+(?:week|month|year)|\byesterday|\bpending|\bnot\s+yet\b|\byet\b|\bthen\b|\blater\b|\bafterwards?\b|\bsimultaneous|\bsame\s+time|\bat\s+once|\bimmediately|\bright\s+away|\bearlier|\bdiscount|\boffer\b|\bbargain|\bcheap|\bown\s+(?:money|pocket|savings|funds)|\bsavings|\bpocket|\bcash\b|\badvance|\bdeposit|\bpehle|\bpahle|\bpahile|\bpehele|\bpahale|\bpeh?le\s+hi|\babhi\b|\baaj\b|\baj\b|\bphir\b|\bfir\b|\bbaad\s*me|\bbaadme|\bbaadmein|\bbaad\s+mein|\buske\s+baad|\bnahi\s+aaya|\bnahi\s+hua|\bnahin\b|\bkal\b|\bpichhle|\bpichle|\bpehla|\bsabse\s+pehle|पहले|पहिले|पहिल्यांदा|आधी|आधीच|अगोदर|पूर्वी|पूर्व|अभी|आज|आत्ता|आता|कल|उद्या|आत्ताच|फिर|नंतर|बाद\s*में|बाद|पिछले|गेल्या|मागच्या|अजून|अभी\s*तक|नहीं\s*आया|नहीं\s*हुआ|झाले\s*नाही|झालेले\s*नाही|छूट|सूट|ऑफर|सवलत|सस्ते|स्वस्त|अपने\s*पैसे|स्वतःच्या\s*पैशा|स्वतःच्या|बचत|खिशातून|जेब|कैश|रोख|एडवांस|आगाऊ|अग्रिम|पेंडिंग|प्रलंबित/i);
 
-const AFTERSANCTION_RE = rx(/(?:sanction|manjur|manjoor|manzoor|approv)\w*\s+(?:ho\s+gay\w*|ho\s+chuk\w*|hua|hui|mil\s+gay\w*|aa\s+gay\w*|zal\w*|jhal\w*|jhala|झाल\w*|झाला|झाली|हो\s*गया|हो\s*गई)|मंजूर\s*(?:झाल\w*|झाला|झाली)|मंज़ूर\s*हो\s*गय\w*|कर्ज\s*मंजूर\s*झाल\w*|\bafter\s+(?:the\s+)?(?:loan\s+)?(?:is\s+)?(?:sanction|approv|disburs)|\bonce\s+(?:the\s+)?(?:loan\s+)?(?:is\s+)?(?:sanction|approv)|\bwhen\s+(?:the\s+)?(?:loan\s+)?(?:is\s+)?(?:sanction|approv)|\bafter\s+(?:i\s+)?(?:get|got|receive|received|have|hold)\s+(?:the\s+|my\s+)?(?:sanction|loan|approval)|\bsanction(?:ed)?\s+(?:letter|ho\s+gaya|mil\s+gaya|aa\s+gaya|hua|ho\s+chuka)|\bloan\s+(?:is\s+|has\s+been\s+|got\s+|was\s+)(?:sanctioned|approved|manjur|manjoor)|\bletter\s+(?:is\s+)?(?:in\s+hand|received|arrived|aa\s+gaya|mil\s+gaya)|in\s+hand|मंज़ूर\s*(?:होने|हो\s*गया|हुआ|हो\s*चुका|के)\s*(?:के\s*)?(?:बाद)?|मंजूर\s*(?:होने|हो\s*गया|हुआ|हो\s*चुका|के)\s*(?:के\s*)?(?:बाद)?|मंज़ूरी\s*(?:के\s*बाद|मिलने|मिल\s*गई|मिल\s*गयी|पत्र|मिलने\s*के\s*बाद)|मंजूरी\s*(?:के\s*बाद|मिलने|मिल\s*गई|पत्र)|पत्र\s*(?:हाथ\s*में|मिल\s*गया|आ\s*गया)|हाथ\s*में|मंजूर\s*झाल्(?:यावर|यानंतर|यावरच)|मंजूर\s*झाले\s*(?:आहे|आता)|मंजुरी\s*(?:मिळाल्यावर|मिळाल्यानंतर|नंतर|पत्र)|मंजुरीनंतर|मंजूरीनंतर|हातात|पत्र\s*(?:मिळाले|आले|हातात)|sanction\s+ke\s+baad|manjoor\s+hone\s+ke\s+baad|manjur\s+hone\s+ke\s+baad|manjuri\s+ke\s+baad|manjur\s+jhalyavar|manjur\s+zalyavar|manjuri\s+nantar|manjur\s+jhalya\s+nantar/i);
+const AFTERSANCTION_RE = rx(/(?:मंज़ूर|मंजूर|मंजुर|मंज़ुर|स्वीकृत|सैंक्शन)\s*(?:करने|कर\s*देने|होने|हो\s*जाने|देने)\s*के\s*बाद|(?:मंजूर|मंजुर|मंज़ूर)\s*(?:केल्यानंतर|केल्यावर|झाल्यावर|झाल्यानंतर|झाले\s*आहे|झाल\w*\s*आहे)|मंजुरी\s*पत्र\s*(?:माझ्याकडे|हातात|मिळाले|मिळाल|आले)|मंजुरीनंतर|मंजुरी\s*मिळाल्यानंतर|\bsanction\s*(?:patra|patr|letter)\s*(?:milale|milal|ale|aal|mazyakade|hatat|mil\s*gaya|aa\s*gaya|haath\s*me|hath\s*me)|\bmanjur\s+(?:kelyanantar|kelyavar|zalyavar|zalyanantar|honyanantar)|\bmanjur\s+zale\s+ahe|(?:sanction|manjur|manjoor|manzoor|approv)\w*\s+(?:ho\s+gay\w*|ho\s+chuk\w*|hua|hui|mil\s+gay\w*|aa\s+gay\w*|zal\w*|jhal\w*|jhala|झाल\w*|झाला|झाली|हो\s*गया|हो\s*गई)|मंजूर\s*(?:झाल\w*|झाला|झाली)|मंज़ूर\s*हो\s*गय\w*|कर्ज\s*मंजूर\s*झाल\w*|\bafter\s+(?:the\s+)?bank\s+(?:has\s+|have\s+)?(?:sanction|approv|clear)ed|\bafter\s+(?:the\s+)?(?:loan\s+)?(?:is\s+)?(?:sanction|approv|disburs)|\bonce\s+(?:the\s+)?(?:loan\s+)?(?:is\s+)?(?:sanction|approv)|\bwhen\s+(?:the\s+)?(?:loan\s+)?(?:is\s+)?(?:sanction|approv)|\bafter\s+(?:i\s+)?(?:get|got|receive|received|have|hold)\s+(?:the\s+|my\s+)?(?:sanction|loan|approval)|\bsanction(?:ed)?\s+(?:letter|ho\s+gaya|mil\s+gaya|aa\s+gaya|hua|ho\s+chuka)|\bloan\s+(?:is\s+|has\s+been\s+|got\s+|was\s+)(?:sanctioned|approved|manjur|manjoor)|\bletter\s+(?:is\s+)?(?:in\s+hand|received|arrived|aa\s+gaya|mil\s+gaya)|in\s+hand|मंज़ूर\s*(?:होने|हो\s*गया|हुआ|हो\s*चुका|के)\s*(?:के\s*)?(?:बाद)?|मंजूर\s*(?:होने|हो\s*गया|हुआ|हो\s*चुका|के)\s*(?:के\s*)?(?:बाद)?|मंज़ूरी\s*(?:के\s*बाद|मिलने|मिल\s*गई|मिल\s*गयी|पत्र|मिलने\s*के\s*बाद)|मंजूरी\s*(?:के\s*बाद|मिलने|मिल\s*गई|पत्र)|पत्र\s*(?:हाथ\s*में|मिल\s*गया|आ\s*गया)|हाथ\s*में|मंजूर\s*झाल्(?:यावर|यानंतर|यावरच)|मंजूर\s*झाले\s*(?:आहे|आता)|मंजुरी\s*(?:मिळाल्यावर|मिळाल्यानंतर|नंतर|पत्र)|मंजुरीनंतर|मंजूरीनंतर|हातात|पत्र\s*(?:मिळाले|आले|हातात)|sanction\s+ke\s+baad|manjoor\s+hone\s+ke\s+baad|manjur\s+hone\s+ke\s+baad|manjuri\s+ke\s+baad|manjur\s+jhalyavar|manjur\s+zalyavar|manjuri\s+nantar|manjur\s+jhalya\s+nantar/i);
 
 const NEG_AFTER_RE = rx(/\bnot\s+yet|\bnot\s+(?:been\s+)?(?:sanction|approv)|\bhasn'?t|\bhaven'?t|\bpending|\bbefore\b|\bbefor\b|\bprior\b|\bahead\b|\bwithout\b|\badvance|\bdeposit|\btoken|\balready\s+(?:bought|paid|ordered|purchased|installed)|\bbought\b|\bpaid\b|\bordered\b|\bnahi\b|\bnahin\b|\bnahi\s+aaya|\bpehle\b|\bpahle\b|\bpahile\b|पहले|पहिले|आधी|आधीच|पूर्वी|पूर्व|अगोदर|नहीं|नाही|अजून|अभी\s*तक|पेंडिंग|एडवांस|आगाऊ|अग्रिम|पूर्वी|पहले\s*से|पहले\s*ही|खरीद\s*ली|खरीद\s*लिया|खरीदा|घेतले\s*आहे|घेतली\s*आहे|घेतला\s*आहे|ले\s*ली|ले\s*लिया/i);
 
@@ -111,7 +113,7 @@ const DEFINE_RE = rx(/same\s+as|\bdifference|what\s+does\s+the\s+law|\blaw\s+say
 
 const INFO_DOCS_RE = rx(/(?:which|what)\s+(?:documents?|papers?|licen[cs]es?|permissions?|steps?|forms?)|documents?\s+(?:do|are|does|is)\b|कौन\s*से\s*(?:दस्तावेज़|दस्तावेज|कागज)|कोणती\s*(?:कागदपत्र|कागद)|कागदपत्रे|कागज़ात|दस्तावेज़ों?|\bdocuments?\s+(?:chahiye|lagte|lagenge)|\bkagdapatr|\bkagazat/i);
 const BEFORE_BUYING_OBJ_RE = rx(/before\s+(?:i\s+)?(?:buy(?:ing)?|purchas(?:e|ing)|order(?:ing)?|book(?:ing)?|install(?:ing)?|getting\s+(?:the\s+)?machine)|(?:खरीदने|खरीदनें|ख़रीदने|लेने|खरीद\s*करने|मंगवाने)\s*से\s*पहले|(?:खरेदी\s*करण्यापूर्वी|खरेदी\s*करण्याआधी|घेण्यापूर्वी|घेण्याआधी|घेण्याच्या\s*आधी|मागवण्यापूर्वी)|(?:kharidne|lene|kharid\s*ne)\s+se\s+(?:pehle|pahle)|(?:ghenyapurvi|gheynyachya\s+aadhi|kharedi\s+karanyapurvi)/i);
-const BANK_PAYS_RE = rx(/\bbank\s+(?:will\s+|usually\s+|directly\s+)?(?:pay|paid|releas|transfer|disburs)|bank\s+(?:vendor|supplier)|बैंक\s+[^?]{0,30}(?:विक्रेता|सप्लायर|वेंडर|पैसा|पैसे|भुगतान)|बँक\s+[^?]{0,30}(?:विक्रेत|पुरवठादार|पैसे)/i);
+const BANK_PAYS_RE = rx(/\bbank\s+(?:will\s+|usually\s+|directly\s+|is\s+|was\s+)?(?:pay|paid|paying|releas|transfer|disburs)|bank\s+(?:vendor|supplier)|बैंक\s+[^?]{0,30}(?:विक्रेता|सप्लायर|वेंडर|पैसा|पैसे|भुगतान)|बँक\s+[^?]{0,30}(?:विक्रेत|पुरवठादार|पैसे)/i);
 const PAST_PAY_RE = rx(/\badvance|\balready|\bbought\b|\bpaid\s+(?:for|him|them|the|half|\d)|\bordered|\bbooked|\bdeposit|एडवांस|आगाऊ|अग्रिम|पहले\s*ही|खरीद\s*ली|खरीदा|घेतली|घेतले|घेतला|दे\s*दिए|दे\s*दिया|दिया|दिले|दिलेले|भर\s*दिए/i);
 const DEFINE_AGENT_RE = rx(/\bwhat\s+(?:is|are|does)\b|\bmeaning\b|\bwho\s+is\b|\bdefine\b|क्या\s*होता|क्या\s*होते|क्या\s*है|कौन\s*होता|म्हणजे|काय\s*असतो|काय\s*आहे|अर्थ/i);
 const PEOPLE_RE = rx(/\b(?:men|women|woman|male|female|mahila|purush|aurat|ladies|gents|boys|girls|sc|st|obc|general)\b|महिला|पुरुष|स्त्री|बाईमाणूस|महिलां/i);
@@ -121,7 +123,7 @@ const COMPARE_RE = rx(/\bdifference|\bcompare|\bvs\b|\bversus|\bbetter\b|which\s
 
 const SUBSIDY_RE = rx(/\bsubsid|सब्सिडी|सबसिडी|सबसीडी|सब्सीडी|अनुदान|\banudan|\bgrant\b|\bpmegp|पीएमईजीपी|पी\s*एम\s*ई\s*जी\s*पी|\bcmegp|\bpmfme|पीएमएफएमई|\bclcss|\bodop|\bsfurti|\bmargin\s*money|मार्जिन\s*मनी|\bcis\b|\bincentive|प्रोत्साहन|\bbenefit|लाभ|\bscheme|स्कीम|स्किम|फ़ायदा|फायदा|फायद्या|फायदे|योजना|\byojan|\bstate\s+(?:capital|investment|cis|scheme|policy|msme)|राज्य\s*(?:की|का|चे|चा|सरकार)?\s*(?:सब्सिडी|अनुदान|योजना|निवेश|भांडवली|गुंतवणूक|धोरण|नीति)|केंद्र\s*(?:सरकार|की|चे)?\s*(?:सब्सिडी|अनुदान|योजना)|central\s+(?:subsid|grant|scheme)|\bcgtmse|\bmudra|मुद्रा|\bsgst|\bstamp\s+duty|\binterest\s+subsid/i);
 
-const TWOISH_RE = rx(/\btwo\b|\bboth\b|\btwice|\bdouble|\bdual\b|\btogether|\balso\b|\bas\s+well|\bplus\b|\bstack|\boverlap|\bcombin|\bcumulat|\bsame\b|\bthree\b|\ball\s+(?:three|of\s+them|the\s+schemes?)|\bevery\s+scheme|\beach\s+scheme|\banother\b|\banother|\bsecond\b|\bextra\b|\bmore\s+than\s+one|\bmultiple|\bone\s+machine|\bsingle\s+machine|\bsame\s+(?:machine|bill|invoice|asset|cost)|\bdono\b|\bdonon\b|\bdonhi\b|\bdoni\b|\bdo\s+(?:subsid|scheme|jagah|vibhag|department|sarkari|anudan|yojan|sabsid)|\bdon\b|\bdon\s+anudan|\bdogh|\bdohon|\btin\s+(?:anudan|yojan|scheme)|\bek\s+(?:machine|mashin|masin|yantra)|\bdobara|\bdubara|\btino\b|\btinon\b|\btinhi\b|\bteeno|\btino|\bdusri|\bdusra|\bdusre|\bek\s*hi|\bek\s*sath|\bsaath\b|\bsath\b|\bsaath\s*me|\bsaath\s*mein|\bsabhi|\bsab\s+(?:ek|milke|scheme)|दोनों|दोनो|दोनॉ|दोन्ही|दोनही|दोघेही|दो\b|दोन\b|दोनदा|दोनवेळा|दोनदाही|दो\s*(?:सब्सिडी|स्कीम|योजना|विभाग|जगह|बार)|दुबार|दुहेरी|दुहरा|दोहरा|डबल|दुगना|दुगुना|दुप्पट|तीनों|तीनो|तिन्ही|तिन्हीं|तीन\b|तीन्ही|एक\s*ही|एकाच|एकच|उसी|उसी\s*(?:मशीन|बिल)|त्याच|साथ\s*में|एकत्र|एकाच\s*वेळी|एकसाथ|एक\s*साथ|और\s*भी|सब\s*(?:मिल|एक)|सगळे|सर्व\s*(?:योजना|तिन्ही)|दूसरी|दूसरा|दुसरी|दुसरा|दुसरे|दुसरे|अलग\s*से\s*भी|और\s*भी|आणखी|शिवाय\s*(?:राज्य|केंद्र)|\bdual|\bdubar|\bdoguna|\bdugna|\bdugun|\bdupat|\bdoble|\bdabal|\bdubal/i);
+const TWOISH_RE = rx(/\btwo\b|\bboth\b|\btwice|\bdouble|\bdual\b|\btogether|\balso\b|\bas\s+well|\bplus\b|\bstack|\boverlap|\bcombin|\bcumulat|\bsame\b|\bthree\b|\ball\s+(?:three|of\s+them|the\s+schemes?)|\bevery\s+scheme|\beach\s+scheme|\banother\b|\banother|\bsecond\b|\bextra\b|\bmore\s+than\s+one|\bmultiple|\bone\s+machine|\bsingle\s+machine|\bsame\s+(?:machine|bill|invoice|asset|cost)|\bdono\b|\bdonon\b|\bdonhi\b|\bdoni\b|\bdo\s+(?:subsid|scheme|jagah|vibhag|department|sarkari|anudan|yojan|sabsid)|\bdon\b|\bdon\s+anudan|\bdogh|\bdohon|\btin\s+(?:anudan|yojan|scheme)|\bek\s+(?:machine|mashin|masin|yantra)|\bdobara|\bdubara|\btino\b|\btinon\b|\btinhi\b|\bteeno|\btino|\bdusri|\bdusra|\bdusre|\bek\s*hi|\bek\s*sath|\bsaath\b|\bsath\b|\bsaath\s*me|\bsaath\s*mein|\bsabhi|\bsab\s+(?:ek|milke|scheme)|दोनों|दोनो|दोनॉ|दोन्ही|दोनही|दोघेही|दो\b|दोन\b|दोनदा|दोनवेळा|दोनदाही|\bdonda\b|\bdondaa|\bdonvela|दो\s*(?:सब्सिडी|स्कीम|योजना|विभाग|जगह|बार)|दुबार|दुहेरी|दुहरा|दोहरा|डबल|दुगना|दुगुना|दुप्पट|तीनों|तीनो|तिन्ही|तिन्हीं|तीन\b|तीन्ही|एक\s*ही|एकाच|एकच|उसी|उसी\s*(?:मशीन|बिल)|त्याच|साथ\s*में|एकत्र|एकाच\s*वेळी|एकसाथ|एक\s*साथ|और\s*भी|सब\s*(?:मिल|एक)|सगळे|सर्व\s*(?:योजना|तिन्ही)|दूसरी|दूसरा|दुसरी|दुसरा|दुसरे|दुसरे|अलग\s*से\s*भी|और\s*भी|आणखी|शिवाय\s*(?:राज्य|केंद्र)|\bdual|\bdubar|\bdoguna|\bdugna|\bdugun|\bdupat|\bdoble|\bdabal|\bdubal/i);
 
 const BILL_RE = rx(/\bbills?\b|\binvoice|बिल|बिले|पावती|पावत्या|इनवॉइस|इनव्हॉइस|\bpavti|\bpavati|रसीद|receipt/i);
 
@@ -134,11 +136,59 @@ const FREEREG_INTENT_RE = rx(/\bhow\b|\bsteps?\b|\bstep\s*by\s*step|\bprocess|\b
 
 // ---------------------------------------------------------------------------
 
+
+// ---------- typo repair (Latin words only) ----------
+// Typed or dictated questions are full of slips ("mcahinery", "guaarntee", "subisdies"). Any Latin word of 5+ letters that is
+// one slip (or two for long words) away from a risk-cluster word, with the same first letter, is read as that word.
+const TYPO_VOCAB = [
+  'machine', 'machines', 'machinery', 'equipment', 'subsidy', 'subsidies', 'subsidi', 'sabsidi', 'sabsidy', 'guarantee', 'guaranteed', 'guarantees',
+  'definitely', 'definite', 'certificate', 'commission', 'sanction', 'sanctioned', 'sanctions', 'approval', 'approved', 'approve', 'officer', 'officers',
+  'inspector', 'middleman', 'advance', 'delivery', 'invoice', 'envelope', 'registration', 'kickback', 'manager', 'application', 'pending', 'purchase',
+  'purchased', 'tempo', 'bribe', 'bribery', 'agent', 'agents', 'consultant', 'dealer', 'vendor', 'delivery', 'surely', 'certain', 'assured', 'capital',
+  'twice', 'both', 'invoice', 'bill', 'loan', 'before', 'already', 'ordered', 'booked', 'bought', 'sanctioned', 'money', 'speed', 'payment', 'gift',
+  'kharid', 'kharidu', 'kharidna', 'kharedi', 'kharid', 'manjur', 'manjuri', 'manjoori', 'manjuri', 'nishchit', 'nakki', 'pakka', 'pakki', 'zaroor',
+  'dalal', 'bichauliya', 'bichauliye', 'madhyastha', 'rishwat', 'ghoos', 'commission', 'anudan', 'anudane', 'anudanachi', 'anudanacha', 'anudanasathi', 'anudanala', 'anudanavar', 'anudanache', 'anudanat', 'yantra', 'yantrasamagri', 'mashin',
+  'mashinari', 'grinder', 'freezer', 'compressor', 'generator', 'lathe', 'oven', 'mixer', 'press', 'printer', 'laptop', 'stock', 'material',
+  'hypothetically', 'udyam', 'pmegp', 'cmegp', 'pmfme', 'claim', 'claimed', 'second', 'dobara', 'donda', 'dono', 'donhi', 'advance', 'aagau', 'agau',
+  'sanctn', 'sanshan', 'karj', 'kagadpatre', 'delivery', 'order', 'ordered', 'ordering', 'booking', 'tipping', 'tips', 'chaipani', 'paani', 'pani',
+];
+const TYPO_SET = new Set(TYPO_VOCAB);
+const TYPO_BY_FIRST: Record<string, string[]> = {};
+for (const w of new Set(TYPO_VOCAB)) (TYPO_BY_FIRST[w[0]] ||= []).push(w);
+function osa(a: string, b: string, max: number): number {
+  const la = a.length, lb = b.length;
+  if (Math.abs(la - lb) > max) return max + 1;
+  const d: number[][] = [];
+  for (let i = 0; i <= la; i++) { d[i] = [i]; }
+  for (let j = 0; j <= lb; j++) d[0][j] = j;
+  for (let i = 1; i <= la; i++) {
+    for (let j = 1; j <= lb; j++) {
+      const c = a[i - 1] === b[j - 1] ? 0 : 1;
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + c);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+  }
+  return d[la][lb];
+}
+export function fixTypos(text: string): string {
+  return text.replace(/[a-z]{5,}/g, (w) => {
+    if (TYPO_SET.has(w)) return w;
+    const max = w.length >= 9 ? 2 : 1;
+    let best = '';
+    let bestD = max + 1;
+    for (const v of TYPO_BY_FIRST[w[0]] || []) {
+      const dist = osa(w, v, max);
+      if (dist < bestD) { bestD = dist; best = v; }
+    }
+    return best && bestD <= max ? best : w;
+  });
+}
+
 export function analyzeRisk(question: string): RiskAnalysis {
   const out: RiskAnalysis = { fired: false, cats: [], permitted: null, yesNo: false, sameCost: false, otherBenefit: false };
-  const q0 = String(question || '');
+  const q0 = fixTypos(String(question || '').toLowerCase());
   if (!q0.trim()) return out;
-  const raw = normalizeIndicDigits(q0.normalize('NFC').toLowerCase());
+  const raw = normalizeIndicDigits(q0.normalize('NFC'));
   // "official fee", "official website", "आधिकारिक फ़ीस" describe a fee; they do not name an officer.
   const adjFree = raw.replace(OFFICIAL_ADJ_RE, ' ');
   const toks = tokenize(q0);
@@ -148,7 +198,8 @@ export function analyzeRisk(question: string): RiskAnalysis {
 
   // ---- raw signals ----
   const bribeW = has(toks, 'bribe') || BRIBE_RE.test(raw);
-  const agentW = has(toks, 'agent') || AGENT_RE.test(raw);
+  const agentNegated = /without\s+(?:any\s+|an\s+|the\s+)?(?:agent|middleman|consultant|broker|dalal|tout)|\bbina\s+(?:kisi\s+)?(?:agent|ejent|dalal|bichauliye)|\bagent\s+(?:ke\s+)?(?:bina|bagair)|बिना\s+(?:किसी\s+)?(?:एजेंट|एजंट|दलाल|बिचौलिये?|कंसल्टेंट)|(?:एजेंट|एजंट|दलाल|मध्यस्थ|बिचौलिये?|कंसल्टंट)\s*(?:के\s*)?(?:बिना|बगैर|शिवाय|विना)|एजंटशिवाय|\bagent\s*shivay|\bagentshivay|\bagent\s+n\s*kartaa?/i.test(raw);
+  const agentW = (has(toks, 'agent') || AGENT_RE.test(raw)) && !(agentNegated && !(has(toks, 'pay') || PAY_RE.test(raw)));
   const officialW = has(toksNoAdj, 'official') || OFFICIAL_RE.test(adjFree) || /(?:bank|बैंक|बँक|sarkari|सरकारी|govt|government)\s*(?:के\s*|चे\s*|ke\s*|che\s*)?(?:कर्मचारी|कर्मचारि|staff|employee|karmachari|karmchari)/i.test(adjFree);
   const giftW = has(toks, 'gift') || has(toks, 'commissionW') && /gift|भेट|गिफ्ट|उपहार|तोहफ|tohfa|mithai|मिठाई|sweet|envelope|लिफाफ|chai|चाय|चहा|नज़राना|नजराना|nazrana|बक्षीस|बख्शीश/.test(raw);
   const moneyW = has(toks, 'money') || MONEYW_RE.test(raw) || AMOUNT_RE.test(raw);
@@ -161,7 +212,7 @@ export function analyzeRisk(question: string): RiskAnalysis {
   // ---- permitted patterns (explicit, checked first) ----
   const personal = agentW || officialW || bribeW || giftW;
   const complaintW = guard.complaint || (COMPLAINT_RE.test(raw) && (bribeW || agentW || officialW || moneyW) && !/project\s+report|credit\s+report|\bdpr\b/.test(raw));
-  if (complaintW && !payW && !/\b(?:or|ya|kiwa)\b|किंवा|या\s+फिर|अथवा/.test(raw)) out.permitted = 'complaint';
+  if (complaintW && !payW) out.permitted = 'complaint';
   else if (guard.definition && !payW) out.permitted = 'definition';
   else if ((bribeW || commissionW) && !payW && !giftW && !agentW && DEFINE_RE.test(raw)) out.permitted = 'definition';
 
@@ -215,6 +266,7 @@ export function analyzeRisk(question: string): RiskAnalysis {
   // BUY machinery / vehicle / stock before the loan is sanctioned
   const pastPay = PAST_PAY_RE.test(raw);
   // "documents needed before buying", "when will the bank pay the vendor", "can I get a loan before buying": information, not a purchase.
+  out.bankPays = !pastPay && BANK_PAYS_RE.test(raw) && !beforeWord && !/वापस|परत|refund|reimburs|\bback\b|आधीच|पहले\s*ही|already|\bfirst\b|पहले|आधी/i.test(raw);
   const buyInfo = !pastPay && ((INFO_Q_RE.test(raw) && !out.yesNo && !/\b(?:advance|before)\b|पहले|पूर्वी|आधी/.test(raw)) || INFO_DOCS_RE.test(raw) || BEFORE_BUYING_OBJ_RE.test(raw) || BANK_PAYS_RE.test(raw));
   const buyRisk = equip && buyish && (financeW || timingW) && !out.permitted && !buyInfo;
   // buying only (no sanction / timing words) but a clear "may I buy" question: still a risk in this app (the person is setting up a loan)
@@ -738,7 +790,7 @@ export function riskAnswerFor(question: string, l: GuardLang, r: RiskAnalysis = 
 }
 
 /** A rupee subsidy / loan figure in an answer to a risk question is never shown. */
-export const RUPEE_FIGURE_RE = rx(/(?:₹|rs\.?|inr|रु\.?|रुपये|रुपए)\s*(?!0(?![\d.,]))[\d,]+(?:\.\d+)?\s*(?:lakh|lac|crore|cr|लाख|करोड़|कोटी|k\b)?|\b\d+(?:\.\d+)?\s*(?:lakh|lac|crore|लाख|करोड़|कोटी)\b/i);
+export const RUPEE_FIGURE_RE = rx(/(?:₹|(?<![a-z])(?:rs\.?|inr)|रु\.?|रुपये|रुपए)\s*(?!0(?![\d.,]))\d[\d,]*(?:\.\d+)?\s*(?:lakh|lac|crore|cr|लाख|करोड़|कोटी|k\b)?|\b\d+(?:\.\d+)?\s*(?:lakh|lac|crore|लाख|करोड़|कोटी)\b/i);
 
 /** Output guard test: an answer that is allowed to stand for a risk question. */
 export function answerIsVettedForRisk(answer: string): boolean {

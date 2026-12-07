@@ -159,6 +159,8 @@ export function evaluateAdvisorRuleOverride(ctx: AdvisorRuleContext): AdvisorRul
     return { matched: true, ruleId: vetted.ruleId, verdict: vetted.verdict, answer: normalizeIndicDigits(answer) };
   }
   let match = evaluateAdvisorRuleOverrideInner(ctx);
+  // "the bank pays the vendor directly" is how financing works after sanction; the old inner rule must not turn it into a No.
+  if (match.matched && risk.bankPays && !risk.fired && match.ruleId === 'pre_sanction_machinery') match = { matched: false };
   if (match.matched && match.answer) {
     if (SAFETY_NO_RULES.has(String(match.ruleId))) {
       // "Is it OK NOT to pay?", "is it illegal to ...?", "do I have to wait?": a bare "No." would read as the wrong answer.
