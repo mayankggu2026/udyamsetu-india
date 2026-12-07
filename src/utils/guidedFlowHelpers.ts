@@ -194,23 +194,61 @@ export function resolvePlaceFromCity(text: string): PlaceResolution {
 // 3. Spoken budget -> lakhs
 // ---------------------------------------------------------------------------
 
+// Number words 1-100. Hindi and Marathi have one word for every number up to 100; English builds "thirty five" from two words.
+const EN_ONES = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const EN_TENS: Record<string, number> = { twenty: 20, thirty: 30, forty: 40, fourty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
+// Index = value (1..100). Some entries carry spelling variants separated by "/".
+const HI_WORDS = ['', 'एक', 'दो', 'तीन', 'चार', 'पांच/पाँच', 'छह/छः/छे/छै', 'सात', 'आठ', 'नौ', 'दस', 'ग्यारह', 'बारह', 'तेरह', 'चौदह', 'पंद्रह/पन्द्रह/पंदरह', 'सोलह', 'सत्रह', 'अठारह/अट्ठारह', 'उन्नीस', 'बीस',
+  'इक्कीस', 'बाईस/बाइस', 'तेईस/तेइस', 'चौबीस', 'पच्चीस', 'छब्बीस', 'सत्ताईस/सत्ताइस', 'अट्ठाईस/अठाईस/अट्ठाइस', 'उनतीस/उन्तीस', 'तीस',
+  'इकतीस/इकत्तीस', 'बत्तीस', 'तैंतीस/तेंतीस/तैतीस', 'चौंतीस/चौतीस', 'पैंतीस/पैतीस', 'छत्तीस', 'सैंतीस/सैतीस', 'अड़तीस/अठतीस', 'उनतालीस/उन्तालीस', 'चालीस',
+  'इकतालीस/इकतालिस', 'बयालीस/बयालिस', 'तैंतालीस/तेंतालीस/तैतालीस', 'चौवालीस/चवालीस/चौंवालीस', 'पैंतालीस/पैतालीस', 'छियालीस/छयालीस', 'सैंतालीस/सैतालीस', 'अड़तालीस/अठतालीस', 'उनचास/उन्चास', 'पचास',
+  'इक्यावन/इक्यावन', 'बावन', 'तिरपन/तिरेपन', 'चौवन/चौअन', 'पचपन', 'छप्पन', 'सत्तावन', 'अट्ठावन/अठावन', 'उनसठ/उन्सठ', 'साठ',
+  'इकसठ', 'बासठ', 'तिरसठ/तिरेसठ', 'चौंसठ/चौसठ', 'पैंसठ/पैसठ', 'छियासठ/छयासठ', 'सरसठ/सड़सठ', 'अड़सठ', 'उनहत्तर/उन्हत्तर', 'सत्तर',
+  'इकहत्तर', 'बहत्तर', 'तिहत्तर', 'चौहत्तर', 'पचहत्तर', 'छिहत्तर', 'सतहत्तर', 'अठहत्तर', 'उन्यासी/उनासी', 'अस्सी',
+  'इक्यासी', 'बयासी', 'तिरासी', 'चौरासी', 'पचासी', 'छियासी', 'सतासी', 'अठासी', 'नवासी', 'नब्बे',
+  'इक्यानवे', 'बानवे/बानबे', 'तिरानवे/तिरानबे', 'चौरानवे/चौरानबे', 'पचानवे', 'छियानवे', 'सत्तानवे', 'अट्ठानवे/अठानवे', 'निन्यानवे/निन्यानबे', 'सौ'];
+const MR_WORDS = ['', 'एक', 'दोन', 'तीन', 'चार', 'पाच', 'सहा', 'सात', 'आठ', 'नऊ', 'दहा', 'अकरा', 'बारा', 'तेरा', 'चौदा', 'पंधरा', 'सोळा', 'सतरा', 'अठरा', 'एकोणीस/एकोणवीस', 'वीस',
+  'एकवीस', 'बावीस', 'तेवीस', 'चोवीस', 'पंचवीस', 'सव्वीस', 'सत्तावीस', 'अठ्ठावीस/अठ्ठावीस/अठावीस', 'एकोणतीस/एकुणतीस', 'तीस',
+  'एकतीस', 'बत्तीस', 'तेहतीस/तेहेतीस/तेतीस', 'चौतीस', 'पस्तीस', 'छत्तीस', 'सदतीस/सत्तीस', 'अडतीस', 'एकोणचाळीस/एकोणचाळीस', 'चाळीस',
+  'एक्केचाळीस/एक्चाळीस', 'बेचाळीस', 'त्रेचाळीस/तेचाळीस', 'चव्वेचाळीस/चौर्‍याचाळीस', 'पंचेचाळीस/पंचेचाळीस', 'सेहेचाळीस/सेहचाळीस', 'सत्तेचाळीस', 'अठ्ठेचाळीस/अठ्ठेचाळीस', 'एकोणपन्नास', 'पन्नास',
+  'एक्कावन्न/एक्कावन', 'बावन्न/बावन', 'त्रेपन्न/त्रेपन', 'चौपन्न/चौपन', 'पंचावन्न/पंचावन', 'छप्पन्न/छप्पन', 'सत्तावन्न/सत्तावन', 'अठ्ठावन्न/अठ्ठावन', 'एकोणसाठ', 'साठ',
+  'एकसष्ट', 'बासष्ट', 'त्रेसष्ट', 'चौसष्ट', 'पासष्ट', 'सहासष्ट', 'सदुसष्ट/सत्तासष्ट', 'अडुसष्ट/अडुसष्ठ', 'एकोणसत्तर', 'सत्तर',
+  'एक्काहत्तर', 'बाहत्तर', 'त्र्याहत्तर', 'चौर्‍याहत्तर/चौऱ्याहत्तर', 'पंच्याहत्तर', 'शहात्तर/शाहत्तर', 'सत्याहत्तर', 'अठ्ठ्याहत्तर/अठ्याहत्तर', 'एकोणऐंशी', 'ऐंशी',
+  'एक्क्याऐंशी', 'ब्याऐंशी', 'त्र्याऐंशी', 'चौऱ्याऐंशी/चौर्‍याऐंशी', 'पंच्याऐंशी', 'शहाऐंशी', 'सत्त्याऐंशी', 'अठ्ठ्याऐंशी', 'एकोणनव्वद', 'नव्वद',
+  'एक्क्याण्णव', 'ब्याण्णव', 'त्र्याण्णव', 'चौऱ्याण्णव/चौर्‍याण्णव', 'पंच्याण्णव', 'शहाण्णव', 'सत्त्याण्णव', 'अठ्ठ्याण्णव', 'नव्व्याण्णव/नव्याण्णव', 'शंभर'];
+
 const NUMBER_WORDS: Record<string, number> = {
-  // English
-  one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
-  eleven: 11, twelve: 12, fifteen: 15, twenty: 20, 'twenty five': 25, thirty: 30, forty: 40,
-  fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90, hundred: 100, half: 0.5,
-  // Hinglish (romanised Hindi)
-  ek: 1, do: 2, teen: 3, tin: 3, char: 4, chaar: 4, paanch: 5, panch: 5, chhe: 6, che: 6, chhah: 6,
-  saat: 7, sat: 7, aath: 8, ath: 8, nau: 9, das: 10, dus: 10, gyarah: 11, barah: 12, pandrah: 15,
-  bees: 20, bis: 20, pachees: 25, pachchees: 25, tees: 30, chalis: 40, chalees: 40, pachas: 50, pachaas: 50,
-  saath: 60, sattar: 70, assi: 80, nabbe: 90, sau: 100, dedh: 1.5, dhai: 2.5, adhai: 2.5,
-  // Hindi (Devanagari)
-  'एक': 1, 'दो': 2, 'तीन': 3, 'चार': 4, 'पांच': 5, 'पाँच': 5, 'छह': 6, 'छः': 6, 'सात': 7, 'आठ': 8, 'नौ': 9,
-  'दस': 10, 'ग्यारह': 11, 'बारह': 12, 'पंद्रह': 15, 'बीस': 20, 'पच्चीस': 25, 'तीस': 30, 'चालीस': 40,
-  'पचास': 50, 'साठ': 60, 'सत्तर': 70, 'अस्सी': 80, 'नब्बे': 90, 'सौ': 100, 'डेढ़': 1.5, 'ढाई': 2.5,
-  // Marathi
-  'दोन': 2, 'पाच': 5, 'सहा': 6, 'नऊ': 9, 'दहा': 10, 'वीस': 20, 'पंचवीस': 25, 'पन्नास': 50, 'शंभर': 100, 'अडीच': 2.5, 'दीड': 1.5,
+  // English single words (compounds like "thirty five" are joined in readNumberAt)
+  half: 0.5, hundred: 100,
+  // Hinglish (romanised Hindi / Marathi)
+  ek: 1, do: 2, teen: 3, tin: 3, char: 4, chaar: 4, paanch: 5, panch: 5, pach: 5, chhe: 6, che: 6, chhah: 6, cheh: 6,
+  saat: 7, sat: 7, aath: 8, ath: 8, nau: 9, das: 10, dus: 10, daha: 10, gyarah: 11, akra: 11, akara: 11, barah: 12, bara: 12, baara: 12,
+  terah: 13, tera: 13, chaudah: 14, chauda: 14, chaudaha: 14, pandrah: 15, pandhra: 15, pandra: 15, pandhara: 15, solah: 16, sola: 16, sol: 16,
+  satrah: 17, satra: 17, atharah: 18, athara: 18, athra: 18, unnis: 19, ekonis: 19, ekonvis: 19,
+  bees: 20, bis: 20, vis: 20, pachees: 25, pachchees: 25, pachis: 25, pachchis: 25, pachvis: 25, panchvis: 25,
+  tees: 30, tis: 30, pantis: 35, paitis: 35, paintis: 35, pastis: 35, chalis: 40, chalees: 40, chaalis: 40, pantalis: 45, paitalis: 45, painttalis: 45, pachtalis: 45,
+  pachas: 50, pachaas: 50, pannas: 50, pachpan: 55, pachpann: 55, panchavan: 55, saath: 60, sath: 60, sathh: 60, painsath: 65, paisath: 65, pasasht: 65,
+  sattar: 70, satar: 70, pachhattar: 75, pachattar: 75, panchattar: 75, pachahattar: 75, assi: 80, eshi: 80, aishi: 80, pachasi: 85, pachyashi: 85, panchyaishi: 85,
+  nabbe: 90, navvad: 90, nabbay: 90, panchanve: 95, pachanve: 95, panchyanna: 95, sau: 100, shambhar: 100,
+  dedh: 1.5, dhai: 2.5, adhai: 2.5, deed: 1.5, deedh: 1.5, adich: 2.5, adeech: 2.5, aadha: 0.5, adha: 0.5, ardha: 0.5,
+  // Marathi / Hindi extras kept from before
+  'दीड': 1.5, 'डेढ़': 1.5, 'डेढ': 1.5, 'ढाई': 2.5, 'अडीच': 2.5, 'आधा': 0.5, 'अर्धा': 0.5, 'आधे': 0.5,
 };
+for (let n = 1; n <= 100; n += 1) {
+  for (const w of HI_WORDS[n].split('/')) if (w) NUMBER_WORDS[w] = n;
+  for (const w of MR_WORDS[n].split('/')) if (w) NUMBER_WORDS[w] = n;
+}
+// English 1-19, and the tens on their own
+EN_ONES.forEach((w, n) => {
+  if (w) NUMBER_WORDS[w] = n;
+});
+Object.entries(EN_TENS).forEach(([w, n]) => {
+  NUMBER_WORDS[w] = n;
+});
+// "do" (Hinglish two) and the English letter "ek" clash with nothing here; kept as before.
+/** Exported for tests: every spoken word this module reads as a plain number. */
+export const SPOKEN_NUMBER_WORDS = NUMBER_WORDS;
+export const SPOKEN_NUMBER_TABLE = { hi: HI_WORDS, mr: MR_WORDS };
 
 const UNIT_MULTIPLIER_TO_LAKHS: Array<[RegExp, number]> = [
   // 1 arab = 100 crore = 10,000 lakh: far above any project this app can plan, so it is refused later (never read as 1 lakh).
@@ -224,6 +262,7 @@ const UNIT_MULTIPLIER_TO_LAKHS: Array<[RegExp, number]> = [
 const HALF_RE = /^(sade|saade|sadhe|sadhey|साढ़े|साढे|साडे|साडेे)$/i;
 const SAVA_RE = /^(sava|sawa|savva|sawwa|सवा|सव्वा)$/i;
 const PAUNE_RE = /^(paune|paune|पौने|पाऊण|पावणे)$/i;
+const HALF_WORD_RE = /^(half|aadha|adha|aadhe|adhe|ardha|आधा|आधे|अर्धा|अर्ध)$/i;
 const FILLER_RE = /^(aur|and|ani|आणि|और|plus|ke|ka)$/i;
 
 function unitOf(tok: string | undefined): number | null {
@@ -239,10 +278,35 @@ function readNumberAt(tokens: string[], i: number): { value: number; consumed: n
   const tok = tokens[i];
   if (tok === undefined) return null;
   if (/^\d+(\.\d+)?$/.test(tok)) return { value: Number(tok), consumed: 1, bare: true };
-  const two = `${tok} ${tokens[i + 1] ?? ''}`.trim();
-  if (NUMBER_WORDS[two] !== undefined) return { value: NUMBER_WORDS[two], consumed: 2, bare: false };
+  // English compound: "thirty five" = 35, "twenty one" = 21
+  if (EN_TENS[tok] !== undefined) {
+    const next = tokens[i + 1];
+    const ones = next !== undefined ? EN_ONES.indexOf(next) : -1;
+    if (ones >= 1 && ones <= 9) return { value: EN_TENS[tok] + ones, consumed: 2, bare: false };
+    return { value: EN_TENS[tok], consumed: 1, bare: false };
+  }
+  // "one hundred", "hundred" stay 100; "twenty five" handled above; the old two-word table key is gone
   if (NUMBER_WORDS[tok] !== undefined) return { value: NUMBER_WORDS[tok], consumed: 1, bare: false };
   return null;
+}
+
+function isAdjacentSwap(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length - 1; i += 1) {
+    if (a[i] !== b[i]) return a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2);
+  }
+  return false;
+}
+
+/** A word that is one slip away from a number word but is not one ("thrity", "पस्तिस"): we must ask again, never read a neighbour. */
+function looksLikeUnreadNumber(tok: string | undefined): boolean {
+  if (!tok || tok.length < 5 || /^\d/.test(tok) || NUMBER_WORDS[tok] !== undefined || EN_TENS[tok] !== undefined) return false;
+  const pool = Object.keys(NUMBER_WORDS);
+  for (const w of pool) {
+    if (w.length < 5 || Math.abs(w.length - tok.length) > 1) continue;
+    if (tok[0] === w[0] && (levenshtein(tok, w, 1) <= 1 || isAdjacentSwap(tok, w))) return true;
+  }
+  return false;
 }
 
 /** Adds the "and 50 thousand" part after "2 lakh": 2 lakh 50 hazar = 2.5 lakh. Also reports where it stopped. */
@@ -282,6 +346,11 @@ function prepareAmountText(text: string): string[] {
     .toLowerCase()
     .replace(/₹|rs\.?|rupees?|rupaye|रुपये|रुपए|रुपया/g, ' ')
     .replace(/(\d),(?=\d)/g, '$1')
+    // "thirty-five" -> "thirty five"
+    .replace(/(?<=[a-z])-(?=[a-z])/g, ' ')
+    // joined fractions: "साडेबारा" -> "साडे बारा", "sadebara" -> "sade bara", "सवा" / "पाऊण" likewise
+    .replace(/(साडे|साढ़े|साढे|सव्वा|सवा|पौने|पाऊण|पावणे)(?=[ऀ-ॿ])/g, '$1 ')
+    .replace(/\b(sade|saade|sadhe|paune|sava|sawa)(?=[a-z]{2,})/g, '$1 ')
     // "25lakh", "10L", "5.5L" -> "25 lakh", "10 L", "5.5 L"
     .replace(/(\d)(?=[a-zऀ-ॿ])/g, '$1 ')
     .replace(/[?!।,]/g, ' ');
@@ -327,7 +396,18 @@ export function interpretBudget(text: string): BudgetReading {
     }
     if (value === null) continue;
 
+    // "twelve and a half lakh", "one and a half crore", "बारा आणि अर्धा लाख"
+    if (HALF_WORD_RE.test(tokens[start + consumed + 1] ?? '') && /^(and|aur|ani|आणि|और|plus)$/i.test(tokens[start + consumed] ?? '')) {
+      value += 0.5;
+      consumed += 2;
+    } else if (/^(and|aur|ani|आणि|और|plus)$/i.test(tokens[start + consumed] ?? '') && /^(a|ek|एक)$/i.test(tokens[start + consumed + 1] ?? '') && HALF_WORD_RE.test(tokens[start + consumed + 2] ?? '')) {
+      value += 0.5;
+      consumed += 3;
+    }
+
     const unitTok = tokens[start + consumed];
+    // A word right before the amount that is almost a number word ("thrity five lakh") must not leave "five lakh" behind.
+    if (unitOf(unitTok) !== null && looksLikeUnreadNumber(tokens[start - 1])) return { kind: 'none' };
     const mult = unitOf(unitTok);
     if (mult !== null) {
       const parts = addSmallerParts(tokens, start + consumed + 1, mult, value * mult);
@@ -498,7 +578,8 @@ export function parseOwnerAnswer(rawText: string): OwnerAnswer {
 
 /** Nothing readable was said or typed: only punctuation or symbols. */
 export function isEmptyIdea(text: string): boolean {
-  return !/[\p{L}\p{N}]/u.test(text || '');
+  // Round 4 (R4-17): a bare number ("12", "5", "0") is not a business idea either.
+  return !/\p{L}/u.test(text || '');
 }
 
 const SHOP_WORDS = new Set(['shop', 'store', 'stor', 'dukan', 'dukaan', 'dukaanadari', 'dukandari', 'dukanadari', 'dukane', 'दुकान', 'दुकाने', 'दुकानदारी', 'स्टोर', 'स्टोअर']);

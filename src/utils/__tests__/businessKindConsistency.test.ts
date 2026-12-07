@@ -247,6 +247,11 @@ describe('unusable ideas are asked again (R2-21)', () => {
   it('real ideas are not empty', () => {
     expect(isEmptyIdea('silai')).toBe(false);
     expect(isEmptyIdea('सिलाई')).toBe(false);
-    expect(isEmptyIdea('5')).toBe(false);
+    // Round 4 (R4-17): a bare number is not a business idea.
+    expect(isEmptyIdea('5')).toBe(true);
+    expect(isEmptyIdea('12')).toBe(true);
+    expect(isEmptyIdea('0')).toBe(true);
+    expect(isEmptyIdea('१२')).toBe(true);
+    expect(isEmptyIdea('3D printing')).toBe(false);
   });
 });
