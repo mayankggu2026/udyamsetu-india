@@ -162,57 +162,147 @@ const NUMBER_WORDS: Record<string, number> = {
 
 const UNIT_MULTIPLIER_TO_LAKHS: Array<[RegExp, number]> = [
   [/^(crore|crores|cr|karod|karor|करोड़|करोड|कोटी|কোটি|கோடி|కోట్లు|కోటి|કરોડ|ಕೋಟಿ|കോടി|ਕਰੋੜ|କୋଟି)$/i, 100],
-  [/^(lakh|lakhs|lac|lacs|laakh|lakh\.|लाख|লাখ|লক্ষ|லட்சம்|లక్షలు|లక్ష|લાખ|ಲಕ್ಷ|ലക്ഷം|ਲੱਖ|ଲକ୍ଷ)$/i, 1],
-  [/^(thousand|hazar|hazaar|hajar|हज़ार|हजार|হাজার|ஆயிரம்|వేలు|હજાર|ಸಾವಿರ|ആയിരം|ਹਜ਼ਾਰ|ହଜାର)$/i, 0.01],
+  [/^(lakh|lakhs|lac|lacs|laakh|lakh\.|lk|l|लाख|লাখ|লক্ষ|லட்சம்|లక్షలు|లక్ష|લાખ|ಲಕ್ಷ|ലക്ഷം|ਲੱਖ|ଲକ୍ଷ)$/i, 1],
+  [/^(thousand|hazar|hazaar|hajar|k|हज़ार|हजार|হাজার|ஆயிரம்|వేలు|હજાર|ಸಾವಿರ|ആയിരം|ਹਜ਼ਾਰ|ହଜାର)$/i, 0.01],
 ];
 
-/**
- * Reads a spoken budget and returns it in lakhs.
- * "25 lakh" -> 25, "dus lakh" -> 10, "15 लाख" -> 15, "1.5 crore" -> 150,
- * "50 hazar" -> 0.5, "500000" -> 5. Returns null if no amount was said.
- */
-export function parseSpokenAmountLakhs(text: string): number | null {
-  const cleaned = normalizeIndicDigits(text)
-    .toLowerCase()
-    .replace(/₹|rs\.?|rupees?|rupaye|रुपये|रुपए|रुपया/g, ' ')
-    .replace(/(\d),(?=\d)/g, '$1')
-    .replace(/[?!।,]/g, ' ');
-  const tokens = cleaned.split(/\s+/).filter(Boolean);
+/** "saade teen lakh" = 3.5 lakh; "sava lakh" = 1.25 lakh; "paune do lakh" = 1.75 lakh. */
+const HALF_RE = /^(sade|saade|sadhe|sadhey|साढ़े|साढे|साडे|साडेे)$/i;
+const SAVA_RE = /^(sava|sawa|सवा)$/i;
+const PAUNE_RE = /^(paune|paune|पौने|पाऊण|पावणे)$/i;
+const FILLER_RE = /^(aur|and|ani|आणि|और|plus|ke|ka)$/i;
 
-  for (let i = 0; i < tokens.length; i += 1) {
-    let value: number | null = null;
-    let consumed = 1;
-    const tok = tokens[i];
-
-    if (/^\d+(\.\d+)?$/.test(tok)) {
-      value = Number(tok);
-    } else {
-      const two = `${tok} ${tokens[i + 1] ?? ''}`.trim();
-      if (NUMBER_WORDS[two] !== undefined) {
-        value = NUMBER_WORDS[two];
-        consumed = 2;
-      } else if (NUMBER_WORDS[tok] !== undefined) {
-        value = NUMBER_WORDS[tok];
-      }
-    }
-    if (value === null) continue;
-
-    // Look for a unit right after the number (skip one filler word, e.g. "25 se lakh" is rare but "25 ke" is not a unit).
-    const next = tokens[i + consumed] ?? '';
-    for (const [pattern, mult] of UNIT_MULTIPLIER_TO_LAKHS) {
-      if (pattern.test(next)) {
-        return Number((value * mult).toFixed(2));
-      }
-    }
-    // A bare word number without a unit (e.g. "do") is too ambiguous; skip it.
-    if (!/^\d/.test(tok)) continue;
-    // Bare digits: a big number is rupees, a small one is lakhs.
-    if (value >= 10000) return Number((value / 100000).toFixed(2));
-    if (value > 0 && value <= 1000) return value;
+function unitOf(tok: string | undefined): number | null {
+  if (!tok) return null;
+  for (const [pattern, mult] of UNIT_MULTIPLIER_TO_LAKHS) {
+    if (pattern.test(tok)) return mult;
   }
   return null;
 }
 
+/** Reads one number (digits or a number word) starting at tokens[i]. */
+function readNumberAt(tokens: string[], i: number): { value: number; consumed: number; bare: boolean } | null {
+  const tok = tokens[i];
+  if (tok === undefined) return null;
+  if (/^\d+(\.\d+)?$/.test(tok)) return { value: Number(tok), consumed: 1, bare: true };
+  const two = `${tok} ${tokens[i + 1] ?? ''}`.trim();
+  if (NUMBER_WORDS[two] !== undefined) return { value: NUMBER_WORDS[two], consumed: 2, bare: false };
+  if (NUMBER_WORDS[tok] !== undefined) return { value: NUMBER_WORDS[tok], consumed: 1, bare: false };
+  return null;
+}
+
+/** Adds the "and 50 thousand" part after "2 lakh": 2 lakh 50 hazar = 2.5 lakh. */
+function addSmallerParts(tokens: string[], from: number, firstMult: number, base: number): number {
+  let total = base;
+  let lastMult = firstMult;
+  let j = from;
+  for (let guard = 0; guard < 3; guard += 1) {
+    while (tokens[j] !== undefined && FILLER_RE.test(tokens[j])) j += 1;
+    const num = readNumberAt(tokens, j);
+    if (!num) break;
+    const mult = unitOf(tokens[j + num.consumed]);
+    if (mult === null || mult >= lastMult) break;
+    total += num.value * mult;
+    lastMult = mult;
+    j += num.consumed + 1;
+  }
+  return total;
+}
+
+export type BudgetReading =
+  | { kind: 'amount'; lakhs: number }
+  /** A bare number such as "100" or "500": could be thousands of rupees or lakhs. Ask, never guess. */
+  | { kind: 'ambiguous'; said: number; options: number[] }
+  | { kind: 'none' };
+
+function prepareAmountText(text: string): string[] {
+  const cleaned = normalizeIndicDigits(text)
+    .toLowerCase()
+    .replace(/₹|rs\.?|rupees?|rupaye|रुपये|रुपए|रुपया/g, ' ')
+    .replace(/(\d),(?=\d)/g, '$1')
+    // "25lakh", "10L", "5.5L" -> "25 lakh", "10 L", "5.5 L"
+    .replace(/(\d)(?=[a-zऀ-ॿ])/g, '$1 ')
+    .replace(/[?!।,]/g, ' ');
+  return cleaned.split(/\s+/).filter(Boolean);
+}
+
+/**
+ * Reads a spoken budget. Never turns a bare "100" or "500" into crores silently:
+ * those come back as `ambiguous` so the screen can ask "1 lakh or 1 crore?".
+ */
+export function interpretBudget(text: string): BudgetReading {
+  const tokens = prepareAmountText(text);
+  let bareHit: number | null = null;
+  let bareClear: number | null = null;
+
+  for (let i = 0; i < tokens.length; i += 1) {
+    const tok = tokens[i];
+    let value: number | null = null;
+    let consumed = 1;
+    let start = i;
+
+    // "saade teen lakh", "sava lakh", "paune do lakh"
+    if (HALF_RE.test(tok) || SAVA_RE.test(tok) || PAUNE_RE.test(tok)) {
+      const nextIsUnit = unitOf(tokens[i + 1]) !== null;
+      if (SAVA_RE.test(tok) && nextIsUnit) {
+        value = 1.25;
+        consumed = 1;
+      } else {
+        const num = readNumberAt(tokens, i + 1);
+        if (num) {
+          value = HALF_RE.test(tok) ? num.value + 0.5 : SAVA_RE.test(tok) ? num.value + 0.25 : num.value - 0.25;
+          consumed = 1 + num.consumed;
+        }
+      }
+      start = i;
+    } else {
+      const num = readNumberAt(tokens, i);
+      if (num) {
+        value = num.value;
+        consumed = num.consumed;
+      }
+    }
+    if (value === null) continue;
+
+    const unitTok = tokens[start + consumed];
+    const mult = unitOf(unitTok);
+    if (mult !== null) {
+      const total = addSmallerParts(tokens, start + consumed + 1, mult, value * mult);
+      return { kind: 'amount', lakhs: Number(total.toFixed(2)) };
+    }
+    // A bare word number without a unit (e.g. "do") is too ambiguous; skip it.
+    if (!/^\d/.test(tok)) continue;
+    // Bare digits: 100,000 and above are rupees; small numbers (up to 49) are lakhs.
+    // A number with a unit anywhere in the sentence wins over a bare one, so keep scanning.
+    if (value >= 10000) {
+      if (bareClear === null) bareClear = Number((value / 100000).toFixed(2));
+    } else if (value > 0 && value < 50) {
+      if (bareClear === null) bareClear = value;
+    } else if (value >= 50 && bareHit === null) {
+      // 50 to 9,999 with no unit: thousands of rupees, or lakhs?
+      bareHit = value;
+    }
+  }
+
+  if (bareClear !== null) return { kind: 'amount', lakhs: bareClear };
+  if (bareHit !== null) {
+    const asLakhs = bareHit; // "500" read as 500 lakh = 5 crore
+    const asThousands = Number((bareHit / 100).toFixed(2)); // "500" read as 500 hundred... = 5 lakh
+    return { kind: 'ambiguous', said: bareHit, options: [asThousands, asLakhs] };
+  }
+  return { kind: 'none' };
+}
+
+/**
+ * Reads a spoken budget and returns it in lakhs.
+ * "25 lakh" -> 25, "dus lakh" -> 10, "15 लाख" -> 15, "1.5 crore" -> 150,
+ * "50 hazar" -> 0.5, "500000" -> 5. Returns null if no amount was said,
+ * or if only a bare number like "100" was said (use interpretBudget to ask).
+ */
+export function parseSpokenAmountLakhs(text: string): number | null {
+  const r = interpretBudget(text);
+  return r.kind === 'amount' ? r.lakhs : null;
+}
 // ---------------------------------------------------------------------------
 // 4. Typos and village names (cheap fuzzy match against the city list)
 // ---------------------------------------------------------------------------

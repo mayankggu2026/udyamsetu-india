@@ -235,6 +235,11 @@ export const HOME_MSG = {
     hi: (x: string) => `“${x}” से हम रकम नहीं समझ पाए। कृपया संख्या बोलें, जैसे 5 लाख या 50,000 रुपये।`,
     mr: (x: string) => `“${x}” मधून आम्हाला रक्कम समजली नाही. कृपया संख्या सांगा, उदा. 5 लाख किंवा 50,000 रुपये.`,
   },
+  budgetAmbiguous: {
+    en: (x: number) => `You said ${x}. Did you mean an amount in lakh or in crore? Please tap one below.`,
+    hi: (x: number) => `आपने ${x} कहा। क्या यह लाख में है या करोड़ में? कृपया नीचे से एक चुनें।`,
+    mr: (x: number) => `तुम्ही ${x} म्हणालात. ही रक्कम लाखात आहे की कोटीत? कृपया खालील एक निवडा.`,
+  },
   ownerNotFound: {
     en: (x: string) => `We did not understand “${x}”. Please tap one of the choices below, or say woman, general, SC, ST, OBC or group.`,
     hi: (x: string) => `हम “${x}” नहीं समझ पाए। नीचे से एक विकल्प चुनें, या बोलें: महिला, सामान्य, SC, ST, OBC या समूह।`,

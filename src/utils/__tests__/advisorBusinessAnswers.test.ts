@@ -151,3 +151,19 @@ describe('intent detection', () => {
     expect(detectBusinessIntent(q)).toBe(intent);
   });
 });
+
+describe('large project subsidy answer (R2-8)', () => {
+  const big: BusinessAdvisorContext = { kind: 'tailoring', eligibility: 'likely', totalLakhs: 300, capitalLakhs: 0, stateFiveYearLakhs: 0, aboveSchemeLimit: true, schemeCeilingLakhs: 50, loanLakhs: 250 };
+  it.each(['en', 'hi', 'mr'])('%s: depends on scheme limits, no big figure', (lang) => {
+    const q = lang === 'en' ? 'how much subsidy will I get' : lang === 'hi' ? 'मुझे कितनी सब्सिडी मिलेगी' : 'मला किती अनुदान मिळेल';
+    const m = ask(q, big, lang);
+    expect(m.matched).toBe(true);
+    expect(m.answer).toMatch(/50/);
+    expect(m.answer).not.toMatch(/\d+\.\d\d (lakh|crore|लाख|करोड़|कोटी)/);
+  });
+  it('even if the flag is missing, a project above the ceiling gets no figure', () => {
+    const m = ask('how much subsidy will I get', { ...big, aboveSchemeLimit: undefined, capitalLakhs: 90, stateFiveYearLakhs: 120 });
+    expect(m.answer).not.toMatch(/90\.00|120\.00/);
+    expect(m.answer).toMatch(/scheme limits/i);
+  });
+});

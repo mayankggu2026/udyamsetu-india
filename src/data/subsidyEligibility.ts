@@ -109,10 +109,31 @@ export const ELIGIBILITY_TEXT: Record<
   },
 };
 
+/** Wording shown instead of a subsidy figure when the project is above the PMEGP limit. */
+export function aboveLimitText(ceilingLakhs: number): { headline: Lang3; body: Lang3 } {
+  return {
+    headline: {
+      en: 'Subsidy depends on scheme limits: check with DIC',
+      hi: 'सब्सिडी योजना की सीमाओं पर निर्भर है: DIC से पूछें',
+      mr: 'अनुदान योजनेच्या मर्यादांवर अवलंबून आहे: DIC कडे विचारा',
+    },
+    body: {
+      en: `Your project is bigger than the PMEGP project limit (about ₹${ceilingLakhs} lakh), so PMEGP margin money is not available for it, and state schemes have their own limits. We are not showing a subsidy amount. Ask your District Industries Centre which scheme fits a project of this size. A bank loan is still possible; the bank decides.`,
+      hi: `आपका प्रोजेक्ट PMEGP की प्रोजेक्ट सीमा (लगभग ₹${ceilingLakhs} लाख) से बड़ा है, इसलिए इस पर PMEGP मार्जिन मनी नहीं मिलेगी, और राज्य योजनाओं की अपनी सीमाएँ होती हैं। इसलिए हम सब्सिडी की रकम नहीं दिखा रहे। इतने बड़े प्रोजेक्ट के लिए कौन-सी योजना सही है, यह जिला उद्योग केंद्र से पूछें। बैंक लोन फिर भी संभव है; फ़ैसला बैंक करता है।`,
+      mr: `तुमचा प्रकल्प PMEGP च्या प्रकल्प मर्यादेपेक्षा (सुमारे ₹${ceilingLakhs} लाख) मोठा आहे, म्हणून त्यावर PMEGP मार्जिन मनी मिळणार नाही, आणि राज्य योजनांच्या स्वतःच्या मर्यादा असतात. म्हणून आम्ही अनुदानाची रक्कम दाखवत नाही. एवढ्या मोठ्या प्रकल्पासाठी कोणती योजना योग्य आहे ते जिल्हा उद्योग केंद्राकडे विचारा. बँक कर्ज तरीही शक्य आहे; निर्णय बँक घेते.`,
+    },
+  };
+}
+
+/** The PMEGP project-cost ceiling that applies to this kind of business (Rs lakh). */
+export function pmegpCeilingFor(kind: BusinessKindId): number {
+  const serviceLike = kind === 'repairShop' || kind === 'salon' || kind === 'localService' || kind === 'restaurant' || kind === 'cloudKitchen';
+  return serviceLike ? PMEGP_SERVICE_CEILING_LAKHS : PMEGP_MANUFACTURING_CEILING_LAKHS;
+}
+
 /** Extra note when the project is above the PMEGP ceilings. */
 export function pmegpCeilingNote(totalLakhs: number, kind: BusinessKindId): Lang3 | null {
-  const manufacturingLike = kind !== 'repairShop' && kind !== 'salon' && kind !== 'localService' && kind !== 'restaurant' && kind !== 'cloudKitchen';
-  const ceiling = manufacturingLike ? PMEGP_MANUFACTURING_CEILING_LAKHS : PMEGP_SERVICE_CEILING_LAKHS;
+  const ceiling = pmegpCeilingFor(kind);
   if (totalLakhs <= ceiling) return null;
   return {
     en: `Your budget is above the PMEGP project limit (about ₹${ceiling} lakh), so PMEGP margin money is not available for the full amount. State subsidy depends on your state policy.`,
@@ -129,6 +150,14 @@ export interface DisplayEconomics {
   stateFiveYearLakhs: number;
   /** True when the safety cap reduced the figures. */
   capped: boolean;
+  /**
+   * True when the project is bigger than the PMEGP project-cost limit for this kind of business.
+   * We then show NO subsidy amount, only "depends on scheme limits", because the central margin money
+   * is not available above the limit and state limits differ.
+   */
+  aboveSchemeLimit: boolean;
+  /** The PMEGP project-cost limit (Rs lakh) that was compared with the project. */
+  schemeCeilingLakhs: number;
   /** Bank loan estimate in lakhs. */
   loanLakhs: number;
   /** Own share in lakhs and percent. */
@@ -140,6 +169,8 @@ export interface DisplayEconomics {
 
 interface EconomicsInput {
   eligibility: SubsidyEligibility;
+  /** Business type; picks the PMEGP ceiling (manufacturing Rs 50 lakh, service Rs 20 lakh). */
+  kind?: BusinessKindId;
   totalLakhs: number;
   fixedCapexLakhs: number;
   workingCapitalLakhs: number;
@@ -182,8 +213,13 @@ export function buildDisplayEconomics(i: EconomicsInput): DisplayEconomics {
     emiInr: emi(termLoan, i.loanTenureYears, i.interestRatePercent),
   };
 
+  const schemeCeilingLakhs = pmegpCeilingFor(i.kind ?? 'manufacturing');
   if (notUsually) {
-    return { eligibility: i.eligibility, capitalLakhs: 0, stateFiveYearLakhs: 0, capped: false, ...loanFields };
+    return { eligibility: i.eligibility, capitalLakhs: 0, stateFiveYearLakhs: 0, capped: false, aboveSchemeLimit: false, schemeCeilingLakhs, ...loanFields };
+  }
+  if (i.totalLakhs > schemeCeilingLakhs) {
+    // Large project: never show a big subsidy figure we cannot stand behind.
+    return { eligibility: i.eligibility, capitalLakhs: 0, stateFiveYearLakhs: 0, capped: false, aboveSchemeLimit: true, schemeCeilingLakhs, ...loanFields };
   }
 
   const cap = (i.totalLakhs * DISPLAY_BENEFIT_CAP_PERCENT) / 100;
@@ -203,6 +239,8 @@ export function buildDisplayEconomics(i: EconomicsInput): DisplayEconomics {
     capitalLakhs: Number(capital.toFixed(2)),
     stateFiveYearLakhs: Number(state.toFixed(2)),
     capped,
+    aboveSchemeLimit: false,
+    schemeCeilingLakhs,
     ...loanFields,
   };
 }

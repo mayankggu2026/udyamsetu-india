@@ -42,10 +42,21 @@ describe('subsidy eligibility (U3)', () => {
 });
 
 describe('absurd results are capped (U6)', () => {
-  it('a 1.5 crore tailoring unit never shows more than 40% of cost', () => {
+  it('a 1.5 crore tailoring unit shows no subsidy figure, only "depends on scheme limits" (R2-8)', () => {
     const e = econ('likely', 150, { effectiveCapitalSubsidyLakhs: 48, totalFiveYearRevenueBenefitLakhs: 65.85, promoterContributionPercent: 5 });
+    expect(e.aboveSchemeLimit).toBe(true);
+    expect(e.capitalLakhs).toBe(0);
+    expect(e.stateFiveYearLakhs).toBe(0);
+  });
+  it.each([150, 300, 600, 1000])('%s lakh project never shows a 33 lakh to 2.2 crore subsidy', (total) => {
+    const e = econ('likely', total, { effectiveCapitalSubsidyLakhs: total * 0.3, totalFiveYearRevenueBenefitLakhs: total * 0.4, promoterContributionPercent: 5 });
+    expect(e.capitalLakhs + e.stateFiveYearLakhs).toBe(0);
+  });
+  it('inside the PMEGP limit the 40% safety cap still applies', () => {
+    const e = econ('likely', 45, { effectiveCapitalSubsidyLakhs: 30, totalFiveYearRevenueBenefitLakhs: 30, promoterContributionPercent: 5 });
+    expect(e.aboveSchemeLimit).toBe(false);
     expect(e.capped).toBe(true);
-    expect(e.capitalLakhs + e.stateFiveYearLakhs).toBeLessThanOrEqual((150 * DISPLAY_BENEFIT_CAP_PERCENT) / 100 + 0.01);
+    expect(e.capitalLakhs + e.stateFiveYearLakhs).toBeLessThanOrEqual((45 * DISPLAY_BENEFIT_CAP_PERCENT) / 100 + 0.01);
   });
   it('a small normal result is left alone', () => {
     const e = econ('likely', 10, { effectiveCapitalSubsidyLakhs: 1.5, totalFiveYearRevenueBenefitLakhs: 1, promoterContributionPercent: 5 });
@@ -129,7 +140,8 @@ describe('card wording is fully localised (U11, U12, U14, U18)', () => {
   it('above the PMEGP ceiling the card says so', () => {
     const t = buildCardTexts({ ...base, language: 'en', totalBudgetLakhs: 150, totalProjectCostLakhs: 150, econ: econ('likely', 150, { effectiveCapitalSubsidyLakhs: 48, totalFiveYearRevenueBenefitLakhs: 65, promoterContributionPercent: 5 }) });
     expect(t.subsidy.summary).toMatch(/PMEGP project limit/);
-    expect(t.subsidy.summary).toMatch(/safety limit of 40%/);
+    expect(t.subsidy.summary).toMatch(/depends on scheme limits/i);
+    expect(t.subsidy.metric).not.toMatch(/\d+(\.\d+)? ?(lakh|crore)/i);
   });
   it('scheme names are localised', () => {
     expect(localSchemeName('Haryana State CIS (30%)', 'HR', 'Haryana', 'hi')).toBe('हरियाणा राज्य पूंजी निवेश सब्सिडी (30%)');
@@ -175,5 +187,31 @@ describe('owner answer never silently becomes General (U1, U4)', () => {
   it('gibberish is unknown, so the app asks again', () => {
     expect(parseOwnerAnswer('asdfgh')).toEqual({ kind: 'unknown' });
     expect(parseOwnerAnswer('')).toEqual({ kind: 'unknown' });
+  });
+});
+
+describe('large projects and doubtful business types (R2-8, R2-23)', () => {
+  const card = (e: ReturnType<typeof econ>, kind: 'tailoring' | 'unknown' = 'unknown') =>
+    buildCardTexts({
+      language: 'en', ownership: 'Proprietorship', district: 'Pune', stateCode: 'MH', stateName: 'Maharashtra',
+      nodalAgency: 'MSME', kind, totalBudgetLakhs: 48, gst: { goodsLakhs: 40, servicesLakhs: 20 }, econ: e,
+      schemeName: 'PMEGP', totalProjectCostLakhs: 48, cgtmseCoveragePercent: 75,
+    });
+  it('unknown business: card 3 headline leads with "Check with DIC", not "Possible"', () => {
+    const t = card(econ('check'));
+    expect(t.subsidy.metric).toMatch(/^Check with DIC/);
+    expect(t.subsidy.metric).not.toMatch(/^Possible/);
+    expect(t.subsidy.metric).toMatch(/only if eligible/i);
+  });
+  it('known manufacturing business still says Possible', () => {
+    expect(card(econ('likely'), 'tailoring').subsidy.metric).toMatch(/^Possible/);
+  });
+  it('a service business above the Rs 20 lakh ceiling gets no figure', () => {
+    const e = buildDisplayEconomics({
+      eligibility: 'likely', kind: 'restaurant', totalLakhs: 30, fixedCapexLakhs: 24, workingCapitalLakhs: 6,
+      loanTenureYears: 5, interestRatePercent: 10, stacking, standardOwnSharePercent: 15,
+    });
+    expect(e.aboveSchemeLimit).toBe(true);
+    expect(e.schemeCeilingLakhs).toBe(20);
   });
 });

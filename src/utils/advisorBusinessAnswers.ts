@@ -10,7 +10,7 @@
  * (businessLicences.ts and subsidyEligibility.ts), so the two can never disagree.
  */
 import { BUSINESS_KINDS, pickLang3, type BusinessKindId } from '../data/businessLicences';
-import { ELIGIBILITY_TEXT, assessSubsidyEligibility, pmegpCeilingNote, type SubsidyEligibility } from '../data/subsidyEligibility';
+import { ELIGIBILITY_TEXT, aboveLimitText, assessSubsidyEligibility, pmegpCeilingFor, pmegpCeilingNote, type SubsidyEligibility } from '../data/subsidyEligibility';
 import { fmtLakhs, fmtRupees, localState, toL3 } from '../data/homeL10n';
 import { tokenize } from './advisorSafety';
 
@@ -29,6 +29,9 @@ export interface BusinessAdvisorContext {
   emiInr?: number;
   cgtmsePercent?: number;
   capped?: boolean;
+  /** Project is above the PMEGP project-cost limit: no subsidy figure is shown anywhere. */
+  aboveSchemeLimit?: boolean;
+  schemeCeilingLakhs?: number;
   stateName?: string;
   stateCode?: string;
   gstGoodsLakhs?: number;
@@ -266,6 +269,14 @@ export function subsidyAnswer(l: AdvLang, ctx: BusinessAdvisorContext): Business
       ruleId: 'business_subsidy',
       verdict: 'Depends',
       answer: lines(`${ctx.kind === 'unknown' ? '' : `${label}: `}${pickLang3(t.headline, l)}.`, pickLang3(t.body, l), '', FOOTER[l]),
+    };
+  }
+  if (ctx.aboveSchemeLimit || (ctx.totalLakhs !== undefined && ctx.totalLakhs > pmegpCeilingFor(ctx.kind))) {
+    const a = aboveLimitText(ctx.schemeCeilingLakhs ?? pmegpCeilingFor(ctx.kind));
+    return {
+      ruleId: 'business_subsidy',
+      verdict: 'Depends',
+      answer: lines(`${pickLang3(a.headline, l)}.`, pickLang3(a.body, l), '', FOOTER[l]),
     };
   }
   const cap = ctx.capitalLakhs ?? 0;

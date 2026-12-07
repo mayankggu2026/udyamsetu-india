@@ -188,3 +188,59 @@ describe('state codes from voice and GPS map to the right state policy', () => {
     expect(getStatePolicy(resolvePlaceFromCity('Hyderabad').stateCode!).name).toBe('Telangana');
   });
 });
+
+import { interpretBudget } from '../guidedFlowHelpers';
+
+describe('interpretBudget (R2-7, R2-14)', () => {
+  it.each([
+    ['साढ़े तीन लाख', 3.5],
+    ['साडे तीन लाख', 3.5],
+    ['sade teen lakh', 3.5],
+    ['saade paanch lakh', 5.5],
+    ['sava lakh', 1.25],
+    ['सवा लाख', 1.25],
+    ['2 lakh 50 hazar', 2.5],
+    ['5 lakh 20 thousand', 5.2],
+    ['2 लाख 50 हजार', 2.5],
+    ['1 crore 50 lakh', 150],
+    ['10L', 10],
+    ['5.5 L', 5.5],
+    ['5.5L', 5.5],
+    ['25lakh', 25],
+    ['50k', 0.5],
+    ['I am 30 years old and need 5 lakh', 5],
+    ['१५ लाख', 15],
+  ])('%s -> %s lakh', (spoken, lakhs) => {
+    expect(interpretBudget(spoken)).toEqual({ kind: 'amount', lakhs });
+  });
+
+  it.each([['100', 100], ['500', 500], ['1000', 1000], ['60', 60], ['5000', 5000]])(
+    'bare %s is ambiguous, never silently crores',
+    (spoken, said) => {
+      const r = interpretBudget(spoken);
+      expect(r.kind).toBe('ambiguous');
+      if (r.kind === 'ambiguous') {
+        expect(r.said).toBe(said);
+        expect(r.options).toHaveLength(2);
+        expect(r.options).toContain(said / 100);
+        expect(r.options).toContain(said);
+      }
+      expect(parseSpokenAmountLakhs(spoken)).toBeNull();
+    }
+  );
+
+  it('small bare numbers and rupee amounts are still read directly', () => {
+    expect(interpretBudget('25')).toEqual({ kind: 'amount', lakhs: 25 });
+    expect(interpretBudget('500000')).toEqual({ kind: 'amount', lakhs: 5 });
+    expect(interpretBudget('50,000 rupees')).toEqual({ kind: 'amount', lakhs: 0.5 });
+  });
+
+  it('a number with a unit wins over a bare number', () => {
+    expect(interpretBudget('100 log aur 5 lakh')).toEqual({ kind: 'amount', lakhs: 5 });
+  });
+
+  it('nothing said gives none', () => {
+    expect(interpretBudget('pata nahi').kind).toBe('none');
+    expect(interpretBudget('').kind).toBe('none');
+  });
+});

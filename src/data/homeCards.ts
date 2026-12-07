@@ -3,7 +3,7 @@
  * Kept out of the React component so it can be tested.
  */
 import { getBusinessKind, pickLang3, type BusinessKindId } from './businessLicences';
-import { ELIGIBILITY_TEXT, pmegpCeilingNote, type DisplayEconomics } from './subsidyEligibility';
+import { ELIGIBILITY_TEXT, aboveLimitText, pmegpCeilingNote, type DisplayEconomics } from './subsidyEligibility';
 import { fmtLakhs, fmtRupees, localCategory, localDistrict, localOwnership, localSchemeName, localState, toL3 } from './homeL10n';
 
 export interface CardInput {
@@ -70,6 +70,9 @@ export function buildCardTexts(i: CardInput): CardTexts {
   let subsidy: { summary: string; metric: string };
   if (e.eligibility === 'notUsually') {
     subsidy = { summary: `${pickLang3(t.headline, i.language)}. ${pickLang3(t.body, i.language)}`, metric: pickLang3(t.headline, i.language) };
+  } else if (e.aboveSchemeLimit) {
+    const a = aboveLimitText(e.schemeCeilingLakhs);
+    subsidy = { summary: `${pickLang3(a.headline, i.language)}. ${pickLang3(a.body, i.language)}`, metric: pickLang3(a.headline, i.language) };
   } else {
     const scheme = localSchemeName(i.schemeName, i.stateCode, i.stateName, i.language);
     const cap = e.capped
@@ -97,7 +100,14 @@ export function buildCardTexts(i: CardInput): CardTexts {
           ? `${pickLang3(t.headline, 'hi')}। अनुमानित पूंजी सब्सिडी (${scheme}): ${cap1}, और 5 साल में राज्य से संभावित बचत: ${st1}। ${pickLang3(t.body, 'hi')}${cap}${ceilText}${wait}`
           : `${pickLang3(t.headline, 'en')}. Estimated capital subsidy (${scheme}): ${cap1}, plus possible state savings over 5 years: ${st1}. ${pickLang3(t.body, 'en')}${cap}${ceilText}${wait}`,
       metric:
-        l === 'mr'
+        e.eligibility === 'check'
+          ? // Unsure whether this activity is covered: lead with "check", never with a promise.
+            l === 'mr'
+            ? `DIC कडे तपासा: पात्र असल्यास ${cap1} अनुदान + ${st1} राज्य बचत`
+            : l === 'hi'
+            ? `DIC से पूछें: पात्र हों तो ${cap1} सब्सिडी + ${st1} राज्य बचत`
+            : `Check with DIC: ${cap1} subsidy + ${st1} state savings, only if eligible`
+          : l === 'mr'
           ? `संभाव्य: ${cap1} अनुदान + ${st1} राज्य बचत (पात्र असल्यास)`
           : l === 'hi'
           ? `संभावित: ${cap1} सब्सिडी + ${st1} राज्य बचत (पात्र हों तो)`

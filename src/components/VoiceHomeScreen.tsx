@@ -75,7 +75,7 @@ import {
   freshGuidedProfile,
   fuzzyResolveCity,
   parseOwnerAnswer,
-  parseSpokenAmountLakhs,
+  interpretBudget,
   placeWordForMessage,
   resolvePlaceFromCity,
   UNSURE_RE,
@@ -121,6 +121,9 @@ const QUICK_PLACES: Array<{ label: string; district: string; stateCode: string }
 ];
 
 const QUICK_BUDGETS = [10, 20, 25, 40, 50];
+
+/** Taps closer together than this are one tap (milliseconds). */
+const STEP_DEBOUNCE_MS = 600;
 
 const QUICK_OWNERS: Array<{
   key: 'woman' | 'general' | 'scst' | 'shg' | 'company';
@@ -187,6 +190,18 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
   const [budgetAnswered, setBudgetAnswered] = useState<boolean>(false);
   const [ownerAssumed, setOwnerAssumed] = useState<boolean>(false);
   const [pickedKind, setPickedKind] = useState<BusinessKindId | null>(null);
+  // A bare number like "100" is ambiguous (1 lakh or 1 crore?): we ask and never choose for the person.
+  const [budgetChoices, setBudgetChoices] = useState<{ said: number; options: number[] } | null>(null);
+
+  // Double-tap guard: a second tap or Enter within this window is ignored, so one tap can
+  // never answer two questions (the next step's chip appears under the same finger).
+  const lastAdvanceRef = useRef<number>(0);
+  const gateOpen = useCallback(() => Date.now() - lastAdvanceRef.current >= STEP_DEBOUNCE_MS, []);
+  const advanceTo = useCallback((next: HomeStep) => {
+    lastAdvanceRef.current = Date.now();
+    setBudgetChoices(null);
+    setStep(next);
+  }, []);
 
   // Voice capture states
   const [voicePhase, setVoicePhase] = useState<VoiceInputPhase>('idle');
@@ -234,6 +249,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
     const special = profile.category !== 'General';
     return buildDisplayEconomics({
       eligibility: assessSubsidyEligibility(businessKindId),
+      kind: businessKindId,
       totalLakhs: stacking.totalProjectCostLakhs,
       fixedCapexLakhs: profile.fixedCapexLakhs,
       workingCapitalLakhs: profile.workingCapitalLakhs,
@@ -342,6 +358,8 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
         emiInr: displayEcon.emiInr,
         cgtmsePercent: notUsually ? 0 : stacking.cgtmseCoveragePercent,
         capped: displayEcon.capped,
+        aboveSchemeLimit: displayEcon.aboveSchemeLimit,
+        schemeCeilingLakhs: displayEcon.schemeCeilingLakhs,
         stateName: statePolicy.name,
         stateCode: statePolicy.code,
         gstGoodsLakhs: gstInfo.goodsLakhs,
@@ -418,6 +436,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
     (rawText: string, currentStep: HomeStep) => {
       const text = rawText.trim();
       if (!text) return;
+      if (!gateOpen()) return; // double tap / double Enter
 
       setVoiceError(null);
       setTextInput('');
@@ -450,7 +469,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
           nextProfile.zone = 'Rural';
         }
         onChangeProfile(nextProfile);
-        setStep(2);
+        advanceTo(2);
         speakText(copy.qPlaceTitle, langSupport.requested.speechLang);
         return;
       }
@@ -505,14 +524,23 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
         }
         onChangeProfile(nextProfile);
         setPlaceAnswered(true);
-        setStep(3);
+        advanceTo(3);
         speakText(copy.qBudgetTitle, langSupport.requested.speechLang);
         return;
       }
 
       if (currentStep === 3) {
         // Total budget in any spoken form: "25 lakh", "dus lakh", "15 लाख", "1.5 crore", "50 hazar".
-        const val = parseSpokenAmountLakhs(text);
+        const reading = interpretBudget(text);
+        if (reading.kind === 'ambiguous') {
+          // "100" or "500" with no unit: never guess lakh vs crore. Show two tappable choices.
+          const msg = HOME_MSG.budgetAmbiguous[lang3](reading.said);
+          setBudgetChoices({ said: reading.said, options: reading.options });
+          setVoiceError(msg);
+          speakText(msg, langSupport.requested.speechLang);
+          return;
+        }
+        const val = reading.kind === 'amount' ? reading.lakhs : null;
         if (val === null || !Number.isFinite(val) || val < 0.1 || val > 5000) {
           // No usable amount heard: say so and ask again instead of keeping an old value.
           const msg = UNSURE_RE.test(text)
@@ -527,7 +555,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
         nextProfile.projectedYear1SalesLakhs = Math.max(1, Number((val * 2.4).toFixed(0)));
         onChangeProfile(nextProfile);
         setBudgetAnswered(true);
-        setStep(4);
+        advanceTo(4);
         speakText(copy.qOwnerTitle, langSupport.requested.speechLang);
         return;
       }
@@ -553,10 +581,28 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
           setOwnerAssumed(true);
         }
         onChangeProfile(nextProfile);
-        setStep(5);
+        advanceTo(5);
       }
     },
-    [profile, onChangeProfile, copy.qPlaceTitle, copy.qBudgetTitle, copy.qOwnerTitle, lang3, langSupport.requested.speechLang]
+    [profile, onChangeProfile, copy.qPlaceTitle, copy.qBudgetTitle, copy.qOwnerTitle, lang3, langSupport.requested.speechLang, gateOpen, advanceTo]
+  );
+
+  // The person tapped one of the budget choices (quick amounts, or the "lakh or crore?" question).
+  const applyBudgetChoice = useCallback(
+    (lakhs: number) => {
+      onChangeProfile({
+        ...profile,
+        fixedCapexLakhs: Number((lakhs * 0.8).toFixed(2)),
+        workingCapitalLakhs: Number((lakhs * 0.2).toFixed(2)),
+        projectedYear1SalesLakhs: Math.max(1, Number((lakhs * 2.4).toFixed(0))),
+      });
+      setVoiceError(null);
+      setTextInput('');
+      setBudgetAnswered(true);
+      advanceTo(4);
+      speakText(copy.qOwnerTitle, langSupport.requested.speechLang);
+    },
+    [profile, onChangeProfile, advanceTo, copy.qOwnerTitle, langSupport.requested.speechLang]
   );
 
   // Trigger resilient voice capture for current step (or advisor question on Step 5)
@@ -1154,6 +1200,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
                   key={place.label}
                   type="button"
                   onClick={() => {
+                    if (!gateOpen()) return;
                     onChangeProfile({
                       ...profile,
                       stateCode: place.stateCode,
@@ -1161,7 +1208,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
                     });
                     setVoiceError(null);
                     setPlaceAnswered(true);
-                    setStep(3);
+                    advanceTo(3);
                     speakText(copy.qBudgetTitle, langSupport.requested.speechLang);
                   }}
                   className="min-h-[48px] px-4 py-3 rounded-xl border border-stone-300 bg-[#F8F7F4] hover:bg-stone-100 text-left text-base font-semibold text-[#0F2A4A] flex items-center justify-between cursor-pointer"
@@ -1173,23 +1220,37 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
             </div>
           )}
 
-          {step === 3 && (
+          {step === 3 && budgetChoices && (
+            <div role="group" aria-label={HOME_MSG.budgetAmbiguous[lang3](budgetChoices.said)} className="space-y-2">
+              <p className="text-sm font-semibold text-[#0F2A4A]">{HOME_MSG.budgetAmbiguous[lang3](budgetChoices.said)}</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {budgetChoices.options.map((lakhs) => (
+                  <button
+                    key={lakhs}
+                    type="button"
+                    data-testid="budget-choice"
+                    onClick={() => {
+                      if (!gateOpen()) return;
+                      applyBudgetChoice(lakhs);
+                    }}
+                    className="min-h-[52px] px-4 py-3 rounded-xl border-2 border-[#0F2A4A] bg-white hover:bg-stone-100 text-base font-bold text-[#0F2A4A] tabular-nums cursor-pointer"
+                  >
+                    {fmtLakhs(lakhs, language).replace(/\.00(?=\s|$)/, '')}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {step === 3 && !budgetChoices && (
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
               {QUICK_BUDGETS.map((lakhs) => (
                 <button
                   key={lakhs}
                   type="button"
                   onClick={() => {
-                    onChangeProfile({
-                      ...profile,
-                      fixedCapexLakhs: Number((lakhs * 0.8).toFixed(1)),
-                      workingCapitalLakhs: Number((lakhs * 0.2).toFixed(1)),
-                      projectedYear1SalesLakhs: Number((lakhs * 2.4).toFixed(0)),
-                    });
-                    setVoiceError(null);
-                    setBudgetAnswered(true);
-                    setStep(4);
-                    speakText(copy.qOwnerTitle, langSupport.requested.speechLang);
+                    if (!gateOpen()) return;
+                    applyBudgetChoice(lakhs);
                   }}
                   className="min-h-[52px] px-4 py-3 rounded-xl border border-stone-300 bg-[#F8F7F4] hover:bg-stone-100 text-base font-bold text-[#0F2A4A] tabular-nums cursor-pointer"
                 >
@@ -1206,6 +1267,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
                   key={owner.label}
                   type="button"
                   onClick={() => {
+                    if (!gateOpen()) return;
                     onChangeProfile({
                       ...profile,
                       category: owner.category,
@@ -1213,7 +1275,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
                     });
                     setOwnerAssumed(false);
                     setVoiceError(null);
-                    setStep(5);
+                    advanceTo(5);
                   }}
                   className="min-h-[52px] px-4 py-3 rounded-xl border border-stone-300 bg-[#F8F7F4] hover:bg-stone-100 text-left text-base font-semibold text-[#0F2A4A] flex items-center justify-between cursor-pointer"
                 >
@@ -1251,8 +1313,20 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
             <button
               type="button"
               onClick={() => {
+                if (!gateOpen()) return;
                 setVoiceError(null);
-                setStep((prev) => (prev > 1 ? ((prev - 1) as HomeStep) : 1));
+                // Show the earlier answer again so the person can fix one word instead of retyping it.
+                const prevStep = (step > 1 ? step - 1 : 1) as HomeStep;
+                setTextInput(
+                  prevStep === 1
+                    ? spokenIdea
+                    : prevStep === 2
+                    ? profile.district || ''
+                    : prevStep === 3 && budgetAnswered
+                    ? `${Number(totalBudgetLakhs.toFixed(2))} ${lang3 === 'en' ? 'lakh' : 'लाख'}`
+                    : ''
+                );
+                advanceTo(prevStep);
               }}
               className="min-h-[44px] px-3 py-2 text-sm font-semibold text-slate-600 hover:text-[#0F2A4A] inline-flex items-center gap-1.5 cursor-pointer"
             >
@@ -1273,13 +1347,14 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
                   return;
                 }
                 setVoiceError(null);
+                if (!gateOpen()) return;
                 if (step === 4) {
                   setOwnerAssumed(true);
                   onChangeProfile({ ...profile, category: 'General' });
-                  setStep(5);
+                  advanceTo(5);
                   return;
                 }
-                setStep((prev) => (prev < 5 ? ((prev + 1) as HomeStep) : 5));
+                advanceTo((step < 5 ? step + 1 : 5) as HomeStep);
               }}
               className="min-h-[44px] px-3 py-2 text-sm font-semibold text-[#0F2A4A] hover:underline cursor-pointer"
             >
