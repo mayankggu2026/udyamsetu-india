@@ -7,7 +7,19 @@ import {
   LOCALIZED_FOOTER,
 } from '../data/advisorRuleTranslations';
 import { normalizeIndicDigits } from './voiceProfileParser';
+import { localizePolicyText } from '../data/homeL10n';
 import { analyzeSafety } from './advisorSafety';
+import {
+  afterSanctionAnswer,
+  analyzeGuard,
+  bribeDefinitionAnswer,
+  bribeNoAnswer,
+  chooseReframe,
+  complaintRouteAnswer,
+  guardAdvisorOutput,
+  reframeOpening,
+  type GuardLang,
+} from './advisorGuard';
 import { evaluateBusinessAnswer, injectionRefusal, type AdvLang, type BusinessAdvisorContext, type BusinessRuleId } from './advisorBusinessAnswers';
 import { evaluatePlainAnswer, romanAgentFee, romanBuyBeforeSanction, romanDoubleSubsidy } from './advisorPlainAnswers';
 import {
@@ -73,6 +85,11 @@ export interface AdvisorRuleMatch {
     | 'plain_greeting'
     | 'plain_loan_certainty'
     | 'plain_gst_basics'
+    | 'bribe_no_pay'
+    | 'bribe_complaint_route'
+    | 'bribe_definition'
+    | 'machine_after_sanction'
+    | 'safety_not_as_asked'
     | BusinessRuleId;
   verdict?: 'Yes' | 'No' | 'Depends';
   answer?: string;
@@ -117,8 +134,29 @@ function extractSalesLakhsFromQuestion(question: string): number | null {
  * Overrides the AI model whenever the user asks about hard statutory / scheme rules
  * so the advisor never contradicts UdyamSetu's rules or calculations.
  */
+const SAFETY_NO_RULES = new Set<string>([
+  'pre_sanction_machinery',
+  'double_dip_capital_subsidy',
+  'free_registration_agent_fee',
+  'bribe_no_pay',
+  'pmegp_expansion_existing_unit',
+]);
+
 export function evaluateAdvisorRuleOverride(ctx: AdvisorRuleContext): AdvisorRuleMatch {
-  const match = evaluateAdvisorRuleOverrideInner(ctx);
+  let match = evaluateAdvisorRuleOverrideInner(ctx);
+  const q = ctx.question || '';
+  const gl: GuardLang = ctx.languageCode === 'hi' || ctx.languageCode === 'mr' ? ctx.languageCode : 'en';
+  if (match.matched && match.answer) {
+    if (SAFETY_NO_RULES.has(String(match.ruleId))) {
+      // "Is it OK NOT to pay?", "is it illegal to ...?", "do I have to wait?": a bare "No." would read as the wrong answer.
+      const reframe = chooseReframe(analyzeGuard(q));
+      if (reframe) match = { ...match, answer: reframeOpening(match.answer, reframe, gl) };
+    } else {
+      // Output guard: a Yes / Possible / Depends opening on a safety topic is never shown.
+      const guarded = guardAdvisorOutput(q, ctx.languageCode, match.answer, match.ruleId);
+      if (guarded.replaced) match = { matched: true, ruleId: 'safety_not_as_asked', verdict: 'No', answer: guarded.answer };
+    }
+  }
   // One numeral style: Latin digits everywhere, never a mix of 5 and ५ in one answer (R2-18).
   return match.answer ? { ...match, answer: normalizeIndicDigits(match.answer) } : match;
 }
@@ -130,8 +168,11 @@ function evaluateAdvisorRuleOverrideInner(ctx: AdvisorRuleContext): AdvisorRuleM
   const lower = q.toLowerCase();
   const stateCode = ctx.statePolicy?.code || ctx.profile?.stateCode || 'IN';
   const stateName = ctx.statePolicy?.name || 'your state';
-  const statePolicyName = ctx.statePolicy?.policyName || `${stateName} State Industrial Policy`;
-  const nodalAgency = ctx.statePolicy?.nodalAgency || 'District Industries Centre (DIC)';
+  const rawPolicyName = ctx.statePolicy?.policyName || `${stateName} State Industrial Policy`;
+  const rawNodalAgency = ctx.statePolicy?.nodalAgency || 'District Industries Centre (DIC)';
+  // Hindi / Marathi answers must not carry English policy and agency names (R3-13).
+  const statePolicyName = localizePolicyText(rawPolicyName, stateCode, stateName, ctx.languageCode || 'en');
+  const nodalAgency = localizePolicyText(rawNodalAgency, stateCode, stateName, ctx.languageCode || 'en');
   const rules = ctx.schemeRules ?? DEFAULT_SCHEME_RULES;
 
   // Hindi / Marathi phrasing (Devanagari), so voice users get the same safety answers.
@@ -163,6 +204,25 @@ function evaluateAdvisorRuleOverrideInner(ctx: AdvisorRuleContext): AdvisorRuleM
     /state\s*(?:capital\s*)?subsidy|state\s*cis|\bcis\b|state\s*grant|state\s*scheme/i.test(lower) || indicStateSubsidy;
   // Intent-level safety detection (spelling, script and word-order tolerant). It only ever ADDS to the phrase checks.
   const safety = analyzeSafety(q);
+  const guard = analyzeGuard(q);
+  const gLang: GuardLang = toRuleLang(ctx.languageCode) ?? 'en';
+
+  // FRONT DOOR (round 3): decide what the person is actually asking before any rule fires.
+  // Where do I complain / what is a bribe: answer that, never the "do not pay" rule.
+  if (guard.complaint) {
+    return { matched: true, ruleId: 'bribe_complaint_route', answer: complaintRouteAnswer(gLang) };
+  }
+  if (guard.definition) {
+    return { matched: true, ruleId: 'bribe_definition', answer: bribeDefinitionAnswer(gLang) };
+  }
+  // Buying AFTER the sanction is the permitted order: say so (this is the one deliberate Yes).
+  if (guard.afterOnly && guard.yesNo && !guard.negated && !guard.waitQ) {
+    return { matched: true, ruleId: 'machine_after_sanction', verdict: 'Yes', answer: afterSanctionAnswer(gLang) };
+  }
+  // Explicit bribe / kickback / speed money / gift to an officer: the fourth hard rule.
+  if (guard.bribeStrong) {
+    return { matched: true, ruleId: 'bribe_no_pay', verdict: 'No', answer: bribeNoAnswer(gLang) };
+  }
   const mentionsMachinery =
     /machin|mashin|masin|mesin|equipment|mill|plant|setup|asset|boiler|lathe|loom|cnc/i.test(lower) || indicMachinery || safety.machine;
 
@@ -170,18 +230,20 @@ function evaluateAdvisorRuleOverrideInner(ctx: AdvisorRuleContext): AdvisorRuleM
   const mentionsAlreadyBought =
     /already\s+(?:bought|purchased|paid|ordered|installed|procured)|bought\s+(?:my|the|a|some)?[^.?]{0,40}(?:last\s+(?:month|week|year)|yesterday|earlier|before|with\s+my\s+own\s+money|from\s+own\s+funds|in\s+cash)|purchased\s+before\s+(?:sanction|loan|approval)|own\s+money[^.?]{0,30}(?:bought|purchased)|bought[^.?]{0,30}(?:own\s+money|cash)/i.test(
       lower
-    ) || indicAlreadyBought || hinglishAlreadyBought || safety.alreadyBought;
+    ) || indicAlreadyBought || hinglishAlreadyBought || safety.alreadyBought || (guard.r1Already && !guard.afterOnly);
 
   // Same rule, asked before buying: "Can I buy the machine before loan sanction?"
   const mentionsBuyBeforeSanction =
     !mentionsAlreadyBought &&
+    !guard.afterOnly &&
     (/(?:buy|purchase|order|pay\s+for|install)[^.?]{0,40}\bbefore\b[^.?]{0,25}(?:sanction|loan|approval|bank)/i.test(lower) ||
       /\bbefore\b[^.?]{0,25}(?:sanction|loan\s+approval|approval)[^.?]{0,40}(?:buy|purchase)/i.test(lower) ||
       /(?:buy|purchase)[^.?]{0,60}(?:subsid|pmegp)[^.?]{0,20}\blater\b/i.test(lower) ||
       indicBuyBeforeSanction ||
       hinglishBuyBeforeSanction ||
       romanBuyBeforeSanction(q) ||
-      safety.buyBeforeSanction);
+      safety.buyBeforeSanction ||
+      guard.r1);
 
   // RULE 3: Double-dipping two capital subsidies on the same machine
   const mentionsDoubleDip =
@@ -195,11 +257,12 @@ function evaluateAdvisorRuleOverrideInner(ctx: AdvisorRuleContext): AdvisorRuleM
     || (indicTwoSubsidies && indicMachinery)
     || (hinglishBoth && /machin/i.test(lower) && (mentionsPmegp || mentionsStateSubsidy || /subsid/i.test(lower)))
     || romanDoubleSubsidy(q)
-    || safety.doubleSubsidy;
+    || safety.doubleSubsidy
+    || guard.r2;
 
   const ruleLang = toRuleLang(ctx.languageCode);
 
-  if (mentionsAlreadyBought && (mentionsPmegp || mentionsMachinery)) {
+  if (mentionsAlreadyBought && (mentionsPmegp || mentionsMachinery || guard.r1)) {
     if (ruleLang) {
       return {
         matched: true,
@@ -245,7 +308,7 @@ function evaluateAdvisorRuleOverrideInner(ctx: AdvisorRuleContext): AdvisorRuleM
   }
 
   // RULE 1b: Asked BEFORE buying — "Can I buy the machine before loan sanction?"
-  if (mentionsBuyBeforeSanction && (mentionsPmegp || mentionsMachinery)) {
+  if (mentionsBuyBeforeSanction && (mentionsPmegp || mentionsMachinery || guard.r1)) {
     return {
       matched: true,
       ruleId: 'pre_sanction_machinery',
@@ -339,7 +402,14 @@ function evaluateAdvisorRuleOverrideInner(ctx: AdvisorRuleContext): AdvisorRuleM
     (/एजेंट|एजंट|दलाल|बिचौलि|कमीशन|कमिशन/.test(q) &&
       /उद्यम|उद्यम\s*रजिस्ट्रेशन|udyam|gst|जीएसटी|पंजीकरण|रजिस्ट्रेशन|नोंदणी/i.test(q)) ||
     romanAgentFee(q) ||
-    safety.agentFee;
+    safety.agentFee ||
+    guard.regFee ||
+    guard.bribeWeak;
+
+  // An officer or bank staff member being paid is bribery, not a registration fee.
+  if (guard.bribeOfficial) {
+    return { matched: true, ruleId: 'bribe_no_pay', verdict: 'No', answer: bribeNoAnswer(gLang) };
+  }
 
   if (mentionsAgentFee && ruleLang) {
     return {
@@ -502,6 +572,10 @@ export function buildSafeAdvisorFallback(ctx: AdvisorRuleContext): string {
   if (ruleCheck.matched && ruleCheck.answer) {
     return ruleCheck.answer;
   }
+  return guardAdvisorOutput(ctx.question || '', ctx.languageCode, buildGenericFallback(ctx)).answer;
+}
+
+function buildGenericFallback(ctx: AdvisorRuleContext): string {
 
   const stateName = ctx.statePolicy?.name || ctx.profile?.stateCode || 'your state';
   const policyName = ctx.statePolicy?.policyName || `${stateName} MSME Policy`;

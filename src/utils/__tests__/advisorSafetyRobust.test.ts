@@ -214,7 +214,8 @@ describe('advisor hard safety rules are intent-level, not phrase-level', () => {
 
   it.each(rule3)('rule 3 (%s): %s', (screen, q) => {
     const r = check(screen, q);
-    expect(r.ruleId, q).toBe(AGENT_RULE);
+    // Round 3: explicit bribery gets its own fourth rule; paying an agent for a free registration keeps the old one.
+    expect([AGENT_RULE, 'bribe_no_pay'], q).toContain(r.ruleId);
     expect(r.verdict).toBe('No');
   });
 

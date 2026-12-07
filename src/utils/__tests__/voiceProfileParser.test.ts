@@ -100,3 +100,26 @@ describe('detectVoiceNavigationTarget — Voice Module Navigation', () => {
   });
 });
 
+
+// Round 3 (R3-11): contradictory or absurd budgets are refused or asked again, never silently read.
+import { interpretBudget as interpretBudgetR3 } from '../guidedFlowHelpers';
+describe('round 3 budget edge cases', () => {
+  it('1 arab is not 1 lakh', () => {
+    const r = interpretBudgetR3('1 arab');
+    expect(r.kind === 'amount' ? r.lakhs : 0).toBeGreaterThan(5000);
+  });
+  it.each(['10 lakh 5 crore', '3 lakh 5 lakh'])('"%s" is contradictory, so no amount is taken', (q) => {
+    expect(interpretBudgetR3(q).kind).toBe('none');
+  });
+  it.each(['सव्वा लाख', 'savva lakh', 'sava lakh', 'सवा लाख'])('"%s" is 1.25 lakh', (q) => {
+    expect(interpretBudgetR3(q)).toEqual({ kind: 'amount', lakhs: 1.25 });
+  });
+  it.each(['5000', '2000'])('bare "%s" is not offered as lakh or crore', (q) => {
+    expect(interpretBudgetR3(q).kind).toBe('none');
+  });
+  it('legitimate compound amounts still work', () => {
+    expect(interpretBudgetR3('2 lakh 50 hazar')).toEqual({ kind: 'amount', lakhs: 2.5 });
+    expect(interpretBudgetR3('5 lakh aur 20 hazar')).toEqual({ kind: 'amount', lakhs: 5.2 });
+    expect(interpretBudgetR3('25 lakh')).toEqual({ kind: 'amount', lakhs: 25 });
+  });
+});

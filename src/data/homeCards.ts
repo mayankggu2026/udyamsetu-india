@@ -3,8 +3,8 @@
  * Kept out of the React component so it can be tested.
  */
 import { getBusinessKind, pickLang3, type BusinessKindId } from './businessLicences';
-import { ELIGIBILITY_TEXT, aboveLimitText, pmegpCeilingNote, type DisplayEconomics } from './subsidyEligibility';
-import { fmtLakhs, fmtRupees, localCategory, localDistrict, localOwnership, localSchemeName, localState, toL3 } from './homeL10n';
+import { ELIGIBILITY_TEXT, UNRECOGNISED_TEXT, aboveLimitText, pmegpCeilingNote, type DisplayEconomics } from './subsidyEligibility';
+import { fmtLakhs, fmtRupees, localCategory, localDistrict, localOwnership, localSchemeName, localState, placeLine, toL3 } from './homeL10n';
 
 export interface CardInput {
   language: string;
@@ -70,6 +70,8 @@ export function buildCardTexts(i: CardInput): CardTexts {
   let subsidy: { summary: string; metric: string };
   if (e.eligibility === 'notUsually') {
     subsidy = { summary: `${pickLang3(t.headline, i.language)}. ${pickLang3(t.body, i.language)}`, metric: pickLang3(t.headline, i.language) };
+  } else if (i.kind === 'unknown') {
+    subsidy = { summary: `${pickLang3(UNRECOGNISED_TEXT.headline, i.language)}. ${pickLang3(UNRECOGNISED_TEXT.body, i.language)}`, metric: pickLang3(UNRECOGNISED_TEXT.headline, i.language) };
   } else if (e.aboveSchemeLimit) {
     const a = aboveLimitText(e.schemeCeilingLakhs);
     subsidy = { summary: `${pickLang3(a.headline, i.language)}. ${pickLang3(a.body, i.language)}`, metric: pickLang3(a.headline, i.language) };
@@ -153,13 +155,13 @@ export function buildCardTexts(i: CardInput): CardTexts {
   const office = {
     summary:
       l === 'mr'
-        ? `जिल्हा उद्योग केंद्र (DIC), ${district}, ${state}. सोबत न्या: उद्यम प्रमाणपत्र, मशीनचे GST कोटेशन आणि 5 वर्षांचा प्रकल्प अहवाल (DPR). कोणतेही पैसे देण्यापूर्वी DIC किंवा बँकेकडे खात्री करा.`
+        ? `जिल्हा उद्योग केंद्र (DIC), ${placeLine(district, state)}. सोबत न्या: उद्यम प्रमाणपत्र, मशीनचे GST कोटेशन आणि 5 वर्षांचा प्रकल्प अहवाल (DPR). कोणतेही पैसे देण्यापूर्वी DIC किंवा बँकेकडे खात्री करा.`
         : l === 'hi'
-        ? `जिला उद्योग केंद्र (DIC), ${district}, ${state}। साथ ले जाएँ: उद्यम प्रमाणपत्र, मशीन का GST कोटेशन और 5 साल की प्रोजेक्ट रिपोर्ट (DPR)। कुछ भी भुगतान करने से पहले DIC या बैंक से पुष्टि करें।`
-        : `District Industries Centre (DIC), ${district}, ${state} (${i.nodalAgency}). Carry your Udyam certificate, GST machinery quotation and 5-year project report (DPR). Confirm with DIC or your bank before paying anything.`,
-    metric: l === 'en' ? `DIC ${district}, ${state}` : `जिला उद्योग केंद्र (DIC), ${district}, ${state}`,
+        ? `जिला उद्योग केंद्र (DIC), ${placeLine(district, state)}। साथ ले जाएँ: उद्यम प्रमाणपत्र, मशीन का GST कोटेशन और 5 साल की प्रोजेक्ट रिपोर्ट (DPR)। कुछ भी भुगतान करने से पहले DIC या बैंक से पुष्टि करें।`
+        : `District Industries Centre (DIC), ${placeLine(district, state)} (${i.nodalAgency}). Carry your Udyam certificate, GST machinery quotation and 5-year project report (DPR). Confirm with DIC or your bank before paying anything.`,
+    metric: l === 'en' ? `DIC ${placeLine(district, state)}` : `जिला उद्योग केंद्र (DIC), ${placeLine(district, state)}`,
   };
-  if (l === 'mr') office.metric = `जिल्हा उद्योग केंद्र (DIC), ${district}, ${state}`;
+  if (l === 'mr') office.metric = `जिल्हा उद्योग केंद्र (DIC), ${placeLine(district, state)}`;
 
   return { udyam, licences, subsidy, loanDpr, office };
 }

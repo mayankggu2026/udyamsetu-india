@@ -88,6 +88,7 @@ import {
   HOME_MSG,
   localCategory,
   localDistrict,
+  placeLine,
   localOwnership,
   localState,
   OWNER_CHIP_LABELS,
@@ -285,6 +286,9 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
   // Live advisor question state (Step 5 + Judge Demo)
   const [advisorQuestion, setAdvisorQuestion] = useState<string>('');
   const [advisorAnswer, setAdvisorAnswer] = useState<string | null>(null);
+  const advisorBoxRef = useRef<HTMLDivElement | null>(null);
+  /** The last advisor answer, so the judge demo can read it aloud without fetching (and hiding) it a second time. */
+  const demoAnswerRef = useRef<string | null>(null);
   const [advisorSource, setAdvisorSource] = useState<string | null>(null);
   const [advisorLoading, setAdvisorLoading] = useState<boolean>(false);
   const [advisorNotice, setAdvisorNotice] = useState<string | null>(null);
@@ -461,6 +465,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
           throw new Error(data.error || 'Advisor unavailable');
         }
         setAdvisorAnswer(data.answer);
+        demoAnswerRef.current = String(data.answer);
         setAdvisorSource(data.source || 'rule-engine');
         if (opts?.speakResult) {
           const shortReadout = String(data.answer).split('\n').slice(0, 3).join(' ');
@@ -836,6 +841,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
         setPlaceAnswered(true);
         setBudgetAnswered(true);
         setAdvisorAnswer(null);
+        demoAnswerRef.current = null;
         setAdvisorQuestion('');
         setStep(1);
         speakText(JUDGE_DEMO_IDEA_SPEECH_MR, 'mr-IN');
@@ -844,6 +850,16 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
 
       if (stageIndex >= 1 && stageIndex <= 5) {
         setStep(5);
+        // Round 3 (R3-12): the judge must not see an empty advisor box. From stage 5 the question is already typed in,
+        // and at stage 6 the live answer is fetched (without speech) so it is on screen before the advisor stage.
+        if (stageIndex >= 4) setAdvisorQuestion(JUDGE_DEMO_ADVISOR_QUESTION_MR);
+        if (stageIndex === 5) {
+          void runLiveAdvisorQuestion(JUDGE_DEMO_ADVISOR_QUESTION_EN, {
+            overrideProfile: JUDGE_DEMO_PROFILE,
+            overrideLangCode: 'mr',
+            speakResult: false,
+          });
+        }
         const card = fiveCards[stageIndex - 1];
         if (card) {
           setSpeakingCardId(card.id);
@@ -861,12 +877,24 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
         setStep(5);
         setSpeakingCardId(null);
         setAdvisorQuestion(JUDGE_DEMO_ADVISOR_QUESTION_MR);
-        // Trigger live advisor endpoint using the pre-sanction + double-dipping question so judges see real rule-checked live response!
-        void runLiveAdvisorQuestion(JUDGE_DEMO_ADVISOR_QUESTION_EN, {
-          overrideProfile: JUDGE_DEMO_PROFILE,
-          overrideLangCode: 'mr',
-          speakResult: true,
-        });
+        // Bring the question and the answer into view (the page is long, the box sits below the cards).
+        window.setTimeout(() => {
+          advisorBoxRef.current?.scrollIntoView({
+            block: 'center',
+            behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+          });
+        }, 150);
+        // The live answer was fetched during the previous stage; read it aloud. If it is missing (slow network), fetch it now.
+        const ready = demoAnswerRef.current;
+        if (ready) {
+          speakText(ready.split('\n').slice(0, 3).join(' '), 'mr-IN');
+        } else {
+          void runLiveAdvisorQuestion(JUDGE_DEMO_ADVISOR_QUESTION_EN, {
+            overrideProfile: JUDGE_DEMO_PROFILE,
+            overrideLangCode: 'mr',
+            speakResult: true,
+          });
+        }
       }
     },
     [onSelectLanguage, onChangeProfile, fiveCards, runLiveAdvisorQuestion]
@@ -1468,8 +1496,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
                 <strong className="text-[#0F2A4A]">
                   {cleanBusinessName(spokenIdea || profile.enterpriseName, businessKindId, language)}
                 </strong>{' '}
-                · {profile.district ? `${localDistrict(profile.district, language)}, ` : ''}
-                {localState(statePolicy.code, statePolicy.name, language)} ·{' '}
+                · {placeLine(profile.district ? localDistrict(profile.district, language) : '', localState(statePolicy.code, statePolicy.name, language))} ·{' '}
                 <span className="tabular-nums font-semibold">
                   {HOME_MSG.budgetWord[lang3]} {fmtLakhs(totalBudgetLakhs, language).replace(/\.00(?=\s|$)/, '')}
                 </span>{' '}
@@ -1640,8 +1667,9 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
 
           {/* Live Advisor Question Box (Interactive + Used Live in 60s Judge Demo Stage 7) */}
           <div
+            ref={advisorBoxRef}
             className={`bg-white rounded-2xl p-5 sm:p-6 border space-y-4 ${
-              demoActive && demoStage === 6
+              demoActive && demoStage >= 5
                 ? 'border-[#15803D] ring-2 ring-[#15803D]/30 shadow-md'
                 : 'border-stone-200'
             }`}

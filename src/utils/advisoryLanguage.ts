@@ -2,6 +2,7 @@ import { buildNotSureAnswer, isOnTopicForRuleEngine } from './advisorPlainAnswer
 import type { LanguageCode } from '../types/msme.ts';
 import { detectBusinessIntent, generalAdvice, licenceAnswer, loanAnswer, subsidyAnswer, type BusinessAdvisorContext } from './advisorBusinessAnswers';
 import { assessSubsidyEligibility } from '../data/subsidyEligibility';
+import { localizePolicyText } from '../data/homeL10n';
 
 export interface ResolvedAdvisoryLanguage {
   code: LanguageCode;
@@ -197,14 +198,14 @@ export function buildLocalizedRuleBasedAdvisory(body: AdvisoryFallbackBody): str
   const isDocQuery = isDocumentOrSetupQuestion(body.question || '');
   const stateName = body.statePolicy?.name ?? 'आपके चयनित राज्य/केंद्र शासित प्रदेश';
   const enStateName = body.statePolicy?.name ?? 'your selected State/UT';
-  const policyName = body.statePolicy?.policyName ?? 'State MSME Policy';
+  const policyName = localizePolicyText(body.statePolicy?.policyName ?? 'State MSME Policy', body.statePolicy?.code ?? '', body.statePolicy?.name ?? '', body.languageCode || 'en');
   const capSubsidy = (body.stackingSummary?.effectiveCapitalSubsidyLakhs ?? 0).toFixed(2);
   const revBenefit = (body.stackingSummary?.totalFiveYearRevenueBenefitLakhs ?? 0).toFixed(2);
   const exposure = (body.stackingSummary?.totalBankExposureLakhs ?? 0).toFixed(2);
   const cgtmse = body.stackingSummary?.cgtmseCoveragePercent ?? 75;
   const interestPct = body.statePolicy?.interestSubsidyPercent ?? 5;
   const sgstPct = body.statePolicy?.sgstReimbursementPercent ?? 75;
-  const nodalAgency = body.statePolicy?.nodalAgency ?? 'जिला उद्योग केंद्र (DIC)';
+  const nodalAgency = localizePolicyText(body.statePolicy?.nodalAgency ?? 'जिला उद्योग केंद्र (DIC)', body.statePolicy?.code ?? '', body.statePolicy?.name ?? '', body.languageCode || 'en');
   const tier = body.profile?.tier ?? 'Micro';
   const category = body.profile?.category ?? 'General';
   const sector = body.profile?.sector ?? 'Manufacturing';

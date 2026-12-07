@@ -213,6 +213,8 @@ const NUMBER_WORDS: Record<string, number> = {
 };
 
 const UNIT_MULTIPLIER_TO_LAKHS: Array<[RegExp, number]> = [
+  // 1 arab = 100 crore = 10,000 lakh: far above any project this app can plan, so it is refused later (never read as 1 lakh).
+  [/^(arab|arabs|arb|अरब|अब्ज)$/i, 10000],
   [/^(crore|crores|cr|karod|karor|करोड़|करोड|कोटी|কোটি|கோடி|కోట్లు|కోటి|કરોડ|ಕೋಟಿ|കോടി|ਕਰੋੜ|କୋଟି)$/i, 100],
   [/^(lakh|lakhs|lac|lacs|laakh|lakh\.|lk|l|लाख|লাখ|লক্ষ|லட்சம்|లక్షలు|లక్ష|લાખ|ಲಕ್ಷ|ലക്ഷം|ਲੱਖ|ଲକ୍ଷ)$/i, 1],
   [/^(thousand|hazar|hazaar|hajar|k|हज़ार|हजार|হাজার|ஆயிரம்|వేలు|હજાર|ಸಾವಿರ|ആയിരം|ਹਜ਼ਾਰ|ହଜାର)$/i, 0.01],
@@ -220,7 +222,7 @@ const UNIT_MULTIPLIER_TO_LAKHS: Array<[RegExp, number]> = [
 
 /** "saade teen lakh" = 3.5 lakh; "sava lakh" = 1.25 lakh; "paune do lakh" = 1.75 lakh. */
 const HALF_RE = /^(sade|saade|sadhe|sadhey|साढ़े|साढे|साडे|साडेे)$/i;
-const SAVA_RE = /^(sava|sawa|सवा)$/i;
+const SAVA_RE = /^(sava|sawa|savva|sawwa|सवा|सव्वा)$/i;
 const PAUNE_RE = /^(paune|paune|पौने|पाऊण|पावणे)$/i;
 const FILLER_RE = /^(aur|and|ani|आणि|और|plus|ke|ka)$/i;
 
@@ -243,8 +245,8 @@ function readNumberAt(tokens: string[], i: number): { value: number; consumed: n
   return null;
 }
 
-/** Adds the "and 50 thousand" part after "2 lakh": 2 lakh 50 hazar = 2.5 lakh. */
-function addSmallerParts(tokens: string[], from: number, firstMult: number, base: number): number {
+/** Adds the "and 50 thousand" part after "2 lakh": 2 lakh 50 hazar = 2.5 lakh. Also reports where it stopped. */
+function addSmallerParts(tokens: string[], from: number, firstMult: number, base: number): { total: number; end: number; lastMult: number } {
   let total = base;
   let lastMult = firstMult;
   let j = from;
@@ -258,7 +260,15 @@ function addSmallerParts(tokens: string[], from: number, firstMult: number, base
     lastMult = mult;
     j += num.consumed + 1;
   }
-  return total;
+  return { total, end: j, lastMult };
+}
+
+/** True when another amount with a unit follows straight away ("10 lakh 5 crore", "3 lakh 5 lakh"): contradictory, so we ask again. */
+function followedByAnotherAmount(tokens: string[], from: number): boolean {
+  let j = from;
+  while (tokens[j] !== undefined && FILLER_RE.test(tokens[j])) j += 1;
+  const num = readNumberAt(tokens, j);
+  return Boolean(num) && unitOf(tokens[j + (num?.consumed ?? 0)]) !== null;
 }
 
 export type BudgetReading =
@@ -286,6 +296,7 @@ export function interpretBudget(text: string): BudgetReading {
   const tokens = prepareAmountText(text);
   let bareHit: number | null = null;
   let bareClear: number | null = null;
+  let bareSmallRupees = false;
 
   for (let i = 0; i < tokens.length; i += 1) {
     const tok = tokens[i];
@@ -319,8 +330,10 @@ export function interpretBudget(text: string): BudgetReading {
     const unitTok = tokens[start + consumed];
     const mult = unitOf(unitTok);
     if (mult !== null) {
-      const total = addSmallerParts(tokens, start + consumed + 1, mult, value * mult);
-      return { kind: 'amount', lakhs: Number(total.toFixed(2)) };
+      const parts = addSmallerParts(tokens, start + consumed + 1, mult, value * mult);
+      // Two competing amounts ("10 lakh 5 crore"): never silently keep the first one.
+      if (followedByAnotherAmount(tokens, parts.end)) return { kind: 'none' };
+      return { kind: 'amount', lakhs: Number(parts.total.toFixed(2)) };
     }
     // A bare word number without a unit (e.g. "do") is too ambiguous; skip it.
     if (!/^\d/.test(tok)) continue;
@@ -330,6 +343,9 @@ export function interpretBudget(text: string): BudgetReading {
       if (bareClear === null) bareClear = Number((value / 100000).toFixed(2));
     } else if (value > 0 && value < 50) {
       if (bareClear === null) bareClear = value;
+    } else if (value >= 1000 && value < 10000) {
+      // "5000" / "2000": rupees (too small for a business plan) or lakhs (unrealistic)? Ask for a clearer amount.
+      bareSmallRupees = true;
     } else if (value >= 50 && bareHit === null) {
       // 50 to 9,999 with no unit: thousands of rupees, or lakhs?
       bareHit = value;
@@ -337,6 +353,7 @@ export function interpretBudget(text: string): BudgetReading {
   }
 
   if (bareClear !== null) return { kind: 'amount', lakhs: bareClear };
+  if (bareSmallRupees && bareHit === null) return { kind: 'none' };
   if (bareHit !== null) {
     const asLakhs = bareHit; // "500" read as 500 lakh = 5 crore
     const asThousands = Number((bareHit / 100).toFixed(2)); // "500" read as 500 hundred... = 5 lakh

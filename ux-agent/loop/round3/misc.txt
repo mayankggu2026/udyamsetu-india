@@ -1,0 +1,33 @@
+###### hi
+before reload step 3
+after reload mid-journey: UdyamSetu / हिन्दी / चरण 3 / 5 / नया आइडिया / आप कुल कितना बजट लगाना चाहते हैं? / लाख में बजट बोलें (जैसे: 25 लाख रुपये) / माइक दबाएँ और अपनी भाषा में बोलें / ₹10 लाख
+roadmap? true
+after reload on roadmap: UdyamSetu / हिन्दी / चरण 5 / 5 / नया आइडिया / आपका 5-कार्ड आसान रोडमैप / सिलाई / कपड़े · फरीदाबाद, हरियाणा · बजट ₹5 लाख · सामान्य (एकल स्वामित्व) / नया आइडिया / 1. आपके उद्यम चरण | roadmap? true | lang chosen kept?
+after browser-back: UdyamSetu / हिन्दी / चरण 4 / 5 / नया आइडिया / इस व्यवसाय का मालिक कौन है? / बोलें: महिला उद्यमी, सामान्य, SC/ST या स्वयं सहायता समूह / माइक दबाएँ और अपनी भाषा में बोलें / महिला उद्यमी
+dbl-tap city chip => 3 | UdyamSetu / हिन्दी / चरण 3 / 5 / नया आइडिया / आप कुल कितना बजट लगाना चाहते हैं? / लाख में बजट बोलें (जैसे: 25 लाख रुपये) / माइक दबाएँ और अपनी भाषा में
+dbl-tap budget chip => step 4
+dbl-tap owner chip => roadmap? true | header: सिलाई / कपड़े · कोल्हापुर, महाराष्ट्र · बजट ₹10 लाख · सामान्य (एकल स्वामित्व)
+ udyam links (dup check): 3
+enter-twice step1 => 2 | UdyamSetu / हिन्दी / चरण 2 / 5 / नया आइडिया / आप किस जिले और राज्य में व्यवसाय शुरू करेंगे? / अपना शहर, जिला या राज्य बोलें (जैसे: इंदौर, मध्य प्रदेश) / माइक दबाएँ और अपनी भाषा में बोलें / कोल्हापुर, 
+###### mr
+before reload step 3
+after reload mid-journey: UdyamSetu / मराठी / टप्पा 3 / 5 / नवीन कल्पना / तुम्ही एकूण किती गुंतवणूक (बजेट) करणार आहात? / लाखामध्ये रक्कम बोला (उदा. 25 लाख रुपये) / माईक दाबा आणि तुमच्या भाषेत बोला / ₹10 लाख
+roadmap? true
+after reload on roadmap: UdyamSetu / मराठी / टप्पा 5 / 5 / नवीन कल्पना / तुमचा 5-कार्ड सोपा आराखडा / शिवणकाम / कपडे · पुणे, महाराष्ट्र · बजेट ₹5 लाख · सर्वसाधारण (एकल मालकी) / नवीन कल्पना / 1. तुमचे उद्यम टप्पे | roadmap? true | lang chosen kept?
+after browser-back: UdyamSetu / मराठी / टप्पा 4 / 5 / नवीन कल्पना / व्यवसायाचे मालक कोण आहेत? / बोला: महिला उद्योजिका, सर्वसाधारण, SC/ST किंवा बचत गट / माईक दाबा आणि तुमच्या भाषेत बोला / महिला उद्योजिका
+dbl-tap city chip => 3 | UdyamSetu / मराठी / टप्पा 3 / 5 / नवीन कल्पना / तुम्ही एकूण किती गुंतवणूक (बजेट) करणार आहात? / लाखामध्ये रक्कम बोला (उदा. 25 लाख रुपये) / माईक दाबा आण
+dbl-tap budget chip => step 4
+dbl-tap owner chip => roadmap? true | header: शिवणकाम / कपडे · कोल्हापूर, महाराष्ट्र · बजेट ₹10 लाख · सर्वसाधारण (एकल मालकी)
+ udyam links (dup check): 3
+enter-twice step1 => 2 | UdyamSetu / मराठी / टप्पा 2 / 5 / नवीन कल्पना / तुम्ही कोणत्या जिल्ह्यात व राज्यात व्यवसाय सुरू करणार? / तुमचे शहर किंवा जिल्हा बोला (उदा. कोल्हापूर, महाराष्ट्र) / माईक दाबा आणि तुमच्या भाषेत बोला / क
+###### en
+before reload step 3
+after reload mid-journey: UdyamSetu / English / Step 3 of 5 / New idea / How much total budget do you plan to invest? / Say the amount in rupees or lakhs (for example: 25 lakhs) / Tap the mic and speak in your language / ₹10 lakh
+roadmap? true
+after reload on roadmap: UdyamSetu / English / Step 5 of 5 / New idea / Your 5-step setup roadmap / Tailoring / garments · Pune, Maharashtra · budget ₹5 lakh · General (Proprietorship) / New idea / 1. Your Udyam steps | roadmap? true | lang chosen kept?
+after browser-back: UdyamSetu / English / Step 4 of 5 / New idea / Who owns the business? / Say woman entrepreneur, general, SC/ST, or women group / SHG / Tap the mic and speak in your language / Woman entrepreneur
+dbl-tap city chip => 3 | UdyamSetu / English / Step 3 of 5 / New idea / How much total budget do you plan to invest? / Say the amount in rupees or lakhs (for example: 25 lakhs
+dbl-tap budget chip => step 4
+dbl-tap owner chip => roadmap? true | header: Tailoring / garments · Kolhapur, Maharashtra · budget ₹10 lakh · General (Proprietorship)
+ udyam links (dup check): 3
+enter-twice step1 => 2 | UdyamSetu / English / Step 2 of 5 / New idea / Which district and state will you start in? / Say your city, district, or state (for example: Kolhapur, Maharashtra) / Tap the mic and speak in your lang

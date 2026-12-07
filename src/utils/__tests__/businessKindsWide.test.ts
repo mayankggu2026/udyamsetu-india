@@ -115,3 +115,38 @@ describe('closest-business choices and clean names', () => {
     expect(name.length).toBeLessThanOrEqual(29);
   });
 });
+
+// Round 3 (R3-7, R3-8, R3-9): the same idea gives the same kind in English, Hindi and Marathi.
+import { detectBusinessKind as detectR3 } from '../../data/businessLicences';
+describe('round 3: one idea, one kind, in all languages', () => {
+  const T: Record<string, [string, string, string][]> = {
+    cyberCafe: [['cyber cafe', 'साइबर कैफे', 'सायबर कॅफे'], ['internet cafe', 'इंटरनेट कैफे', 'इंटरनेट कॅफे']],
+    pharmaRetail: [['medical store', 'मेडिकल स्टोर', 'औषधाचे दुकान'], ['medicine shop', 'दवाई की दुकान', 'औषधांचे दुकान']],
+    autoGarage: [['auto garage', 'ऑटो गैरेज', 'ऑटो गॅरेज'], ['car repair garage', 'गाड़ी रिपेयरिंग गैरेज', 'गाडी दुरुस्ती गॅरेज']],
+    food: [['home baker cake shop', 'होम बेकर केक की दुकान', 'होम बेकर केकची दुकान']],
+    cloudKitchen: [['office tiffin service', 'ऑफिस टिफिन सेवा', 'ऑफिस टिफिन सेवा']],
+    retail: [['paan shop', 'पान की दुकान', 'पानटपरी'], ['fruit cart', 'फल का ठेला', 'फळांची गाडी']],
+    restaurant: [['catering', 'कैटरिंग', 'कॅटरिंग'], ['dhaba', 'ढाबा', 'ढाबा']],
+    cropFarm: [['plant nursery', 'पौधों की नर्सरी', 'रोपवाटिका']],
+    drivingSchool: [['driving school', 'ड्राइविंग स्कूल', 'ड्रायव्हिंग स्कूल']],
+    gym: [['yoga class', 'योगा क्लास', 'योगा क्लास']],
+  };
+  for (const [kind, rows] of Object.entries(T)) {
+    for (const [en, hi, mr] of rows) {
+      it.each([en, hi, mr])(`${kind}: %s`, (q) => expect(detectR3(q)).toBe(kind));
+    }
+  }
+  it('a cyber cafe card has no food licence', () => {
+    expect(BUSINESS_KINDS_R3.cyberCafe.licences.en).not.toMatch(/FSSAI.*needed\./);
+    expect(BUSINESS_KINDS_R3.cyberCafe.licences.en).toMatch(/Cyber Cafe/);
+  });
+  it('a driving school card points to the RTO, not to coaching', () => {
+    expect(BUSINESS_KINDS_R3.drivingSchool.licences.en).toMatch(/RTO/);
+  });
+  it('harmless neighbours keep their kind', () => {
+    expect(detectR3('car wash')).toBe('localService');
+    expect(detectR3('AC repair')).toBe('repairShop');
+    expect(detectR3('PAN card centre')).not.toBe('retail');
+  });
+});
+import { BUSINESS_KINDS as BUSINESS_KINDS_R3 } from '../../data/businessLicences';

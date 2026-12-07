@@ -120,11 +120,11 @@ export function evaluatePlainAnswer(ctx: PlainContext): PlainAnswer | null {
   if (isLoanCertaintyQuestion(q)) {
     const text =
       l === 'mr'
-        ? ['नाही. कर्ज नक्की मिळेल असे कोणीही सांगू शकत नाही. कर्ज द्यायचे की नाही हे बँक ठरवते.', '', 'तुमचा प्रकल्प अहवाल (DPR), उद्यम नोंदणी, KYC कागदपत्रे आणि परतफेडीची क्षमता यावर बँक निर्णय घेते.', footer('mr')].join('\n')
+        ? ['खात्रीची हमी देता येत नाही. कर्ज मिळेल असे कोणीही सांगू शकत नाही; कर्ज द्यायचे की नाही हे बँक ठरवते.', '', 'तुमचा प्रकल्प अहवाल (DPR), उद्यम नोंदणी, KYC कागदपत्रे आणि परतफेडीची क्षमता यावर बँक निर्णय घेते.', footer('mr')].join('\n')
         : l === 'hi'
-        ? ['नहीं। लोन पक्का मिलेगा, यह कोई नहीं कह सकता। लोन देना है या नहीं, यह बैंक तय करता है।', '', 'बैंक आपकी प्रोजेक्ट रिपोर्ट (DPR), उद्यम रजिस्ट्रेशन, KYC कागज़ात और चुकाने की क्षमता देखकर फ़ैसला करता है।', footer('hi')].join('\n')
-        : ['No. Nobody can promise you a loan. The bank decides.', '', 'The bank looks at your project report (DPR), Udyam registration, KYC papers and your ability to repay. A clear plan and complete papers improve your chances.', footer('en')].join('\n');
-    return { ruleId: 'plain_loan_certainty', verdict: 'No', answer: text };
+        ? ['पक्का वादा नहीं किया जा सकता। लोन मिलेगा, यह कोई नहीं कह सकता; लोन देना है या नहीं, यह बैंक तय करता है।', '', 'बैंक आपकी प्रोजेक्ट रिपोर्ट (DPR), उद्यम रजिस्ट्रेशन, KYC कागज़ात और चुकाने की क्षमता देखकर फ़ैसला करता है।', footer('hi')].join('\n')
+        : ['Cannot be promised. Nobody can promise you a loan; the bank decides.', '', 'The bank looks at your project report (DPR), Udyam registration, KYC papers and your ability to repay. A clear plan and complete papers improve your chances.', footer('en')].join('\n');
+    return { ruleId: 'plain_loan_certainty', verdict: 'Depends', answer: text };
   }
 
   if (isGstBasicsQuestion(q)) {

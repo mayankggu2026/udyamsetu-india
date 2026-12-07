@@ -30,6 +30,8 @@ import {
   extractStateAndDistrictFromAddress,
   matchIndianStateCode,
 } from "./src/utils/locationResolver.ts";
+import { ruleBasedAdvisorAnswer } from "./src/utils/advisorAnswer.ts";
+import { guardAdvisorOutput } from "./src/utils/advisorGuard.ts";
 import {
   buildSafeAdvisorFallback,
   ensureAdvisorFooter,
@@ -200,36 +202,7 @@ function extractMapsPlaces(response: unknown): Array<{
   return places;
 }
 
-function buildRuleBasedAdvisory(
-  body: Parameters<typeof buildLocalizedRuleBasedAdvisory>[0] & {
-    schemeRules?: SchemeRuleParameters;
-  }
-): string {
-  const ruleOverride = evaluateAdvisorRuleOverride({
-    question: String(body.question || ""),
-    languageCode: body.languageCode,
-    profile: body.profile,
-    statePolicy: body.statePolicy,
-    stackingSummary: body.stackingSummary,
-    schemeRules: body.schemeRules ?? DEFAULT_SCHEME_RULES,
-    business: body.business,
-  });
-  if (ruleOverride.matched && ruleOverride.answer) {
-    return ruleOverride.answer;
-  }
-  const localized = buildLocalizedRuleBasedAdvisory(body);
-  return ensureAdvisorFooter(
-    localized ||
-      buildSafeAdvisorFallback({
-        question: String(body.question || ""),
-        profile: body.profile,
-        statePolicy: body.statePolicy,
-        stackingSummary: body.stackingSummary,
-        schemeRules: body.schemeRules ?? DEFAULT_SCHEME_RULES,
-      }),
-    body.languageCode
-  );
-}
+const buildRuleBasedAdvisory = ruleBasedAdvisorAnswer;
 
 function buildRuleBasedAudit(body: {
   profile?: {
@@ -1397,9 +1370,13 @@ Entrepreneur's Question (Answer strictly in ${effectiveLang.name} / ${effectiveL
       fallbackFn: fallbackAdvisory,
     });
 
+    // Round 3: a model answer must never open with an affirmative to a bribe / pre-sanction / double-subsidy question.
+    const guarded = result.data.source === "gemini"
+      ? guardAdvisorOutput(String(question), answerLangCode, result.data.answer)
+      : { answer: result.data.answer };
     res.json({
       ...result.data,
-      answer: ensureAdvisorFooter(result.data.answer, answerLangCode),
+      answer: ensureAdvisorFooter(guarded.answer, answerLangCode),
       effectiveLanguageCode: effectiveLang.code,
       effectiveSpeechLang: effectiveLang.speechLang,
       analysisMode: result.analysisMode,
@@ -1572,7 +1549,11 @@ CRITICAL INSTRUCTIONS (NEVER VIOLATE):
 
     res.json({
       ...result.data,
-      reply: ensureAdvisorFooter(result.data.reply),
+      reply: ensureAdvisorFooter(
+        result.data.source === "gemini"
+          ? guardAdvisorOutput(String(message), String(languageCode || "en"), result.data.reply).answer
+          : result.data.reply,
+      ),
       effectiveLanguageCode: effectiveLang.code,
       effectiveSpeechLang: effectiveLang.speechLang,
       analysisMode: result.analysisMode,

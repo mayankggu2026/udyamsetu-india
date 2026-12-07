@@ -56,6 +56,7 @@ const LIKELY: BusinessKindId[] = [
   'printing',
   'handloom',
   'repairShop',
+  'autoGarage',
   'localService',
 ];
 
@@ -109,6 +110,20 @@ export const ELIGIBILITY_TEXT: Record<
   },
 };
 
+/** Shown instead of any rupee figure when we did not recognise the activity (Round 3: no figure for an unrecognised business). */
+export const UNRECOGNISED_TEXT: { headline: Lang3; body: Lang3 } = {
+  headline: {
+    en: 'Check with DIC: we did not recognise this activity',
+    hi: 'DIC से पूछें: हम इस काम को पहचान नहीं पाए',
+    mr: 'DIC कडे विचारा: आम्ही हे काम ओळखू शकलो नाही',
+  },
+  body: {
+    en: 'We could not match your idea to a known kind of business, so we are not showing a subsidy amount. Tap the closest kind of business on the screen, or ask your District Industries Centre which scheme covers it. A bank loan is still possible; the bank decides.',
+    hi: 'हम आपके काम को किसी जानी-पहचानी श्रेणी से नहीं मिला पाए, इसलिए हम सब्सिडी की रकम नहीं दिखा रहे। स्क्रीन पर सबसे नज़दीकी श्रेणी चुनें, या जिला उद्योग केंद्र से पूछें कि कौन-सी योजना लागू है। बैंक लोन फिर भी संभव है; फ़ैसला बैंक करता है।',
+    mr: 'आम्ही तुमचे काम ओळखीच्या कोणत्याही प्रकारात बसवू शकलो नाही, म्हणून अनुदानाची रक्कम दाखवत नाही. स्क्रीनवरील सर्वात जवळचा प्रकार निवडा, किंवा कोणती योजना लागू आहे ते जिल्हा उद्योग केंद्राकडे विचारा. बँक कर्ज तरीही शक्य आहे; निर्णय बँक घेते.',
+  },
+};
+
 /** Wording shown instead of a subsidy figure when the project is above the PMEGP limit. */
 export function aboveLimitText(ceilingLakhs: number): { headline: Lang3; body: Lang3 } {
   return {
@@ -127,7 +142,7 @@ export function aboveLimitText(ceilingLakhs: number): { headline: Lang3; body: L
 
 /** The PMEGP project-cost ceiling that applies to this kind of business (Rs lakh). */
 export function pmegpCeilingFor(kind: BusinessKindId): number {
-  const serviceLike = kind === 'repairShop' || kind === 'salon' || kind === 'localService' || kind === 'restaurant' || kind === 'cloudKitchen';
+  const serviceLike = kind === 'repairShop' || kind === 'autoGarage' || kind === 'cyberCafe' || kind === 'drivingSchool' || kind === 'salon' || kind === 'localService' || kind === 'restaurant' || kind === 'cloudKitchen';
   return serviceLike ? PMEGP_SERVICE_CEILING_LAKHS : PMEGP_MANUFACTURING_CEILING_LAKHS;
 }
 
@@ -214,7 +229,7 @@ export function buildDisplayEconomics(i: EconomicsInput): DisplayEconomics {
   };
 
   const schemeCeilingLakhs = pmegpCeilingFor(i.kind ?? 'manufacturing');
-  if (notUsually) {
+  if (notUsually || i.kind === 'unknown') {
     return { eligibility: i.eligibility, capitalLakhs: 0, stateFiveYearLakhs: 0, capped: false, aboveSchemeLimit: false, schemeCeilingLakhs, ...loanFields };
   }
   if (i.totalLakhs > schemeCeilingLakhs) {

@@ -1,0 +1,34 @@
+##### hi
+home overflowX: false (390/390) | small targets: ["आवाज़ 40x44","शेयर करें 38x44"] | clipped: []
+step2 overflowX: false (390/390) | small targets: ["आवाज़ 40x44","शेयर करें 38x44"] | clipped: []
+step3 overflowX: false (390/390) | small targets: ["आवाज़ 40x44","शेयर करें 38x44"] | clipped: []
+step4 overflowX: false (390/390) | small targets: ["आवाज़ 40x44","शेयर करें 38x44"] | clipped: []
+roadmap overflowX: false (390/390) | small targets: ["आवाज़ 40x44","शेयर करें 38x44"] | clipped: []
+ENGLISH TOKENS on hi roadmap: niveshmitra, India
+devanagari digits: 0 latin ₹digits: 17
+header btns: |UdyamSetu|||हिन्दी
+aria labels: ["मेन्यू खोलें: विशेषज्ञ से पूछें, क्लाउड फ़ाइलें, टूल","आवाज़","शेयर करें","भाषा बदलें (Hindi)","अपना सवाल बोलें"]
+listen buttons: 5
+LISTEN card3 text: ["3. आपको मिल सकने वाली सब्सिडी. संभव, अगर आप योजना के नियम पूरे करें। अनुमानित पूंजी सब्सिडी (PMEGP मार्जिन मनी अनुदान): 2 लाख 50 हज़ार रुपये, और 5 साल में राज्य से संभावित बचत: 1 लाख 50 हज़ार रुपये। ये अनुमान हैं, वादा नहीं। अंतिम रकम योजना आपके प्रोजेक्ट की जाँच के बाद तय करती है। हम ये रकम आपकी परियोजना लागत के 40% की सुरक्षा सीमा में रखते हैं; असली रकम योजना तय करती है। बैंक से लोन मंज़ूर होने से पहले मशीन न खरीदें। ये अनुमान हैं। जिला उद्योग केंद्र या अपने बैंक से पुष्टि करें। [lang=hi-IN]"]
+##### mr
+home overflowX: false (390/390) | small targets: ["आवाज 40x44","शेअर करा 38x44"] | clipped: []
+step2 overflowX: false (390/390) | small targets: ["आवाज 40x44","शेअर करा 38x44"] | clipped: []
+step3 overflowX: false (390/390) | small targets: ["आवाज 40x44","शेअर करा 38x44"] | clipped: []
+step4 overflowX: false (390/390) | small targets: ["आवाज 40x44","शेअर करा 38x44"] | clipped: []
+roadmap overflowX: false (390/390) | small targets: ["आवाज 40x44","शेअर करा 38x44"] | clipped: []
+ENGLISH TOKENS on mr roadmap: India
+devanagari digits: 0 latin ₹digits: 17
+header btns: |UdyamSetu|||मराठी
+aria labels: ["मेनू उघडा: तज्ञांना विचारा, क्लाउड फाइल्स, साधने","आवाज","शेअर करा","भाषा बदला (Marathi)","तुमचा प्रश्न बोला"]
+listen buttons: 5
+LISTEN card3 text: ["3. मिळू शकणारे अनुदान. शक्य, तुम्ही योजनेचे नियम पूर्ण केल्यास. अंदाजे भांडवली अनुदान (महाराष्ट्र राज्य भांडवली गुंतवणूक अनुदान (40%)): 3 लाख 20 हजार रुपये, आणि 5 वर्षांत राज्याकडून संभाव्य बचत: 80 हजार रुपये. हे अंदाज आहेत, वचन नाही. अंतिम रक्कम योजना तुमचा प्रकल्प तपासल्यानंतर ठरवते. आम्ही ही रक्कम तुमच्या प्रकल्प खर्चाच्या 40% च्या सुरक्षित मर्यादेत ठेवतो; खरी रक्कम योजना ठरवते. बँकेने कर्ज मंजूर करण्यापूर्वी मशीन खरेदी करू नका. हे अंदाज आहेत. जिल्हा उद्योग केंद्र किंवा तुमच्या बँकेकडे खात्री करा. [lang=mr-IN]"]
+##### en
+home overflowX: false (390/390) | small targets: ["Voice 40x44","Share 38x44"] | clipped: []
+step2 overflowX: false (390/390) | small targets: ["Voice 40x44","Share 38x44"] | clipped: []
+step3 overflowX: false (390/390) | small targets: ["Voice 40x44","Share 38x44"] | clipped: []
+step4 overflowX: false (390/390) | small targets: ["Voice 40x44","Share 38x44"] | clipped: []
+roadmap overflowX: false (390/390) | small targets: ["Voice 40x44","Share 38x44"] | clipped: []
+header btns: |UdyamSetu|||English
+aria labels: ["Open menu: Ask Expert, Cloud Dossiers, Tools","Voice","Share","Change language (English)","Speak your question"]
+listen buttons: 5
+LISTEN card3 text: ["3. Subsidy you may get. Possible, if you meet the scheme rules. Estimated capital subsidy (PMEGP Margin Money Grant): 2 lakh 50 thousand rupees, plus possible state savings over 5 years: 1 lakh 50 thousand rupees. These are indicative estimates, not a promise. The scheme decides the final amount after it checks your project. We keep these figures within a safety limit of 40% of your project cost; the real amount is decided by the scheme. Do not buy machinery before the bank sanctions your loan. These are estimates. Confirm with your District Industries Centre or your bank. [lang=en-IN]"]

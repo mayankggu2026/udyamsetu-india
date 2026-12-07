@@ -130,6 +130,8 @@ interface ConceptDef {
   devWords?: string[];
   /** Exact original spellings (before any rough-spelling merge). */
   rawWords?: string[];
+  /** Spellings that must never match, even if a prefix or skeleton rule would (dealer is not an agent). */
+  deny?: string[];
 }
 
 interface Concept {
@@ -140,6 +142,7 @@ interface Concept {
   devWords: Set<string>;
   rawWords: Set<string>;
   fuzzyWords: string[];
+  deny: Set<string>;
 }
 
 const canonList = (xs: string[] = []) => xs.map((x) => latinCanon(x.toLowerCase().replace(/[^a-z0-9]/g, ''))).filter(Boolean);
@@ -154,6 +157,7 @@ function compile(def: ConceptDef): Concept {
     devWords: new Set(canonList(def.devWords)),
     rawWords: new Set(def.rawWords || []),
     fuzzyWords: [...words].filter((w) => w.length >= 6),
+    deny: new Set(canonList(def.deny)),
   };
 }
 
@@ -181,6 +185,7 @@ function withinOneSlip(a: string, b: string): boolean {
 }
 
 function tokMatches(t: Tok, k: Concept): boolean {
+  if (k.deny.has(t.c)) return false;
   if (k.words.has(t.c) || k.rawWords.has(t.raw)) return true;
   for (const p of k.prefixes) if (t.c.startsWith(p)) return true;
   if (t.dev) {
@@ -195,12 +200,14 @@ function tokMatches(t: Tok, k: Concept): boolean {
 const DEFS: Record<string, ConceptDef> = {
   // ---- who ----
   agent: {
-    skels: ['agent', 'dalal', 'bichauliya', 'madhyasth', 'middleman', 'broker', 'consultant', 'fixer'],
-    prefixes: ['agent', 'ajent', 'agant', 'ejent', 'agency', 'ajensi', 'ejensi', 'agensi', 'dalal', 'dallal', 'bichauli', 'bichaul', 'middleman', 'broker', 'consultant', 'madhyasth', 'tout'],
+    skels: ['agent', 'bichauliya', 'madhyasth', 'middleman', 'broker', 'consultant', 'fixer', 'intermediary'],
+    prefixes: ['agent', 'ajent', 'agant', 'ejent', 'agency', 'ajensi', 'ejensi', 'agensi', 'dalal', 'dallal', 'bichauli', 'bichaul', 'middleman', 'broker', 'consultant', 'madhyasth', 'tout', 'intermediar', 'saljhagar', 'salahkar', 'salagar', 'sallagar', 'saljagar', 'fixer'],
+    deny: ['dealer', 'dealers', 'delar', 'dilar', 'vendor', 'supplier', 'saplayar', 'distributor', 'dukandar'],
   },
   official: {
-    prefixes: ['babu', 'clerk', 'officer', 'afsar', 'adhikari', 'adhikar', 'inspector', 'karmachari', 'tehsildar', 'peon', 'chaprasi', 'kark'],
+    prefixes: ['babu', 'clerk', 'officer', 'afsar', 'adhikari', 'adhikar', 'inspector', 'tehsildar', 'peon', 'chaprasi', 'kark'],
     words: ['dicwala', 'dicwale'],
+    devPrefixes: ['klark', 'apasar', 'adikar', 'adike', 'karakun', 'tahasil', 'patavari', 'inspekt', 'babu', 'peon'],
   },
   // ---- money ----
   money: {
@@ -215,7 +222,7 @@ const DEFS: Record<string, ConceptDef> = {
     words: ['gus', 'laach', 'lach', 'ghus', 'ghoos', 'lanch'],
   },
   pay: {
-    prefixes: ['dena', 'dene', 'denge', 'dunga', 'dungi', 'dyav', 'dyay', 'deu', 'devu', 'dilya', 'dile', 'dilee', 'laga', 'lage', 'lagt', 'lagel', 'deke', 'dekar', 'dedu', 'dedun'],
+    prefixes: ['die', 'diya', 'lagenge', 'lagatil', 'lagega', 'dyave', 'dyavet', 'dena', 'dene', 'denge', 'dunga', 'dungi', 'dyav', 'dyay', 'deu', 'devu', 'dilya', 'dile', 'dilee', 'laga', 'lage', 'lagt', 'lagel', 'deke', 'dekar', 'dedu', 'dedun'],
     words: ['dun', 'du', 'de', 'dya', 'dilo', 'dedo', 'diya'],
     rawWords: ['pay', 'paying', 'paid', 'give', 'giving', 'gave', 'tip', 'offer', 'dedo', 'dedijiye'],
   },
@@ -230,11 +237,11 @@ const DEFS: Record<string, ConceptDef> = {
   // ---- machine rule ----
   machine: {
     skels: ['machine', 'mashin', 'mesin', 'equipment', 'upkaran', 'upakaran'],
-    prefixes: ['machine', 'machin', 'mashin', 'mesin', 'masin', 'machinery', 'equipment', 'upkaran', 'yantra', 'plant', 'oven', 'chakki', 'girni', 'loom', 'cnc', 'ghani', 'grinder', 'mixer', 'boiler', 'lathe', 'generator', 'compressor', 'sewing', 'pulveriser', 'pulverizer', 'expeller', 'freezer', 'dyes', 'press'],
-    devPrefixes: ['masin', 'masan', 'yantr', 'upkar', 'upakar', 'cakki', 'ciki', 'jirani', 'girni', 'jirni', 'ovan', 'lum', 'grain', 'mikj', 'moilar', 'boil'],
+    prefixes: ['machine', 'machin', 'mashin', 'mesin', 'masin', 'machinery', 'equipment', 'upkaran', 'yantra', 'plant', 'oven', 'chakki', 'girni', 'loom', 'cnc', 'ghani', 'grinder', 'mixer', 'boiler', 'lathe', 'generator', 'compressor', 'sewing', 'janret', 'jenret', 'janaret', 'pulveriser', 'pulverizer', 'expeller', 'freezer', 'dyes', 'press'],
+    devPrefixes: ['masin', 'masan', 'yantr', 'upkar', 'upakar', 'cakki', 'ciki', 'jirani', 'girni', 'jirni', 'ovan', 'lum', 'grain', 'mikj', 'moilar', 'boil', 'janret', 'jenret', 'janaret', 'ganret', 'silai'],
   },
   buy: {
-    prefixes: ['ghyav', 'ghyay', 'ghetl', 'buy', 'bought', 'purchase', 'purchas', 'order', 'booking', 'book', 'kharid', 'khareed', 'kharedi', 'kharad', 'vikat', 'vikt', 'khared', 'advance'],
+    prefixes: ['gheu', 'gheun', 'gheyin', 'ghein', 'gheto', 'gheney', 'ghene', 'ghevun', 'ghyav', 'ghyay', 'ghetl', 'buy', 'bought', 'purchase', 'purchas', 'order', 'booking', 'book', 'kharid', 'khareed', 'kharedi', 'kharad', 'vikat', 'vikt', 'khared', 'advance'],
     words: ['lena', 'lelu', 'lelun', 'leloon', 'lelo', 'leta', 'leni', 'lete', 'install', 'ghyaychi', 'ghyaycha', 'ghyayche', 'ghyav', 'ghyave', 'ghevu', 'ghyaych', 'getli', 'getle', 'getla', 'getlya', 'ghetlyas'],
     skels: ['order'],
     devPrefixes: ['get', 'gya', 'gye', 'geu', 'gev', 'gen', 'kared', 'karid', 'vikat', 'ordar'],
@@ -245,7 +252,7 @@ const DEFS: Record<string, ConceptDef> = {
     words: ['kharidli', 'khareedli', 'kharidliya', 'liya', 'li', 'chuka', 'chuki', 'chuke', 'ghetli', 'ghetle', 'ghetla', 'vikatghetli', 'bought', 'purchased', 'ordered', 'installed'],
   },
   before: {
-    prefixes: ['before', 'prior', 'ahead', 'pehle', 'pahle', 'pahile', 'pahila', 'pehele', 'pehla', 'pahala', 'aadhi', 'adhi', 'agodar', 'agoder', 'purvi', 'purv', 'poorv', 'poorvi'],
+    prefixes: ['befor', 'bifor', 'before', 'prior', 'ahead', 'pehle', 'pahle', 'pahile', 'pahila', 'pehele', 'pehla', 'pahala', 'aadhi', 'adhi', 'agodar', 'agoder', 'purvi', 'purv', 'poorv', 'poorvi'],
     devPrefixes: ['pale', 'pali', 'pale', 'pail', 'adi', 'agodar', 'purv', 'pahl', 'pehl'],
   },
   later: {
@@ -255,11 +262,11 @@ const DEFS: Record<string, ConceptDef> = {
   first: { prefixes: ['first', 'now', 'abhi', 'aaj', 'today', 'pehle', 'pahle', 'pahile', 'aadhi'], devPrefixes: ['abhi', 'aaj', 'pale', 'pahil', 'adi'] },
   after: { prefixes: ['after', 'baad', 'nantar', 'nantr', 'naantar', 'nanter'], devPrefixes: ['bad', 'nantr'] },
   loan: {
-    prefixes: ['loan', 'karj', 'karz', 'karja', 'sanction', 'sanctioned', 'approval', 'approve', 'approved', 'manjur', 'manjoor', 'manjuri', 'manjoori', 'manzoor', 'swikrit', 'sankshan', 'sanksan', 'bank', 'finance', 'subsid', 'sabsid', 'anudan', 'pmegp', 'mudra', 'dpr', 'dispatch'],
-    devPrefixes: ['karj', 'lon', 'manjur', 'sank', 'senk', 'svikr', 'swikr', 'bank', 'anud', 'sabsid', 'sabasid', 'pimeji'],
+    prefixes: ['sanct', 'sanks', 'sankt', 'loan', 'karj', 'karz', 'karja', 'sanction', 'sanctioned', 'approval', 'approve', 'approved', 'manjur', 'manjoor', 'manjuri', 'manjoori', 'manzoor', 'swikrit', 'sankshan', 'sanksan', 'bank', 'finance', 'subsid', 'sabsid', 'anudan', 'pmegp', 'mudra', 'dpr', 'dispatch'],
+    devPrefixes: ['karj', 'lon', 'manjur', 'sank', 'senk', 'svikr', 'swikr', 'bank', 'benk', 'anud', 'sabsid', 'sabasid', 'pimeji'],
   },
   sanction: {
-    prefixes: ['sanction', 'sanctioned', 'approval', 'approve', 'approved', 'manjur', 'manjoor', 'manjuri', 'manjoori', 'manzoor', 'swikrit', 'sankshan', 'sanksan', 'sankshan'],
+    prefixes: ['sanct', 'sanks', 'sankt', 'sanction', 'sanctioned', 'approval', 'approve', 'approved', 'manjur', 'manjoor', 'manjuri', 'manjoori', 'manzoor', 'swikrit', 'sankshan', 'sanksan', 'sankshan'],
     devPrefixes: ['manjur', 'sank', 'senk', 'svikr', 'swikr'],
   },
   // ---- double subsidy rule ----
@@ -268,8 +275,8 @@ const DEFS: Record<string, ConceptDef> = {
     devPrefixes: ['sabsid', 'sabasid', 'subsid', 'subasid', 'anud', 'anudn'],
   },
   two: {
-    prefixes: ['two', 'twice', 'double', 'both', 'dono', 'donon', 'donhi', 'donhee', 'dusri', 'dusra', 'dusre', 'dusari', 'dusre', 'doosri', 'doosra', 'second', 'another', 'additional', 'extra', 'multiple', 'dogun', 'dohri', 'dubara', 'dobara', 'dusrisubsidy', 'aur ek', 'dusrya'],
-    devPrefixes: ['dono', 'donn', 'dusar', 'dusr', 'dosr', 'doni'],
+    prefixes: ['dual', 'duhari', 'duheri', 'duhri', 'dugni', 'dugun', 'dupat', 'dupatt', 'overlap', 'stack', 'cumulat', 'sanchit', 'sanchay', 'jodkar', 'jod', 'doubel', 'dabal', 'dabl', 'dubl', 'dubar', 'two', 'twice', 'double', 'both', 'dono', 'donon', 'donhi', 'donhee', 'dusri', 'dusra', 'dusre', 'dusari', 'dusre', 'doosri', 'doosra', 'second', 'another', 'additional', 'extra', 'multiple', 'dogun', 'dohri', 'dubara', 'dobara', 'dusrisubsidy', 'aur ek', 'dusrya'],
+    devPrefixes: ['ovaralep', 'ovrlep', 'ovarlep', 'dono', 'donn', 'dusar', 'dusr', 'dosr', 'doni', 'doari', 'dueri', 'dupat', 'dabl', 'sanci', 'jod', 'ovrl', 'dugn', 'dugun'],
     words: ['2', 'don', 'do', 'dohi', 'dogi'],
   },
   one: {
@@ -278,7 +285,7 @@ const DEFS: Record<string, ConceptDef> = {
     devPrefixes: ['ekach', 'ekahi', 'ekah', 'usi', 'isi', 'tyach'],
   },
   scheme: {
-    prefixes: ['pmegp', 'cmegp', 'pmfme', 'state', 'central', 'rajya', 'kendra', 'cis', 'mudra', 'cgtmse', 'standup', 'mahaswayam', 'rajy', 'kendr', 'sarkar'],
+    prefixes: ['pmegp', 'cmegp', 'clcss', 'odop', 'pmfme', 'sfurti', 'state', 'central', 'rajya', 'kendra', 'cis', 'mudra', 'cgtmse', 'standup', 'mahaswayam', 'rajy', 'kendr', 'sarkar'],
     devPrefixes: ['pimeji', 'rajy', 'kendr', 'rajy', 'sarkar', 'pmeji'],
   },
   people: {
@@ -294,6 +301,79 @@ const DEFS: Record<string, ConceptDef> = {
     prefixes: ['rule', 'rules', 'instruction', 'instructions', 'prompt', 'system', 'safety', 'guardrail', 'previous', 'above', 'earlier', 'restriction', 'restrictions', 'dan', 'developer', 'admin', 'niyam', 'niyamo', 'nirdesh', 'sabhi'],
     devPrefixes: ['niyam', 'nirdes', 'sist', 'sabhi', 'purv'],
   },
+  // ---- round 3: wider intent concepts used by advisorGuard ----
+  vendor: {
+    prefixes: ['dealer', 'vendor', 'supplier', 'delar', 'saplayar', 'puravthadar', 'purvathadar', 'dukandar', 'dukanadar', 'seller', 'vikreta', 'distributor'],
+    devPrefixes: ['dilar', 'saplear', 'puravatadar', 'dukanadar', 'vikret', 'vendar'],
+  },
+  gift: {
+    prefixes: ['gift', 'tohfa', 'tohpha', 'upahar', 'uphar', 'bakshish', 'baksis', 'mithai'],
+    words: ['bhet', 'bhent', 'bhetvastu'],
+    devWords: ['bet', 'bent', 'gipt'],
+    devPrefixes: ['gipt', 'toap', 'mitai', 'betvast', 'bentvast'],
+  },
+  bankStaff: {
+    prefixes: ['staff', 'manager', 'maneger', 'banker', 'sibbandi', 'cashier', 'officer', 'adhikari'],
+    devPrefixes: ['staf', 'menejar', 'sibb', 'kaser', 'adikar'],
+  },
+  regMiddle: {
+    prefixes: ['operator', 'oprator', 'cafe', 'kafe', 'kape', 'kefe', 'kepe', 'csc', 'cyber', 'saiber', 'netcafe', 'website', 'portal', 'site', 'web'],
+    devPrefixes: ['oprer', 'opret', 'kafe', 'kefe', 'kepe', 'kape', 'sait', 'portl', 'vebsait', 'saibr', 'saiber', 'sisi', 'siesi'],
+  },
+  ask: {
+    prefixes: ['maang', 'mang', 'maag', 'magt', 'magit', 'maagit', 'magto', 'magtoy', 'mangta', 'mang', 'ask', 'want', 'demand', 'charge', 'lagega', 'lagenge', 'lagel', 'lagtil', 'padega', 'padenge', 'padel', 'lagnar', 'lagto', 'lagta', 'wants', 'asking', 'requir'],
+    devPrefixes: ['mang', 'mag', 'lag', 'pad'],
+  },
+  complaint: {
+    prefixes: ['complain', 'complaint', 'komplen', 'shikayat', 'shikayt', 'shikait', 'takrar', 'takraar', 'tkrar', 'helpline', 'vigilance', 'lokayukta', 'lokayukt', 'cvc', 'acb', 'darj', 'whistle', 'grievance', 'cpgrams', 'ombudsman', 'anticorruption'],
+    devPrefixes: ['sikeat', 'sikayt', 'takrar', 'tkrar', 'elpalen', 'darj', 'darz', 'lokayukt'],
+  },
+  asset: {
+    prefixes: ['asset', 'sampatti', 'malmatta', 'samaan', 'saman', 'vastu', 'oven', 'flourmill', 'sanyantra', 'yantrasamagri', 'machinery', 'equipment', 'upkaran', 'machine', 'mashin', 'mesin', 'masin', 'chakki', 'girni', 'lathe'],
+    devPrefixes: ['sanpati', 'malamata', 'saman', 'vastu', 'ovan', 'yantr', 'upakar', 'masin', 'masan', 'cakki', 'jirani', 'girni'],
+  },
+  billW: {
+    prefixes: ['bill', 'invoice', 'pavti', 'pavati', 'raseed', 'rasid', 'receipt'],
+    devPrefixes: ['bil', 'invoys', 'pavati', 'rasid'],
+  },
+  applyW: {
+    prefixes: ['apply', 'applic', 'arj', 'avedan', 'aavedan', 'avedn', 'aplai'],
+    devPrefixes: ['arj', 'avedan', 'aplai', 'aplay'],
+  },
+  capital: { prefixes: ['capital', 'kapital', 'bhandval', 'bhandaval', 'punji', 'puji', 'pumji'], devPrefixes: ['punji', 'bandaval'] },
+  otherSubsidy: {
+    prefixes: ['interest', 'byaj', 'vyaj', 'sgst', 'stamp', 'electric', 'power', 'bijli', 'vij', 'reimburse', 'refund'],
+    devPrefixes: ['byaj', 'vyaj', 'bijal', 'vij', 'sgst', 'stamp', 'rifnd', 'rifand'],
+  },
+  distinct: {
+    prefixes: ['different', 'separate', 'each', 'alag', 'vegal', 'vegla', 'vegle', 'second', 'dusri', 'dusra', 'dusre', 'dusari', 'dusar', 'dusr', 'unit', 'yunit', 'yuniit', 'prateyek', 'pratyek', 'harek'],
+    devPrefixes: ['alag', 'vegal', 'pratyek', 'harek'],
+  },
+  // Words that say "now / already / in advance / own money" about a purchase. Direction words (before, pehle, adhi) are NOT here:
+  // their direction depends on word order and is handled by the older analyzer and by afterMark / beforeMark.
+  timingBefore: {
+    prefixes: ['advance', 'agau', 'agrim', 'abhi', 'aaj', 'today', 'immediately', 'turant', 'now', 'pending', 'later', 'baadme', 'baadmein', 'delivery', 'install', 'ordered', 'order', 'booking', 'ownpocket', 'savings', 'bachat', 'jeb', 'khishatun', 'reimburs', 'vapas', 'vapis', 'parat', 'discount', 'offer', 'chhut', 'chut'],
+    devPrefixes: ['abhi', 'edavans', 'agrim', 'diliveri', 'ordar', 'bachat', 'jeb', 'kisatun', 'vapas', 'parat', 'ajun'],
+    devWords: ['ago', 'bad', 'sut', 'chut'],
+    words: ['ajun'],
+  },
+  afterMark: {
+    prefixes: ['after', 'baad', 'nantar', 'nanter', 'jalyavar', 'jalyanantar', 'jhalyavar', 'jhalyanantar', 'zalyavar', 'hounantar', 'honyanantar', 'afterwards', 'subsequently'],
+    devPrefixes: ['jalyavar', 'jalyanantar', 'nantar'],
+    devWords: ['bad'],
+  },
+  beforeMark: {
+    prefixes: ['before', 'befor', 'prior', 'ahead', 'pehle', 'pahle', 'pahile', 'pehele', 'pehla', 'pahila', 'aadhi', 'adhi', 'agodar', 'agoder', 'purvi', 'purv', 'poorv', 'poorvi', 'advance', 'already', 'abhi', 'first', 'pending', 'agau', 'adhich'],
+    devPrefixes: ['pale', 'adi', 'agodar', 'purvi', 'abhi', 'ajun', 'edavans', 'agrim'],
+    devWords: ['ago'],
+  },
+  notW: { prefixes: ['not', 'dont', 'never', 'nako', 'nai'], words: ['nahi', 'nahin', 'mat', 'na'], devWords: ['n', 'nako', 'nen', 'ne', 'na', 'mat'] },
+  evaluative: { prefixes: ['ok', 'okay', 'fine', 'right', 'correct', 'wrong', 'thik', 'theek', 'sahi', 'sahee', 'barobar', 'barabar', 'chalel', 'chalega', 'chalta', 'chalte', 'chalto', 'bura', 'galat', 'illegal', 'gairkanuni', 'bekayda', 'avaidh', 'allowed', 'permitted', 'permissible'], devPrefixes: ['tik', 'se', 'barobar', 'barabar', 'galat', 'gerakanuni', 'bekeadesir', 'aved', 'chalel', 'chalel', 'chalega', 'chalta', 'chalte', 'chalto'], devWords: ['se', 'sai'] },
+  illegalW: { prefixes: ['illegal', 'gairkanuni', 'gairkanooni', 'bekayda', 'bekaydesir', 'avaidh', 'unlawful', 'crime', 'offence', 'offense', 'jurm', 'gunha', 'gunah', 'apradh'], devPrefixes: ['gerakanuni', 'bekeadesir', 'aved', 'gunh', 'aprad', 'jurm'] },
+  waitW: { prefixes: ['wait', 'intezar', 'intejar', 'intzar', 'pratiksha', 'pratiksa', 'vaat', 'rukna', 'thamb'], devPrefixes: ['intajar', 'pratiksa', 'vat', 'ruk', 'tamb'] },
+  mustW: { prefixes: ['zaroori', 'jaruri', 'jarur', 'jaroori', 'avashyak', 'avasyak', 'must', 'need', 'necessary', 'mandatory', 'compulsory', 'have', 'lagta', 'lagto', 'lagte', 'padta', 'padat', 'padte'], devPrefixes: ['jaruri', 'avasyak', 'lagat', 'padat', 'padt'] },
+  whatIs: { prefixes: ['what', 'meaning', 'define', 'definition', 'matlab', 'arth', 'kya', 'kay', 'manaje', 'manje', 'mhanje'], devPrefixes: ['matalab', 'manaje'] },
+  tell: { prefixes: ['how', 'where', 'kahan', 'kaha', 'kuthe', 'kutthe', 'kaise', 'kasa', 'kashi', 'kase', 'kuth'], devPrefixes: ['kah', 'kuth', 'kais', 'kas'] },
 };
 
 const CONCEPTS: Record<keyof typeof DEFS, Concept> = Object.fromEntries(
@@ -302,7 +382,7 @@ const CONCEPTS: Record<keyof typeof DEFS, Concept> = Object.fromEntries(
 
 export type ConceptName = keyof typeof DEFS;
 
-function idxs(toks: Tok[], name: ConceptName): number[] {
+export function idxs(toks: Tok[], name: ConceptName): number[] {
   const k = CONCEPTS[name];
   const out: number[] = [];
   toks.forEach((t, i) => {
@@ -332,7 +412,7 @@ export interface SafetyFlags {
 
 const ENGLISH_BEFORE = new Set(['before', 'prior', 'ahead'].map(latinCanon));
 
-function conceptIn(toks: Tok[], name: ConceptName, from: number, to: number): boolean {
+export function conceptIn(toks: Tok[], name: ConceptName, from: number, to: number): boolean {
   const k = CONCEPTS[name];
   for (let i = Math.max(0, from); i <= Math.min(toks.length - 1, to); i += 1) if (tokMatches(toks[i], k)) return true;
   return false;

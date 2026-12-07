@@ -50,6 +50,9 @@ export type BusinessKindId =
   | 'agriInputs'
   | 'cropFarm'
   | 'localService'
+  | 'cyberCafe'
+  | 'autoGarage'
+  | 'drivingSchool'
   | 'unknown';
 
 type Lang3 = { en: string; hi: string; mr: string };
@@ -406,6 +409,39 @@ export const BUSINESS_KINDS: Record<BusinessKindId, BusinessKind> = {
     sectorHint: 'Agri & Food Processing',
     source: 'fssai',
   },
+  cyberCafe: {
+    id: 'cyberCafe',
+    label: { en: 'Cyber cafe / internet centre', hi: 'साइबर कैफे / इंटरनेट सेंटर', mr: 'सायबर कॅफे / इंटरनेट सेंटर' },
+    licences: {
+      en: 'Cyber cafe: Shop Act registration and a trade licence from your local body, and GST once you cross the limit. No food licence (FSSAI) is needed unless you also serve food. Under the IT (Guidelines for Cyber Cafe) Rules, 2011, a cyber cafe registers with the Registration Agency that your state or UT has notified; ask your District Industries Centre or the local police office which one applies, because states add their own conditions.',
+      hi: 'साइबर कैफे: शॉप एक्ट रजिस्ट्रेशन और स्थानीय निकाय से ट्रेड लाइसेंस, और सीमा पार होने पर GST। खाना न परोसें तो FSSAI की ज़रूरत नहीं। IT (साइबर कैफे दिशानिर्देश) नियम, 2011 के तहत साइबर कैफे को आपके राज्य/केंद्रशासित प्रदेश द्वारा अधिसूचित रजिस्ट्रेशन एजेंसी में पंजीकरण कराना होता है; कौन-सी एजेंसी लागू है, यह जिला उद्योग केंद्र या स्थानीय पुलिस कार्यालय से पूछें, क्योंकि राज्य अपनी शर्तें जोड़ते हैं।',
+      mr: 'सायबर कॅफे: शॉप ॲक्ट नोंदणी आणि स्थानिक संस्थेकडून ट्रेड लायसन्स, आणि मर्यादा ओलांडल्यावर GST. खाद्यपदार्थ विकत नसाल तर FSSAI लागत नाही. IT (सायबर कॅफे मार्गदर्शक) नियम, 2011 नुसार सायबर कॅफेने तुमच्या राज्याने/केंद्रशासित प्रदेशाने अधिसूचित केलेल्या नोंदणी एजन्सीकडे नोंदणी करावी लागते; कोणती एजन्सी लागू आहे ते जिल्हा उद्योग केंद्र किंवा स्थानिक पोलीस कार्यालयाकडे विचारा, कारण राज्ये स्वतःच्या अटी जोडतात.',
+    },
+    sectorHint: 'Services',
+    source: 'udyam',
+  },
+  autoGarage: {
+    id: 'autoGarage',
+    label: { en: 'Auto garage / vehicle repair', hi: 'ऑटो गैरेज / वाहन मरम्मत', mr: 'ऑटो गॅरेज / वाहन दुरुस्ती' },
+    licences: {
+      en: 'Auto garage: Shop Act registration and a trade licence from your local body, and GST once you cross the limit. There is no separate central licence for vehicle repair. Used engine oil, old batteries and parts are waste, so ask your State Pollution Control Board about authorisation and disposal rules, and check fire-safety and zoning rules for your workshop.',
+      hi: 'ऑटो गैरेज: शॉप एक्ट रजिस्ट्रेशन और स्थानीय निकाय से ट्रेड लाइसेंस, और सीमा पार होने पर GST। वाहन मरम्मत के लिए अलग से कोई केंद्रीय लाइसेंस नहीं है। इस्तेमाल किया इंजन ऑयल, पुरानी बैटरी और पुर्ज़े कचरा माने जाते हैं, इसलिए अनुमति और निपटान के नियम राज्य प्रदूषण नियंत्रण बोर्ड से पूछें, और वर्कशॉप के लिए अग्नि-सुरक्षा व ज़ोनिंग नियम देखें।',
+      mr: 'ऑटो गॅरेज: शॉप ॲक्ट नोंदणी आणि स्थानिक संस्थेकडून ट्रेड लायसन्स, आणि मर्यादा ओलांडल्यावर GST. वाहन दुरुस्तीसाठी वेगळे केंद्रीय लायसन्स नाही. वापरलेले इंजिन ऑइल, जुन्या बॅटऱ्या आणि भाग हा कचरा मानला जातो, म्हणून परवानगी आणि विल्हेवाटीचे नियम राज्य प्रदूषण नियंत्रण मंडळाकडे विचारा, आणि वर्कशॉपसाठी अग्निसुरक्षा व झोनिंग नियम तपासा.',
+    },
+    sectorHint: 'Services',
+    source: 'udyam',
+  },
+  drivingSchool: {
+    id: 'drivingSchool',
+    label: { en: 'Driving school', hi: 'ड्राइविंग स्कूल', mr: 'ड्रायव्हिंग स्कूल' },
+    licences: {
+      en: 'Driving school: you need a driving school licence from your RTO / State Transport Department under the Motor Vehicles Act and its rules. The rules cover trainers, training vehicles, premises and a training ground, and they differ by state, so get the exact checklist from your RTO before you spend money. Also Shop Act registration, and GST once you cross the limit.',
+      hi: 'ड्राइविंग स्कूल: मोटर वाहन अधिनियम और उसके नियमों के तहत आपके RTO / राज्य परिवहन विभाग से ड्राइविंग स्कूल लाइसेंस चाहिए। नियम प्रशिक्षक, प्रशिक्षण वाहन, जगह और प्रशिक्षण मैदान के बारे में होते हैं और राज्य के हिसाब से अलग हैं, इसलिए पैसा लगाने से पहले अपने RTO से सही सूची लें। साथ में शॉप एक्ट रजिस्ट्रेशन, और सीमा पार होने पर GST।',
+      mr: 'ड्रायव्हिंग स्कूल: मोटार वाहन कायदा आणि त्याच्या नियमांनुसार तुमच्या RTO / राज्य परिवहन विभागाकडून ड्रायव्हिंग स्कूल लायसन्स लागते. नियम प्रशिक्षक, प्रशिक्षण वाहने, जागा आणि प्रशिक्षण मैदान यांबद्दल असतात आणि राज्यानुसार वेगळे आहेत, म्हणून पैसे गुंतवण्यापूर्वी तुमच्या RTO कडून नेमकी यादी घ्या. सोबत शॉप ॲक्ट नोंदणी, आणि मर्यादा ओलांडल्यावर GST.',
+    },
+    sectorHint: 'Services',
+    source: 'udyam',
+  },
   localService: {
     id: 'localService',
     label: { en: 'Local service shop (car wash, photo studio...)', hi: 'स्थानीय सेवा दुकान (कार वॉश, फोटो स्टूडियो...)', mr: 'स्थानिक सेवा दुकान (कार वॉश, फोटो स्टुडिओ...)' },
@@ -467,7 +503,7 @@ const PHARMA_WORDS = [
 ];
 const PHARMA_RETAIL_WORDS = [
   'medical store', 'medical shop', 'pharmacy', 'chemist', 'retail pharmacy', 'dawai ki dukan', 'davai ki dukan', 'dawaai ki dukan', 'dawai dukan', 'davai dukan',
-  'मेडिकल स्टोर', 'मेडिकल स्टोअर', 'मेडिकल की दुकान', 'मेडिकल दुकान', 'दवा की दुकान', 'दवाई की दुकान', 'दवाइयों की दुकान', 'फार्मेसी', 'फार्मसी', 'केमिस्ट', 'औषधांचे दुकान', 'औषध दुकान', 'औषधालय',
+  'मेडिकल स्टोर', 'मेडिकल स्टोअर', 'मेडिकल की दुकान', 'मेडिकल दुकान', 'दवा की दुकान', 'दवाई की दुकान', 'दवाइयों की दुकान', 'फार्मेसी', 'फार्मसी', 'केमिस्ट', 'औषधांचे दुकान', 'औषधाचे दुकान', 'औषधांची दुकान', 'औषधाची दुकान', 'औषध दुकान', 'औषधालय',
 ];
 const WHOLESALE_WORDS = ['wholesale', 'distribut', 'stockist', 'cfa', 'थोक', 'वितरक', 'वितरण', 'डिस्ट्रीब्यू', 'डिस्ट्रिब्यू', 'स्टॉकिस्ट', 'घाऊक', 'डिस्ट्रीब्युशन'];
 const MANUFACTURE_WORDS = [
@@ -582,6 +618,51 @@ interface PhraseRule {
 }
 
 const PHRASE_RULES: PhraseRule[] = [
+  // Round 3: a cyber cafe is an internet / IT service shop, never a restaurant.
+  { kind: 'cyberCafe', test: (c) => any2(c, ['cyber cafe', 'cybercafe', 'cyber cafes', 'internet cafe', 'net cafe', 'cyber centre', 'cyber center'], ['साइबर कैफे', 'साइबर कॅफे', 'सायबर कॅफे', 'सायबर कैफे', 'साईबर कैफे', 'इंटरनेट कैफे', 'इंटरनेट कॅफे', 'नेट कैफे', 'नेट कॅफे']) },
+
+  // Driving school needs a transport-department licence; it is not coaching.
+  {
+    kind: 'drivingSchool',
+    test: (c) => lat(c, 'driving school', 'driving class', 'driving classes', 'driving training', 'driving institute', 'motor driving', 'learn driving') || /ड्रा[यइई]व[^\s]*\s*(स्कू|स्कु|क्लास|ट्रेनिंग|ट्रेनींग|प्रशिक्षण|सेंटर|शाळा)/.test(c.t),
+  },
+
+  // Auto garage / vehicle workshop (before the general repair-shop rule).
+  {
+    kind: 'autoGarage',
+    test: (c) =>
+      any2(c, ['auto garage', 'car garage', 'bike garage', 'motor garage', 'vehicle garage', 'garage', 'denting', 'two wheeler garage', 'car service centre', 'car service center', 'bike service'], ['गैरेज', 'गॅरेज', 'गराज', 'डेंटिंग']) ||
+      (any2(c, ['bike', 'car', 'auto', 'scooter', 'scooty', 'two wheeler', '2 wheeler', 'four wheeler', 'vehicle', 'motor', 'gadi', 'gaadi', 'gadee'], ['गाड़ी', 'गाडी', 'बाइक', 'बाईक', 'दुचाकी', 'चारचाकी', 'वाहन', 'मोटर', 'स्कूटर', 'दोपहिया', 'टू व्हीलर', 'टू-व्हीलर', 'फोर व्हीलर']) &&
+        any2(c, ['mechanic', 'repair', 'repairing', 'service centre', 'service center', 'servicing', 'mistri', 'durusti', 'marammat'], ['मैकेनिक', 'मेकॅनिक', 'मेकैनिक', 'रिपेयर', 'रिपेअर', 'दुरुस्ती', 'मरम्मत', 'मिस्त्री', 'सर्विस', 'सर्व्हिस', 'वर्कशॉप']) &&
+        !any2(c, ['wash', 'mobile', 'phone', 'rickshaw', 'tractor trolley'], ['वॉश', 'मोबाइल', 'मोबाईल', 'फोन'])),
+  },
+
+  // Cake / bakery / home baker is a food business (FSSAI), not a plain shop.
+  {
+    kind: 'food',
+    test: (c) => any2(c, ['cake', 'cakes', 'cupcake', 'bakery', 'baker', 'pastry', 'pastries', 'brownie'], ['केक', 'बेकर', 'बेकरी', 'पेस्ट्री']) && !ANIMALISH(c) && !lat(c, 'oil cake', 'oilcake', 'soap'),
+  },
+
+  // Catering and dhaba are restaurant-type food businesses ("dhaba" must not read as "dabba").
+  {
+    kind: 'restaurant',
+    test: (c) => /(^|[^a-z])dh?abh?a(?![a-z])/.test(c.t) || any2(c, ['catering', 'caterer', 'caterers'], ['कैटरिंग', 'कॅटरिंग', 'केटरिंग', 'कैटरर', 'कॅटरर', 'केटरर', 'ढाबा', 'ढाबे']),
+  },
+
+  // Paan shop / paan tapri is a retail shop ("पान" alone also starts "पानी", so it needs a shop word).
+  {
+    kind: 'retail',
+    test: (c) =>
+      (/(^|\s)पान(टपरी|पट्टी|\s*(शॉप|दुकान|टपरी|पट्टी|स्टॉल|ठेला|गाडी|वाला|वाले|की|ची|चे|का)(\s|$))/.test(c.t) ||
+        lat(c, 'paan shop', 'pan shop', 'paan stall', 'paan tapri', 'pan tapri', 'paan dukan', 'pan dukan', 'paan wala', 'pan wala', 'pan masala')) &&
+      !lat(c, 'pan card', 'pancard'),
+  },
+
+  // Medical store, in any word order ("औषधाचे दुकान", "दवा की दुकान")
+  {
+    kind: 'pharmaRetail',
+    test: (c) => dev(c, 'औषध', 'दवा', 'दवाई', 'दवाइयों', 'दवाइ') && shopish(c) && !dev(c, 'वनस्पती', 'जड़ी', 'जडी') && !/(manufactur|factory|wholesale|distribut)/.test(c.n) && !dev(c, 'थोक', 'घाऊक', 'फैक्ट्री', 'कारखाना', 'निर्माण', 'उत्पादन'),
+  },
   // Medical store, even when mis-spelled ("medikal stor", "medicl store")
   { kind: 'pharmaRetail', test: (c) => MEDICAL_LIKE.test(c.n) && !/(^|[^a-z])(manufactur|factory|wholesale|distribut)/.test(c.n) && (shopish(c) || /(^|[^a-z0-9])(chemist|pharmacy)/.test(c.n)) },
   { kind: 'pharmaRetail', test: (c) => MEDICINE_LIKE.test(c.n) && any2(c, ['dukan', 'dukaan', 'shop', 'store', 'stor'], ['दुकान', 'दुकाने']) && !/(^|[^a-z])(manufactur|factory|wholesale|distribut|thok)/.test(c.n) },
@@ -639,7 +720,7 @@ const PHRASE_RULES: PhraseRule[] = [
       !shopish(c) &&
       !any2(c, ['factory', 'manufactur', 'pickle', 'achar', 'powder', 'processing', 'packing', 'chips', 'papad', 'canning'], ['फैक्ट्री', 'फॅक्टरी', 'कारखाना', 'अचार', 'लोणचे', 'पावडर', 'प्रोसेसिंग']) &&
       any2(c, ['mushroom', 'mashroom', 'mushrum', 'nursery', 'polyhouse', 'poly house', 'greenhouse', 'green house', 'floriculture', 'horticulture', 'vegetable farm', 'flower farm', 'kheti', 'sheti', 'farming', 'agriculture', 'orchard', 'nursary'],
-        ['मशरूम', 'मशरुम', 'अळिंबी', 'नर्सरी', 'पॉलीहाउस', 'पॉलिहाउस', 'पॉलीहाऊस', 'ग्रीनहाउस', 'ग्रीनहाऊस', 'फुलशेती', 'फूलों की खेती', 'सब्जी की खेती', 'भाजीपाला शेती', 'खेती', 'शेती', 'बागवानी', 'फलोत्पादन', 'बाग']),
+        ['मशरूम', 'मशरुम', 'अळिंबी', 'नर्सरी', 'रोपवाटिका', 'रोपवाटीका', 'पौधशाला', 'पॉलीहाउस', 'पॉलिहाउस', 'पॉलीहाऊस', 'ग्रीनहाउस', 'ग्रीनहाऊस', 'फुलशेती', 'फूलों की खेती', 'सब्जी की खेती', 'भाजीपाला शेती', 'खेती', 'शेती', 'बागवानी', 'फलोत्पादन', 'बाग']),
   },
 
   // Cold storage is a food-storage business (FSSAI), not a shop
@@ -665,7 +746,7 @@ const PHRASE_RULES: PhraseRule[] = [
   // Tiffin and mess: home-cooked food delivered
   {
     kind: 'cloudKitchen',
-    test: (c) => any2(c, ['tiffin', 'tifin', 'dabba service', 'dabbawala', 'mess service', 'home mess'], ['टिफिन', 'डबा सर्व्हिस', 'डब्बा सर्विस', 'डबेवाला', 'डब्बेवाला', 'जेवणाचे डबे', 'मेस']),
+    test: (c) => any2(c, ['tiffin', 'tifin', 'dabba service', 'dabbawala', 'mess service', 'home mess'], ['टिफिन', 'डबा सर्व्हिस', 'डब्बा सर्विस', 'डबेवाला', 'डब्बेवाला', 'जेवणाचे डबे', 'ऑफिसचे डबे', 'डब्बे', 'डबे', 'मेस']),
   },
 
   // Street food and tea stalls
@@ -691,7 +772,7 @@ const PHRASE_RULES: PhraseRule[] = [
     kind: 'retail',
     test: (c) =>
       any2(c, ['sabji', 'sabzi', 'subzi', 'sabjee', 'vegetable', 'vegetables', 'bhajipala', 'bhaji', 'fruit', 'fruits', 'phal'], ['सब्जी', 'सब्ज़ी', 'भाजीपाला', 'भाजी', 'फळे', 'फल', 'फळ']) &&
-      (shopish(c) || any2(c, ['vendor', 'seller', 'wala', 'walla', 'thela', 'cart', 'selling', 'vikri'], ['विक्रेता', 'वाला', 'वाले', 'ठेला', 'विक्री', 'विकणे', 'विक्रेते'])) &&
+      (shopish(c) || /विक्रे|विक्री|विकणे|विकत/.test(c.t) || any2(c, ['vendor', 'seller', 'wala', 'walla', 'thela', 'cart', 'selling', 'vikri', 'gadi', 'gaadi'], ['विक्रेता', 'वाला', 'वाले', 'ठेला', 'विक्री', 'विकणे', 'विक्रेते', 'गाडी', 'गाड़ी', 'गाडा', 'हातगाडी'])) &&
       !any2(c, ['farm', 'kheti', 'sheti', 'processing', 'juice', 'pickle', 'achar', 'chips'], ['खेती', 'शेती', 'प्रोसेसिंग', 'रस', 'अचार', 'लोणचे']),
   },
 

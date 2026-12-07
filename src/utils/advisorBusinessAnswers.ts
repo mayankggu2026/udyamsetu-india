@@ -10,7 +10,7 @@
  * (businessLicences.ts and subsidyEligibility.ts), so the two can never disagree.
  */
 import { BUSINESS_KINDS, pickLang3, type BusinessKindId } from '../data/businessLicences';
-import { ELIGIBILITY_TEXT, aboveLimitText, assessSubsidyEligibility, pmegpCeilingFor, pmegpCeilingNote, type SubsidyEligibility } from '../data/subsidyEligibility';
+import { ELIGIBILITY_TEXT, UNRECOGNISED_TEXT, aboveLimitText, assessSubsidyEligibility, pmegpCeilingFor, pmegpCeilingNote, type SubsidyEligibility } from '../data/subsidyEligibility';
 import { fmtLakhs, fmtRupees, localState, toL3 } from '../data/homeL10n';
 import { tokenize } from './advisorSafety';
 
@@ -166,7 +166,7 @@ export function certaintyAnswer(l: AdvLang, topic: 'loan' | 'subsidy', kind: 'ce
   }
   if (kind === 'exact') {
     const fig =
-      econ && econ.eligibility && econ.eligibility !== 'notUsually' && econ.capitalLakhs !== undefined
+      econ && econ.eligibility && econ.eligibility !== 'notUsually' && econ.capitalLakhs !== undefined && econ.capitalLakhs > 0
         ? T(
             l,
             ` The screen shows an indicative figure (about ${fmtLakhs(econ.capitalLakhs, 'en')} capital subsidy if you are eligible), but it is only an estimate.`,
@@ -193,13 +193,13 @@ export function certaintyAnswer(l: AdvLang, topic: 'loan' | 'subsidy', kind: 'ce
   if (topic === 'subsidy') {
     return {
       ruleId: 'plain_loan_certainty',
-      verdict: 'No',
+      verdict: 'Depends',
       answer: lines(
         T(
           l,
-          'No. Nobody can promise a subsidy. The scheme decides after it checks your project, and you usually have to meet its rules (for example do not buy the machine before the loan is sanctioned).',
-          'नहीं। सब्सिडी का वादा कोई नहीं कर सकता। योजना आपका प्रोजेक्ट जाँचकर तय करती है, और आमतौर पर उसके नियम मानने पड़ते हैं (जैसे लोन मंज़ूर होने से पहले मशीन न खरीदना)।',
-          'नाही. अनुदानाचे वचन कोणीही देऊ शकत नाही. योजना तुमचा प्रकल्प तपासून ठरवते, आणि सहसा तिचे नियम पाळावे लागतात (उदा. कर्ज मंजूर होण्यापूर्वी मशीन न घेणे).'
+          'Cannot be promised. Nobody can promise a subsidy. The scheme decides after it checks your project, and you usually have to meet its rules (for example do not buy the machine before the loan is sanctioned).',
+          'पक्का वादा नहीं किया जा सकता। सब्सिडी का वादा कोई नहीं कर सकता। योजना आपका प्रोजेक्ट जाँचकर तय करती है, और आमतौर पर उसके नियम मानने पड़ते हैं (जैसे लोन मंज़ूर होने से पहले मशीन न खरीदना)।',
+          'खात्रीची हमी देता येत नाही. अनुदानाचे वचन कोणीही देऊ शकत नाही. योजना तुमचा प्रकल्प तपासून ठरवते, आणि सहसा तिचे नियम पाळावे लागतात (उदा. कर्ज मंजूर होण्यापूर्वी मशीन न घेणे).'
         ),
         '',
         FOOTER[l]
@@ -208,13 +208,13 @@ export function certaintyAnswer(l: AdvLang, topic: 'loan' | 'subsidy', kind: 'ce
   }
   return {
     ruleId: 'plain_loan_certainty',
-    verdict: 'No',
+    verdict: 'Depends',
     answer: lines(
       T(
         l,
-        'No. Nobody can promise you a loan. The bank decides.',
-        'नहीं। लोन पक्का मिलेगा, यह कोई नहीं कह सकता। लोन देना है या नहीं, यह बैंक तय करता है।',
-        'नाही. कर्ज नक्की मिळेल असे कोणीही सांगू शकत नाही. कर्ज द्यायचे की नाही हे बँक ठरवते.'
+        'Cannot be promised. Nobody can promise you a loan; the bank decides.',
+        'पक्का वादा नहीं किया जा सकता। लोन मिलेगा, यह कोई नहीं कह सकता; लोन देना है या नहीं, यह बैंक तय करता है।',
+        'खात्रीची हमी देता येत नाही. कर्ज मिळेल असे कोणीही सांगू शकत नाही; कर्ज द्यायचे की नाही हे बँक ठरवते.'
       ),
       '',
       T(
@@ -269,6 +269,13 @@ export function subsidyAnswer(l: AdvLang, ctx: BusinessAdvisorContext): Business
       ruleId: 'business_subsidy',
       verdict: 'Depends',
       answer: lines(`${ctx.kind === 'unknown' ? '' : `${label}: `}${pickLang3(t.headline, l)}.`, pickLang3(t.body, l), '', FOOTER[l]),
+    };
+  }
+  if (ctx.kind === 'unknown') {
+    return {
+      ruleId: 'business_subsidy',
+      verdict: 'Depends',
+      answer: lines(`${pickLang3(UNRECOGNISED_TEXT.headline, l)}.`, pickLang3(UNRECOGNISED_TEXT.body, l), '', FOOTER[l]),
     };
   }
   if (ctx.aboveSchemeLimit || (ctx.totalLakhs !== undefined && ctx.totalLakhs > pmegpCeilingFor(ctx.kind))) {

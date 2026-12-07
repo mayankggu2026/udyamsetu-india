@@ -191,7 +191,7 @@ describe('owner answer never silently becomes General (U1, U4)', () => {
 });
 
 describe('large projects and doubtful business types (R2-8, R2-23)', () => {
-  const card = (e: ReturnType<typeof econ>, kind: 'tailoring' | 'unknown' = 'unknown') =>
+  const card = (e: ReturnType<typeof econ>, kind: 'tailoring' | 'unknown' | 'coaching' = 'unknown') =>
     buildCardTexts({
       language: 'en', ownership: 'Proprietorship', district: 'Pune', stateCode: 'MH', stateName: 'Maharashtra',
       nodalAgency: 'MSME', kind, totalBudgetLakhs: 48, gst: { goodsLakhs: 40, servicesLakhs: 20 }, econ: e,
@@ -201,7 +201,12 @@ describe('large projects and doubtful business types (R2-8, R2-23)', () => {
     const t = card(econ('check'));
     expect(t.subsidy.metric).toMatch(/^Check with DIC/);
     expect(t.subsidy.metric).not.toMatch(/^Possible/);
-    expect(t.subsidy.metric).toMatch(/only if eligible/i);
+    // Round 3 (R3-17): an unrecognised activity shows no rupee figure at all.
+    expect(t.subsidy.metric).not.toMatch(/₹|Rs|lakh/i);
+    expect(t.subsidy.summary).not.toMatch(/₹\s?\d/);
+  });
+  it('a doubtful but recognised business (coaching) still shows the cautious figure', () => {
+    expect(card(econ('check'), 'coaching').subsidy.metric).toMatch(/only if eligible/i);
   });
   it('known manufacturing business still says Possible', () => {
     expect(card(econ('likely'), 'tailoring').subsidy.metric).toMatch(/^Possible/);
@@ -213,5 +218,35 @@ describe('large projects and doubtful business types (R2-8, R2-23)', () => {
     });
     expect(e.aboveSchemeLimit).toBe(true);
     expect(e.schemeCeilingLakhs).toBe(20);
+  });
+});
+
+// Round 3 (R3-13, R3-16): native spellings, no repeated place, no English policy names in Hindi/Marathi.
+import { localDistrict as ldR3, placeLine as plR3, localizePolicyText as lpR3 } from '../../data/homeL10n';
+describe('round 3 place and policy wording', () => {
+  it('Hindi spelling shows the same on every screen', () => {
+    expect(ldR3('गुड़गांव', 'en')).toBe('Gurgaon');
+    expect(ldR3('गुड़गांव', 'mr')).toBe('गुरुग्राम');
+    expect(ldR3('नागपुर', 'en')).toBe('Nagpur');
+    expect(ldR3('Mandi', 'hi')).toBe('मंडी');
+    expect(ldR3('Chhatrapati Sambhajinagar', 'mr')).toBe('छत्रपती संभाजीनगर');
+  });
+  it('a place that equals its state is not repeated', () => {
+    expect(plR3('Goa', 'Goa')).toBe('Goa');
+    expect(plR3('Delhi', 'Delhi (NCT)')).toBe('Delhi (NCT)');
+    expect(plR3('Pune', 'Maharashtra')).toBe('Pune, Maharashtra');
+    expect(plR3('', 'Maharashtra')).toBe('Maharashtra');
+  });
+  it('Marathi and Hindi answers carry no English policy or agency words', () => {
+    const agency = 'Directorate of Industries, Maharashtra / DIC / MIDC';
+    const policy = 'Maharashtra Package Scheme of Incentives (PSI) & Chief Minister EGP';
+    for (const lang of ['mr', 'hi']) {
+      const a = lpR3(agency, 'MH', 'Maharashtra', lang);
+      const p = lpR3(policy, 'MH', 'Maharashtra', lang);
+      expect(a).not.toMatch(/Directorate|Maharashtra/);
+      expect(p).not.toMatch(/Package Scheme|Chief Minister|Maharashtra/);
+      expect(a).toMatch(/DIC/);
+    }
+    expect(lpR3(agency, 'MH', 'Maharashtra', 'en')).toBe(agency);
   });
 });

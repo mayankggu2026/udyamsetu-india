@@ -8,6 +8,7 @@
  * Languages other than hi/mr fall back to English.
  */
 import type { ApplicantCategory, EnterpriseOwnership } from '../types/msme';
+import { devNorm } from '../utils/devanagariNormalize';
 
 export type L3 = 'en' | 'hi' | 'mr';
 
@@ -65,6 +66,33 @@ export function localState(code: string, englishName: string, language: string):
   const l = toL3(language);
   if (l === 'en') return englishName;
   return STATE_NAMES[code]?.[l] ?? englishName;
+}
+
+/**
+ * Round 3 (R3-13): put the structural words of a state policy / agency name into Hindi or Marathi, so a Marathi answer does not
+ * carry "Directorate of Industries, Maharashtra" in English. Acronyms (DIC, MIDC, PSI, SIDCO ...) are kept: they are how people say them.
+ * Unknown names are returned unchanged rather than guessed.
+ */
+const POLICY_WORDS: Array<[RegExp, { hi: string; mr: string }]> = [
+  [/Directorate of Industries\s*(?:&|and)\s*Commerce/gi, { hi: 'उद्योग एवं वाणिज्य निदेशालय', mr: 'उद्योग व वाणिज्य संचालनालय' }],
+  [/Directorate of Trade,\s*Commerce\s*(?:&|and)\s*Industries/gi, { hi: 'व्यापार, वाणिज्य एवं उद्योग निदेशालय', mr: 'व्यापार, वाणिज्य व उद्योग संचालनालय' }],
+  [/Directorate of Industries/gi, { hi: 'उद्योग निदेशालय', mr: 'उद्योग संचालनालय' }],
+  [/Directorate of MSME/gi, { hi: 'MSME निदेशालय', mr: 'MSME संचालनालय' }],
+  [/Commissionerate of Industries|Industries Commissionerate/gi, { hi: 'उद्योग आयुक्तालय', mr: 'उद्योग आयुक्तालय' }],
+  [/District Industries Centre/gi, { hi: 'जिला उद्योग केंद्र', mr: 'जिल्हा उद्योग केंद्र' }],
+  [/Package Scheme of Incentives/gi, { hi: 'प्रोत्साहन पैकेज योजना', mr: 'प्रोत्साहन पॅकेज योजना' }],
+  [/Chief Minister EGP/gi, { hi: 'मुख्यमंत्री रोजगार सृजन कार्यक्रम', mr: 'मुख्यमंत्री रोजगार निर्मिती कार्यक्रम' }],
+  [/State Industrial Policy/gi, { hi: 'राज्य औद्योगिक नीति', mr: 'राज्य औद्योगिक धोरण' }],
+  [/Industrial Policy/gi, { hi: 'औद्योगिक नीति', mr: 'औद्योगिक धोरण' }],
+  [/MSME Policy/gi, { hi: 'MSME नीति', mr: 'MSME धोरण' }],
+];
+export function localizePolicyText(text: string, stateCode: string, stateName: string, language: string): string {
+  const l = toL3(language);
+  if (l === 'en' || !text) return text;
+  let out = text;
+  for (const [re, t] of POLICY_WORDS) out = out.replace(re, t[l]);
+  if (stateName) out = out.split(stateName).join(localState(stateCode, stateName, language));
+  return out;
 }
 
 /** Common cities in Hindi and Marathi spelling (key: lower-case English name). */
@@ -161,20 +189,50 @@ export const CITY_NAMES: Record<string, { hi: string; mr: string }> = {
   kochi: { hi: 'कोच्चि', mr: 'कोची' },
   visakhapatnam: { hi: 'विशाखापत्तनम', mr: 'विशाखापट्टणम' },
   vijayawada: { hi: 'विजयवाड़ा', mr: 'विजयवाडा' },
+  mandi: { hi: 'मंडी', mr: 'मंडी' },
+  'chhatrapati sambhajinagar': { hi: 'छत्रपति संभाजीनगर', mr: 'छत्रपती संभाजीनगर' },
+  sambhajinagar: { hi: 'छत्रपति संभाजीनगर', mr: 'छत्रपती संभाजीनगर' },
+  gurudgram: { hi: 'गुरुग्राम', mr: 'गुरुग्राम' },
 };
 
 /** Old or alternate spellings that should show as the modern name. */
 export const CITY_CANONICAL: Record<string, string> = { bombay: 'mumbai', poona: 'pune', dhulia: 'dhule', calcutta: 'kolkata', cochin: 'kochi', baroda: 'vadodara', banaras: 'varanasi', allahabad: 'prayagraj', 'पुणें': 'पुणे' };
 
+/** Hindi / Marathi spellings (including common variants) back to the English key, so "गुड़गांव" is Gurgaon on every screen. */
+const CITY_REVERSE: Record<string, string> = (() => {
+  const m: Record<string, string> = {};
+  for (const [k, v] of Object.entries(CITY_NAMES)) {
+    m[devNorm(v.hi)] = k;
+    m[devNorm(v.mr)] = k;
+  }
+  Object.assign(m, {
+    [devNorm('गुड़गांव')]: 'gurgaon',
+    [devNorm('गुडगाव')]: 'gurgaon',
+    [devNorm('नागपुर')]: 'nagpur',
+    [devNorm('नागपूर')]: 'nagpur',
+    [devNorm('कोल्हापुर')]: 'kolhapur',
+    [devNorm('कोल्हापूर')]: 'kolhapur',
+  });
+  return m;
+})();
+
 export function localDistrict(district: string, language: string): string {
   const l = toL3(language);
   if (!district) return district;
-  const key = district.toLowerCase();
+  const raw = district.trim();
+  const key = /[ऀ-ॿ]/.test(raw) ? CITY_REVERSE[devNorm(raw)] ?? raw.toLowerCase() : raw.toLowerCase();
   const canonical = CITY_CANONICAL[key] ?? key;
   const proper = /^[a-z]/.test(canonical) ? canonical.replace(/\b[a-z]/g, (c) => c.toUpperCase()) : canonical;
   if (l === 'en') return proper;
   const hit = CITY_NAMES[canonical];
   return hit ? hit[l] : proper;
+}
+
+/** "Goa, Goa" and "Delhi, Delhi (NCT)" read as one place: drop the repeat. */
+export function placeLine(district: string, state: string): string {
+  const strip = (x: string) => devNorm((x || '').toLowerCase()).replace(/\(.*?\)/g, '').replace(/\s+/g, ' ').trim();
+  if (!district) return state;
+  return strip(district) === strip(state) ? state : `${district}, ${state}`;
 }
 
 // ---------------------------------------------------------------------------

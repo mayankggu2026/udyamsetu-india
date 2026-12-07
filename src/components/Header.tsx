@@ -231,10 +231,10 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={onOpenLiveVoice}
             title={ariaText.voiceTitle}
             aria-label={ariaText.voice}
-            className="min-h-[44px] px-3 sm:px-3.5 py-1.5 rounded-lg bg-[#15803D] hover:bg-[#166534] text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="min-h-[44px] min-w-[44px] justify-center px-3 sm:px-3.5 py-1.5 rounded-lg bg-[#15803D] hover:bg-[#166534] text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Mic className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span className="hidden min-[400px]:inline">Voice</span>
+            <span className="hidden min-[400px]:inline">{ariaText.voice}</span>
           </button>
 
           <button
@@ -242,7 +242,7 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={handleShareClick}
             title={ariaText.shareTitle}
             aria-label={ariaText.share}
-            className={`min-h-[44px] px-2.5 sm:px-3 py-1.5 rounded-lg border text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`min-h-[44px] min-w-[44px] justify-center px-2.5 sm:px-3 py-1.5 rounded-lg border text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               copied
                 ? 'border-emerald-300 bg-emerald-50 text-[#15803D]'
                 : 'border-stone-200 bg-[#F8F7F4] text-slate-700 hover:bg-stone-100 hover:text-slate-900'
@@ -253,14 +253,14 @@ export const Header: React.FC<HeaderProps> = ({
             ) : (
               <Share2 className="w-4 h-4 shrink-0" aria-hidden="true" />
             )}
-            <span className="hidden sm:inline">{copied ? ui.done : 'Share'}</span>
+            <span className="hidden sm:inline">{copied ? ui.done : ariaText.share}</span>
           </button>
 
           <button
             type="button"
             onClick={onOpenLanguageModal}
-            aria-label={`${ariaText.changeLanguage} (${langInfo.englishName})`}
-            className="min-h-[44px] px-3 sm:px-3.5 py-1.5 rounded-lg bg-[#0F2A4A] text-white text-xs sm:text-sm font-medium flex items-center gap-1.5 hover:bg-[#163A63] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            aria-label={`${ariaText.changeLanguage} (${langInfo.nativeName})`}
+            className="min-h-[44px] min-w-[44px] justify-center px-3 sm:px-3.5 py-1.5 rounded-lg bg-[#0F2A4A] text-white text-xs sm:text-sm font-medium flex items-center gap-1.5 hover:bg-[#163A63] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Globe className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span className="max-w-[78px] sm:max-w-[100px] truncate">{langInfo.nativeName}</span>

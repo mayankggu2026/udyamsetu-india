@@ -1,0 +1,265 @@
+{
+ "header": {
+  "en": [
+   {
+    "label": "Open menu: Ask Expert, Cloud Dossiers, Tools",
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": null,
+    "w": 96,
+    "h": 44
+   },
+   {
+    "label": "Voice",
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Share",
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "Change language (English)",
+    "w": 88,
+    "h": 44
+   }
+  ],
+  "hi": [
+   {
+    "label": "मेन्यू खोलें: विशेषज्ञ से पूछें, क्लाउड फ़ाइलें, टूल",
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": null,
+    "w": 96,
+    "h": 44
+   },
+   {
+    "label": "आवाज़",
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "शेयर करें",
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "भाषा बदलें (हिन्दी)",
+    "w": 67,
+    "h": 44
+   }
+  ],
+  "mr": [
+   {
+    "label": "मेनू उघडा: तज्ञांना विचारा, क्लाउड फाइल्स, साधने",
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": null,
+    "w": 96,
+    "h": 44
+   },
+   {
+    "label": "आवाज",
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "शेअर करा",
+    "w": 44,
+    "h": 44
+   },
+   {
+    "label": "भाषा बदला (मराठी)",
+    "w": 69,
+    "h": 44
+   }
+  ]
+ },
+ "kinds": [
+  {
+   "idea": "cyber cafe",
+   "lang": "en",
+   "road": true,
+   "head": "Cyber cafe / internet centre · Faridabad, Haryana · budget ₹8 lakh · General (Proprietorship)",
+   "fssai": true,
+   "rto": false,
+   "cyber": true
+  },
+  {
+   "idea": "साइबर कैफे",
+   "lang": "hi",
+   "road": true,
+   "head": "साइबर कैफे / इंटरनेट सेंटर · फरीदाबाद, हरियाणा · बजट ₹8 लाख · सामान्य (एकल स्वामित्व)",
+   "fssai": true,
+   "rto": false,
+   "cyber": true
+  },
+  {
+   "idea": "सायबर कॅफे",
+   "lang": "mr",
+   "road": true,
+   "head": "सायबर कॅफे / इंटरनेट सेंटर · पुणे, महाराष्ट्र · बजेट ₹8 लाख · सर्वसाधारण (एकल मालकी)",
+   "fssai": true,
+   "rto": false,
+   "cyber": true
+  },
+  {
+   "idea": "medical store",
+   "lang": "en",
+   "road": true,
+   "head": "Medical store / pharmacy · Faridabad, Haryana · budget ₹8 lakh · General (Proprietorship)",
+   "fssai": false,
+   "rto": false,
+   "cyber": false
+  },
+  {
+   "idea": "दवाई की दुकान",
+   "lang": "hi",
+   "road": true,
+   "head": "मेडिकल स्टोर / फार्मेसी · फरीदाबाद, हरियाणा · बजट ₹8 लाख · सामान्य (एकल स्वामित्व)",
+   "fssai": false,
+   "rto": false,
+   "cyber": false
+  },
+  {
+   "idea": "औषधाचे दुकान",
+   "lang": "mr",
+   "road": true,
+   "head": "मेडिकल स्टोअर / फार्मसी · पुणे, महाराष्ट्र · बजेट ₹8 लाख · सर्वसाधारण (एकल मालकी)",
+   "fssai": false,
+   "rto": false,
+   "cyber": false
+  },
+  {
+   "idea": "auto garage",
+   "lang": "en",
+   "road": true,
+   "head": "Auto garage / vehicle repair · Faridabad, Haryana · budget ₹8 lakh · General (Proprietorship)",
+   "fssai": false,
+   "rto": false,
+   "cyber": false
+  },
+  {
+   "idea": "ऑटो गैरेज",
+   "lang": "hi",
+   "road": true,
+   "head": "ऑटो गैरेज / वाहन मरम्मत · फरीदाबाद, हरियाणा · बजट ₹8 लाख · सामान्य (एकल स्वामित्व)",
+   "fssai": false,
+   "rto": false,
+   "cyber": false
+  },
+  {
+   "idea": "ऑटो गॅरेज",
+   "lang": "mr",
+   "road": true,
+   "head": "ऑटो गॅरेज / वाहन दुरुस्ती · पुणे, महाराष्ट्र · बजेट ₹8 लाख · सर्वसाधारण (एकल मालकी)",
+   "fssai": false,
+   "rto": false,
+   "cyber": false
+  },
+  {
+   "idea": "driving school",
+   "lang": "en",
+   "road": true,
+   "head": "Driving school · Faridabad, Haryana · budget ₹8 lakh · General (Proprietorship)",
+   "fssai": false,
+   "rto": true,
+   "cyber": false
+  },
+  {
+   "idea": "ड्राइविंग स्कूल",
+   "lang": "hi",
+   "road": true,
+   "head": "ड्राइविंग स्कूल · फरीदाबाद, हरियाणा · बजट ₹8 लाख · सामान्य (एकल स्वामित्व)",
+   "fssai": false,
+   "rto": true,
+   "cyber": false
+  },
+  {
+   "idea": "ड्रायव्हिंग स्कूल",
+   "lang": "mr",
+   "road": true,
+   "head": "ड्रायव्हिंग स्कूल · पुणे, महाराष्ट्र · बजेट ₹8 लाख · सर्वसाधारण (एकल मालकी)",
+   "fssai": false,
+   "rto": true,
+   "cyber": false
+  },
+  {
+   "idea": "catering",
+   "lang": "en",
+   "road": true,
+   "head": "Restaurant / cafe / dhaba · Faridabad, Haryana · budget ₹8 lakh · General (Proprietorship)",
+   "fssai": true,
+   "rto": false,
+   "cyber": false
+  },
+  {
+   "idea": "कैटरिंग",
+   "lang": "hi",
+   "road": true,
+   "head": "रेस्टोरेंट / कैफे / ढाबा · फरीदाबाद, हरियाणा · बजट ₹8 लाख · सामान्य (एकल स्वामित्व)",
+   "fssai": true,
+   "rto": false,
+   "cyber": false
+  },
+  {
+   "idea": "कॅटरिंग",
+   "lang": "mr",
+   "road": true,
+   "head": "रेस्टॉरंट / कॅफे / ढाबा · पुणे, महाराष्ट्र · बजेट ₹8 लाख · सर्वसाधारण (एकल मालकी)",
+   "fssai": true,
+   "rto": false,
+   "cyber": false
+  }
+ ],
+ "unknown": [
+  {
+   "lang": "en",
+   "road": true,
+   "snippet": "Check with DIC: we did not recognise this activity  Listen  Check with DIC: we did not recognise this activity. We could not match your idea to a known kind of "
+  },
+  {
+   "lang": "hi",
+   "road": true,
+   "snippet": "DIC से पूछें: हम इस काम को पहचान नहीं पाए  सुनें  DIC से पूछें: हम इस काम को पहचान नहीं पाए. हम आपके काम को किसी जानी-पहचानी श्रेणी से नहीं मिला पाए, इसलिए हम स"
+  },
+  {
+   "lang": "mr",
+   "road": true,
+   "snippet": "DIC कडे विचारा: आम्ही हे काम ओळखू शकलो नाही  ऐका  DIC कडे विचारा: आम्ही हे काम ओळखू शकलो नाही. आम्ही तुमचे काम ओळखीच्या कोणत्याही प्रकारात बसवू शकलो नाही, म्हणू"
+  }
+ ],
+ "demo": [
+  {
+   "tag": "stage5",
+   "questionFilled": true,
+   "answerNoShown": false,
+   "advisorHeadingInViewport": false
+  },
+  {
+   "tag": "stage6",
+   "questionFilled": true,
+   "answerNoShown": true,
+   "advisorHeadingInViewport": false
+  },
+  {
+   "tag": "stage7a",
+   "questionFilled": true,
+   "answerNoShown": true,
+   "advisorHeadingInViewport": false
+  },
+  {
+   "tag": "stage7b",
+   "questionFilled": true,
+   "answerNoShown": true,
+   "advisorHeadingInViewport": false
+  }
+ ]
+}

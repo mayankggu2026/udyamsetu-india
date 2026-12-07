@@ -214,7 +214,13 @@ describe('interpretBudget (R2-7, R2-14)', () => {
     expect(interpretBudget(spoken)).toEqual({ kind: 'amount', lakhs });
   });
 
-  it.each([['100', 100], ['500', 500], ['1000', 1000], ['60', 60], ['5000', 5000]])(
+  // Round 3 (R3-11): 1,000 to 9,999 is rupees (too small for a business plan) or lakhs (unrealistic); asking "lakh or crore?" fits neither.
+  it.each(['1000', '5000', '2000'])('bare %s is not read as lakh or crore; the person is asked for a clearer amount', (spoken) => {
+    expect(interpretBudget(spoken).kind).toBe('none');
+    expect(parseSpokenAmountLakhs(spoken)).toBeNull();
+  });
+
+  it.each([['100', 100], ['500', 500], ['60', 60]])(
     'bare %s is ambiguous, never silently crores',
     (spoken, said) => {
       const r = interpretBudget(spoken);

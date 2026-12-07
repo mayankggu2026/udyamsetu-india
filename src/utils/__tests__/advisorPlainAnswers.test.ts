@@ -49,10 +49,12 @@ describe('plain short answers', () => {
     'loan milega na zaroor',
     'मुझे लोन पक्का मिलेगा क्या',
     'कर्ज नक्की मिळेल का',
-  ])('"%s" gets a plain No, the bank decides', (q) => {
+  ])('"%s" says it cannot be promised, the bank decides', (q) => {
     const r = ask(q, /[ऀ-ॿ]/.test(q) ? 'hi' : 'en');
     expect(r.ruleId).toBe('plain_loan_certainty');
-    expect(r.verdict).toBe('No');
+    // Round 3 (R3-14): not a flat "No" to "will I get the loan"; it cannot be promised.
+    expect(r.verdict).toBe('Depends');
+    expect(r.answer).not.toMatch(/^\s*(No\b|नहीं|नाही)/);
   });
 
   it('English loan answer says the bank decides', () => {
