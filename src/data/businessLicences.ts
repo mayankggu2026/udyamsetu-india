@@ -155,7 +155,7 @@ export const BUSINESS_KINDS: Record<BusinessKindId, BusinessKind> = {
   },
   tailoring: {
     id: 'tailoring',
-    label: { en: 'Tailoring / garments', hi: 'सिलाई / कपड़े', mr: 'शिलाई / कपडे' },
+    label: { en: 'Tailoring / garments', hi: 'सिलाई / कपड़े', mr: 'शिवणकाम / कपडे' },
     licences: {
       en: 'Tailoring or garments: Shop Act registration and a trade licence from your local body. No special licence is needed for stitching; a factory unit with many workers may need Factory Act and pollution-board checks.',
       hi: 'सिलाई या कपड़े: शॉप एक्ट रजिस्ट्रेशन और स्थानीय निकाय से ट्रेड लाइसेंस। सिलाई के लिए कोई विशेष लाइसेंस नहीं; ज़्यादा कामगारों वाली फैक्ट्री इकाई पर फैक्ट्री एक्ट व प्रदूषण बोर्ड की जाँच लग सकती है।',

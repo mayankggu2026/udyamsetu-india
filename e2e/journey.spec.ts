@@ -21,9 +21,9 @@ test('typed 4-question journey gives the 5 cards', async ({ page }) => {
 test('judge demo ends with the advisor saying No to double subsidy', async ({ page }) => {
   await page.goto('/');
   await page.getByText('Demo for judges').click();
-  await expect(page.getByText('Stage 1 of 7')).toBeVisible();
+  await expect(page.getByText('टप्पा 1 / 7')).toBeVisible();
   // The scripted run takes about a minute; wait for it to finish, then check the final answer.
-  await expect(page.getByText('Judge Demo (Marathi)')).toBeHidden({ timeout: 100_000 });
+  await expect(page.getByText('परीक्षक डेमो (मराठी आवाज)')).toBeHidden({ timeout: 100_000 });
   await expect(page.getByText('नाही').first()).toBeVisible();
 });
 

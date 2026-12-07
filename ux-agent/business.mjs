@@ -45,6 +45,12 @@ const CASES = [
     want: { en: ['BIS'], hi: ['BIS'], mr: ['BIS'] }, never: ['Drug Licence', 'could not tell'] },
   { id: 'solar', idea: { en: 'solar panel installation', hi: 'सोलर पैनल लगाना', mr: 'सोलर पॅनल बसवणे' },
     want: { en: ['solar'], hi: ['सोलर'], mr: ['सोलर'] }, never: ['Drug Licence', 'could not tell'] },
+  { id: 'beauty-parlour', idea: { en: 'I want to open a beauty parlour', hi: 'मुझे ब्यूटी पार्लर खोलना है', mr: 'मला ब्युटी पार्लर सुरू करायचे आहे' },
+    want: { en: ['Shop Act'], hi: ['शॉप एक्ट'], mr: ['शॉप'] }, never: ['Drug Licence', 'ड्रग', 'could not tell'] },
+  { id: 'agri-inputs', idea: { en: 'fertiliser and seed shop', hi: 'खाद बीज की दुकान', mr: 'खत बियाणे दुकान' },
+    want: { en: ['fertili'], hi: ['खाद'], mr: ['खत'] }, never: ['Drug Licence', 'ड्रग'] },
+  { id: 'kirana', idea: { en: 'I want to open a kirana shop', hi: 'मुझे किराना दुकान खोलनी है', mr: 'मला किराणा दुकान सुरू करायचे आहे' },
+    want: { en: ['Shop Act'], hi: ['शॉप एक्ट'], mr: ['शॉप'] }, never: ['Drug Licence', 'ड्रग', 'Schedule M'] },
   { id: 'unrecognised', idea: { en: 'xyz abc', hi: 'ठठठ झझझ', mr: 'ठठठ झझझ' },
     want: { en: ['could not tell'], hi: ['पहचान नहीं पाए'], mr: ['ओळखता आला नाही'] }, never: ['Drug Licence', 'ड्रग'] },
 ];
@@ -214,7 +220,8 @@ const SCENARIOS = [
       await typeAnswer(page, 'Women');
       await page.waitForTimeout(600);
       const body = await page.innerText('body');
-      if (!/safety limit of 40%/.test(body)) bad.push('no safety-limit note for a 1.5 crore tailoring unit');
+      if (!/scheme limit/i.test(body)) bad.push('no "depends on scheme limits" note for a 1.5 crore tailoring unit');
+      if (/Capital \+|₹\d+\.\d\dL Capital/.test(body)) bad.push('rupee subsidy figure shown above the scheme ceiling');
       if (/DSCR/.test(body)) bad.push('DSCR shown');
       if (!/PMEGP project limit/.test(body)) bad.push('PMEGP ceiling note missing');
       await page.screenshot({ path: path.join(OUT, 'huge-budget-en.png'), fullPage: true });

@@ -157,6 +157,44 @@ const IDEA_PLACEHOLDER: Record<string, string> = {
   or: 'ଯଥା: ଆଟା କଳ, ସିଲେଇ ଦୋକାନ, ଡେରି...',
 };
 
+const JOURNEY_KEY = 'udyamsetu_journey_v1';
+interface JourneySnapshot {
+  step: HomeStep;
+  spokenIdea: string;
+  placeAnswered: boolean;
+  budgetAnswered: boolean;
+  ownerAssumed: boolean;
+  scstBoth: boolean;
+  pickedKind: BusinessKindId | null;
+}
+function readJourneySnapshot(): JourneySnapshot | null {
+  try {
+    const raw = window.sessionStorage.getItem(JOURNEY_KEY);
+    if (!raw) return null;
+    const v = JSON.parse(raw) as Partial<JourneySnapshot>;
+    if (typeof v.step !== 'number' || v.step < 1 || v.step > 5) return null;
+    if (v.step > 1 && !v.spokenIdea) return null;
+    return {
+      step: v.step,
+      spokenIdea: String(v.spokenIdea ?? ''),
+      placeAnswered: Boolean(v.placeAnswered),
+      budgetAnswered: Boolean(v.budgetAnswered),
+      ownerAssumed: Boolean(v.ownerAssumed),
+      scstBoth: Boolean(v.scstBoth),
+      pickedKind: (v.pickedKind as BusinessKindId | null) ?? null,
+    };
+  } catch {
+    return null;
+  }
+}
+function writeJourneySnapshot(snap: JourneySnapshot): void {
+  try {
+    window.sessionStorage.setItem(JOURNEY_KEY, JSON.stringify(snap));
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
   profile,
   onChangeProfile,
@@ -184,16 +222,40 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
     []
   );
 
-  const [step, setStep] = useState<HomeStep>(1);
-  const [spokenIdea, setSpokenIdea] = useState<string>('');
+  // A page reload keeps the four answers (per browser tab only, so a new visitor starts fresh).
+  const saved = useMemo(() => readJourneySnapshot(), []);
+  const [step, setStep] = useState<HomeStep>(saved?.step ?? 1);
+  const [spokenIdea, setSpokenIdea] = useState<string>(saved?.spokenIdea ?? '');
   const [textInput, setTextInput] = useState<string>('');
   // Which answers the person really gave in this journey (a Skip must never invent them).
-  const [placeAnswered, setPlaceAnswered] = useState<boolean>(false);
-  const [budgetAnswered, setBudgetAnswered] = useState<boolean>(false);
-  const [ownerAssumed, setOwnerAssumed] = useState<boolean>(false);
+  const [placeAnswered, setPlaceAnswered] = useState<boolean>(saved?.placeAnswered ?? false);
+  const [budgetAnswered, setBudgetAnswered] = useState<boolean>(saved?.budgetAnswered ?? false);
+  const [ownerAssumed, setOwnerAssumed] = useState<boolean>(saved?.ownerAssumed ?? false);
   // "SC / ST" was said or tapped: the subsidy rules treat both the same, so we show both names.
-  const [scstBoth, setScstBoth] = useState<boolean>(false);
-  const [pickedKind, setPickedKind] = useState<BusinessKindId | null>(null);
+  const [scstBoth, setScstBoth] = useState<boolean>(saved?.scstBoth ?? false);
+  const [pickedKind, setPickedKind] = useState<BusinessKindId | null>(saved?.pickedKind ?? null);
+
+  useEffect(() => {
+    writeJourneySnapshot({
+      step,
+      spokenIdea,
+      placeAnswered,
+      budgetAnswered,
+      ownerAssumed,
+      scstBoth,
+      pickedKind,
+    });
+  }, [step, spokenIdea, placeAnswered, budgetAnswered, ownerAssumed, scstBoth, pickedKind]);
+
+  // Browser Back / Forward moves between steps instead of leaving a blank screen.
+  useEffect(() => {
+    const onPop = (e: PopStateEvent) => {
+      const n = (e.state as { udyamStep?: number } | null)?.udyamStep;
+      setStep((n && n >= 1 && n <= 5 ? n : 1) as HomeStep);
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
   // A bare number like "100" is ambiguous (1 lakh or 1 crore?): we ask and never choose for the person.
   const [budgetChoices, setBudgetChoices] = useState<{ said: number; options: number[] } | null>(null);
 
@@ -204,6 +266,11 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
   const advanceTo = useCallback((next: HomeStep) => {
     lastAdvanceRef.current = Date.now();
     setBudgetChoices(null);
+    try {
+      window.history.pushState({ ...(window.history.state ?? {}), udyamStep: next }, '');
+    } catch {
+      // history can be unavailable in some embedded browsers
+    }
     setStep(next);
   }, []);
 
@@ -1217,7 +1284,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
 
           {/* Fast 1-Tap High-Contrast Options */}
           {step === 2 && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-2 gap-2">
               {QUICK_PLACES.map((place) => (
                 <button
                   key={place.label}
@@ -1234,7 +1301,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
                     advanceTo(3);
                     speakText(copy.qBudgetTitle, langSupport.requested.speechLang);
                   }}
-                  className="min-h-[48px] px-4 py-3 rounded-xl border border-stone-300 bg-[#F8F7F4] hover:bg-stone-100 text-left text-base font-semibold text-[#0F2A4A] flex items-center justify-between cursor-pointer"
+                  className="min-h-[44px] px-3 py-2 rounded-xl border border-stone-300 bg-[#F8F7F4] hover:bg-stone-100 text-left text-sm sm:text-base font-semibold text-[#0F2A4A] flex items-center justify-between cursor-pointer"
                 >
                   <span>{(PLACE_CHIP_LABELS[place.district] ?? { en: place.label, hi: place.label, mr: place.label })[lang3]}</span>
                   <ChevronRight className="w-4 h-4 text-slate-400" aria-hidden="true" />
@@ -1266,7 +1333,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
           )}
 
           {step === 3 && !budgetChoices && (
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+            <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
               {QUICK_BUDGETS.map((lakhs) => (
                 <button
                   key={lakhs}
@@ -1275,7 +1342,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
                     if (!gateOpen()) return;
                     applyBudgetChoice(lakhs);
                   }}
-                  className="min-h-[52px] px-4 py-3 rounded-xl border border-stone-300 bg-[#F8F7F4] hover:bg-stone-100 text-base font-bold text-[#0F2A4A] tabular-nums cursor-pointer"
+                  className="min-h-[44px] px-2 py-2 rounded-xl border border-stone-300 bg-[#F8F7F4] hover:bg-stone-100 text-sm sm:text-base font-bold text-[#0F2A4A] tabular-nums cursor-pointer"
                 >
                   {fmtLakhs(lakhs, language).replace(/\.00(?=\s|$)/, '')}
                 </button>
@@ -1284,7 +1351,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
           )}
 
           {step === 4 && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-2 gap-2">
               {QUICK_OWNERS.map((owner) => (
                 <button
                   key={owner.label}
@@ -1301,7 +1368,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
                     setVoiceError(null);
                     advanceTo(5);
                   }}
-                  className="min-h-[52px] px-4 py-3 rounded-xl border border-stone-300 bg-[#F8F7F4] hover:bg-stone-100 text-left text-base font-semibold text-[#0F2A4A] flex items-center justify-between cursor-pointer"
+                  className="min-h-[44px] px-3 py-2 rounded-xl border border-stone-300 bg-[#F8F7F4] hover:bg-stone-100 text-left text-sm sm:text-base font-semibold text-[#0F2A4A] flex items-center justify-between cursor-pointer"
                 >
                   <span>{OWNER_CHIP_LABELS[owner.key][lang3]}</span>
                   <ChevronRight className="w-4 h-4 text-slate-400" aria-hidden="true" />
