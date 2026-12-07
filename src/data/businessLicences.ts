@@ -46,6 +46,8 @@ export type BusinessKindId =
   | 'handloom'
   | 'brickKiln'
   | 'organic'
+  | 'agriInputs'
+  | 'cropFarm'
   | 'localService'
   | 'unknown';
 
@@ -378,6 +380,27 @@ export const BUSINESS_KINDS: Record<BusinessKindId, BusinessKind> = {
       en: 'Organic farming or products: to sell as "organic" you usually need organic certification (NPOP for exports and large sellers, or the participatory PGS-India for small farmers). Selling packed or processed food also needs FSSAI registration or licence. Farming itself does not need a trade licence; confirm details with your District Agriculture Office.',
       hi: 'जैविक खेती या उत्पाद: "जैविक" बताकर बेचने के लिए आमतौर पर जैविक प्रमाणन चाहिए (निर्यात और बड़े विक्रेताओं के लिए NPOP, छोटे किसानों के लिए सहभागी PGS-India)। पैक या प्रोसेस किया खाना बेचें तो FSSAI रजिस्ट्रेशन या लाइसेंस भी चाहिए। खेती के लिए ट्रेड लाइसेंस नहीं लगता; ब्योरा जिला कृषि कार्यालय से पूछ लें।',
       mr: 'सेंद्रिय शेती किंवा उत्पादने: "सेंद्रिय" म्हणून विकण्यासाठी सहसा सेंद्रिय प्रमाणन लागते (निर्यात आणि मोठ्या विक्रेत्यांसाठी NPOP, लहान शेतकऱ्यांसाठी सहभागी PGS-India). पॅक किंवा प्रक्रिया केलेले अन्न विकल्यास FSSAI नोंदणी किंवा लायसन्स लागते. शेतीसाठी ट्रेड लायसन्स लागत नाही; तपशील जिल्हा कृषी कार्यालयाकडे विचारा.',
+    },
+    sectorHint: 'Agri & Food Processing',
+    source: 'fssai',
+  },
+  agriInputs: {
+    id: 'agriInputs',
+    label: { en: 'Fertiliser / pesticide / seed shop', hi: 'खाद / कीटनाशक / बीज की दुकान', mr: 'खत / कीटकनाशक / बियाणे दुकान' },
+    licences: {
+      en: 'Fertiliser, pesticide or seed shop: you usually need separate licences or authorisations from the state agriculture department: one for selling fertilisers (under the Fertiliser Control Order), one for selling pesticides (under the Insecticides Act) and one for seeds (under the seed rules). Forms and conditions differ by state, and some need a qualification or a storage-space check. Also take Shop Act registration and GST. Confirm the list with your District Agriculture Office.',
+      hi: 'खाद, कीटनाशक या बीज की दुकान: आमतौर पर राज्य कृषि विभाग से अलग-अलग लाइसेंस या अनुमति चाहिए: खाद बेचने के लिए (उर्वरक नियंत्रण आदेश), कीटनाशक बेचने के लिए (कीटनाशक अधिनियम) और बीज के लिए (बीज नियम)। फ़ॉर्म और शर्तें राज्य के हिसाब से अलग हैं, कुछ जगह योग्यता या गोदाम की जाँच भी लगती है। साथ में शॉप एक्ट रजिस्ट्रेशन और GST लें। पूरी सूची जिला कृषि कार्यालय से पक्की करें।',
+      mr: 'खत, कीटकनाशक किंवा बियाणे दुकान: सहसा राज्य कृषी विभागाकडून वेगवेगळे लायसन्स किंवा परवानगी लागते: खत विक्रीसाठी (खत नियंत्रण आदेश), कीटकनाशक विक्रीसाठी (कीटकनाशक कायदा) आणि बियाण्यांसाठी (बियाणे नियम). अर्ज आणि अटी राज्यानुसार वेगळ्या आहेत, काही ठिकाणी पात्रता किंवा गोदामाची तपासणी लागते. सोबत शॉप ॲक्ट नोंदणी आणि GST घ्या. संपूर्ण यादी जिल्हा कृषी कार्यालयाकडे पक्की करा.',
+    },
+    source: 'udyam',
+  },
+  cropFarm: {
+    id: 'cropFarm',
+    label: { en: 'Farming (mushroom, vegetables, flowers, nursery)', hi: 'खेती (मशरूम, सब्ज़ी, फूल, नर्सरी)', mr: 'शेती (मशरूम, भाजीपाला, फुले, रोपवाटिका)' },
+    licences: {
+      en: 'Farming (for example mushroom, vegetables, flowers, nursery): the farming itself usually does not need a trade licence. If you pack, process or sell processed food you usually need FSSAI registration or licence. A nursery that sells seeds or plants may need a registration from the agriculture or horticulture department. Subsidies for farming usually come from the agriculture or horticulture department, not from PMEGP. Confirm with your District Agriculture or Horticulture Office.',
+      hi: 'खेती (जैसे मशरूम, सब्ज़ी, फूल, नर्सरी): खेती के लिए आमतौर पर ट्रेड लाइसेंस नहीं लगता। पैक या प्रोसेस किया खाना बेचें तो आमतौर पर FSSAI रजिस्ट्रेशन या लाइसेंस चाहिए। बीज या पौधे बेचने वाली नर्सरी को कृषि या बागवानी विभाग का रजिस्ट्रेशन लग सकता है। खेती की सब्सिडी आमतौर पर कृषि या बागवानी विभाग से आती है, PMEGP से नहीं। जिला कृषि या बागवानी कार्यालय से पक्का कर लें।',
+      mr: 'शेती (उदा. मशरूम, भाजीपाला, फुले, रोपवाटिका): शेतीसाठी सहसा ट्रेड लायसन्स लागत नाही. पॅक किंवा प्रक्रिया केलेले अन्न विकल्यास सहसा FSSAI नोंदणी किंवा लायसन्स लागते. बियाणे किंवा रोपे विकणाऱ्या रोपवाटिकेला कृषी किंवा फलोत्पादन विभागाची नोंदणी लागू शकते. शेतीचे अनुदान सहसा कृषी किंवा फलोत्पादन विभागाकडून मिळते, PMEGP मधून नाही. जिल्हा कृषी किंवा फलोत्पादन कार्यालयाकडे खात्री करा.',
     },
     sectorHint: 'Agri & Food Processing',
     source: 'fssai',

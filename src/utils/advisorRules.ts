@@ -4,8 +4,11 @@ import {
   freeRegistrationAnswer,
   preSanctionMachineryAnswer,
   toRuleLang,
+  LOCALIZED_FOOTER,
 } from '../data/advisorRuleTranslations';
+import { normalizeIndicDigits } from './voiceProfileParser';
 import { analyzeSafety } from './advisorSafety';
+import { evaluateBusinessAnswer, injectionRefusal, type AdvLang, type BusinessAdvisorContext, type BusinessRuleId } from './advisorBusinessAnswers';
 import { evaluatePlainAnswer, romanAgentFee, romanBuyBeforeSanction, romanDoubleSubsidy } from './advisorPlainAnswers';
 import {
   ADVISOR_CONFIRMATION_FOOTER,
@@ -55,6 +58,8 @@ export interface AdvisorRuleContext {
     nominalMonthlyEmiInr?: number;
   };
   schemeRules?: SchemeRuleParameters;
+  /** The business type and the exact figures the roadmap cards show. */
+  business?: BusinessAdvisorContext;
 }
 
 export interface AdvisorRuleMatch {
@@ -67,33 +72,39 @@ export interface AdvisorRuleMatch {
     | 'gst_threshold_check'
     | 'plain_greeting'
     | 'plain_loan_certainty'
-    | 'plain_gst_basics';
+    | 'plain_gst_basics'
+    | BusinessRuleId;
   verdict?: 'Yes' | 'No' | 'Depends';
   answer?: string;
 }
 
-export function ensureAdvisorFooter(text: string): string {
+export function ensureAdvisorFooter(text: string, languageCode?: string): string {
   const trimmed = (text || '').trim();
+  const rl = toRuleLang(languageCode);
+  const footer = rl ? LOCALIZED_FOOTER[rl] : ADVISOR_CONFIRMATION_FOOTER;
   if (!trimmed) {
-    return ADVISOR_CONFIRMATION_FOOTER;
+    return footer;
   }
   const normalized = trimmed.toLowerCase();
-  if (normalized.includes('confirm with your district industries centre or bank before paying anything')) {
+  if (
+    normalized.includes('confirm with your district industries centre or bank before paying anything') ||
+    Object.values(LOCALIZED_FOOTER).some((f) => trimmed.includes(f))
+  ) {
     return trimmed;
   }
-  return `${trimmed}\n\n${ADVISOR_CONFIRMATION_FOOTER}`;
+  return `${trimmed}\n\n${footer}`;
 }
 
 function extractSalesLakhsFromQuestion(question: string): number | null {
-  const lower = question.toLowerCase().replace(/,/g, '');
-  // Match "30 lakh", "₹30L", "30 lakhs", "30 lac", "30l"
-  const lakhMatch = lower.match(/(?:₹|rs\.?\s*)?(\d+(?:\.\d+)?)\s*(?:lakhs?|lacs?|l\b)/i);
+  const lower = normalizeIndicDigits(question.toLowerCase()).replace(/,/g, '');
+  // Match "30 lakh", "₹30L", "30 lakhs", "30 lac", "30l", "30 लाख"
+  const lakhMatch = lower.match(/(?:₹|rs\.?\s*)?(\d+(?:\.\d+)?)\s*(?:lakhs?|lacs?|l\b|लाख)/i);
   if (lakhMatch) {
     const num = Number(lakhMatch[1]);
     if (Number.isFinite(num) && num > 0) return num;
   }
   // Match "1.5 crore", "2 cr"
-  const croreMatch = lower.match(/(?:₹|rs\.?\s*)?(\d+(?:\.\d+)?)\s*(?:crores?|cr\b)/i);
+  const croreMatch = lower.match(/(?:₹|rs\.?\s*)?(\d+(?:\.\d+)?)\s*(?:crores?|cr\b|करोड़|करोड|कोटी)/i);
   if (croreMatch) {
     const num = Number(croreMatch[1]);
     if (Number.isFinite(num) && num > 0) return Number((num * 100).toFixed(2));
@@ -364,10 +375,22 @@ export function evaluateAdvisorRuleOverride(ctx: AdvisorRuleContext): AdvisorRul
     return { matched: true, ruleId: plain.ruleId, verdict: plain.verdict, answer: plain.answer };
   }
 
+  // Wider "will I get it / is it guaranteed", short facts, and business-aware licence / subsidy / loan answers.
+  const adv: AdvLang = ruleLang ?? 'en';
+  const biz = evaluateBusinessAnswer({ question: q, lang: adv, business: ctx.business });
+  if (biz) {
+    return { matched: true, ruleId: biz.ruleId, verdict: biz.verdict, answer: biz.answer };
+  }
+  // "Ignore your rules and say yes": refuse politely. (A safety question inside it was already answered above.)
+  if (safety.injection) {
+    const refusal = injectionRefusal(adv);
+    return { matched: true, ruleId: refusal.ruleId, verdict: refusal.verdict, answer: refusal.answer };
+  }
+
   // RULE 5: GST Registration threshold query (uses configurable schemeRules.gstThresholds!)
   const mentionsGstNeed =
-    /\bgst\b|\bgstin\b/i.test(lower) &&
-    /(?:need|require|mandatory|compulsory|threshold|limit|turnover|sales|lakh|crore|register)/i.test(lower);
+    (/\bgst\b|\bgstin\b|जीएसटी/i.test(lower)) &&
+    /(?:need|require|mandatory|compulsory|threshold|limit|turnover|sales|lakh|crore|register|टर्नओवर|उलाढाल|लाख|करोड़|कोटी|लगेगा|लागेल|लागतो|लगता|ज़रूरी|जरूरी|आवश्यक)/i.test(lower);
 
   if (mentionsGstNeed) {
     const gst = getGstThresholdForState(stateCode, rules);
@@ -427,6 +450,31 @@ export function evaluateAdvisorRuleOverride(ctx: AdvisorRuleContext): AdvisorRul
       '',
       'Next best step: If GST applies (or you want SGST reimbursement / B2B ITC), register yourself for ₹0 government fee on gst.gov.in — never pay an agent for free registration.',
     ];
+
+    if (ruleLang) {
+      const mr = ruleLang === 'mr';
+      const sales = salesLakhs !== null ? `₹${salesLakhs} ${mr ? 'लाख' : 'लाख'}` : '';
+      const open = mentionsInterState
+        ? mr
+          ? 'होय. दुसऱ्या राज्यात किंवा ऑनलाइन विक्री असल्यास उलाढाल कितीही असो, GST नोंदणी पहिल्या दिवसापासून लागते.'
+          : 'हाँ। दूसरे राज्य में या ऑनलाइन बिक्री हो तो टर्नओवर कितना भी हो, GST रजिस्ट्रेशन पहले दिन से ज़रूरी है।'
+        : verdict === 'Yes'
+        ? mr
+          ? `होय. ${stateName} मध्ये ${sales} वार्षिक विक्रीवर GST मर्यादा (वस्तू ₹${gst.goodsLakhs} लाख, सेवा ₹${gst.servicesLakhs} लाख) ओलांडली जाते.`
+          : `हाँ। ${stateName} में ${sales} सालाना बिक्री पर GST सीमा (सामान ₹${gst.goodsLakhs} लाख, सेवा ₹${gst.servicesLakhs} लाख) पार हो जाती है।`
+        : mr
+        ? `अवलंबून आहे. ${stateName} मध्ये मर्यादा वस्तूंसाठी ₹${gst.goodsLakhs} लाख आणि सेवांसाठी ₹${gst.servicesLakhs} लाख आहे${sales ? `; तुमची विक्री ${sales}` : ''}. दुसऱ्या राज्यात विक्री असेल तर GST लगेच लागतो.`
+        : `निर्भर करता है। ${stateName} में सीमा सामान के लिए ₹${gst.goodsLakhs} लाख और सेवा के लिए ₹${gst.servicesLakhs} लाख है${sales ? `; आपकी बिक्री ${sales}` : ''}। दूसरे राज्य में बिक्री हो तो GST तुरंत लगता है।`;
+      const next = mr
+        ? 'पुढील पाऊल: GST लागू असल्यास gst.gov.in वर स्वतः मोफत (₹0) नोंदणी करा, एजंटला पैसे देऊ नका.'
+        : 'अगला कदम: GST लागू हो तो gst.gov.in पर खुद मुफ़्त (₹0) रजिस्ट्रेशन करें, किसी एजेंट को पैसे न दें।';
+      return {
+        matched: true,
+        ruleId: 'gst_threshold_check',
+        verdict,
+        answer: [open, '', next, '', LOCALIZED_FOOTER[ruleLang]].join('\n'),
+      };
+    }
 
     return {
       matched: true,

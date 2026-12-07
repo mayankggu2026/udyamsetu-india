@@ -212,6 +212,7 @@ function buildRuleBasedAdvisory(
     statePolicy: body.statePolicy,
     stackingSummary: body.stackingSummary,
     schemeRules: body.schemeRules ?? DEFAULT_SCHEME_RULES,
+    business: body.business,
   });
   if (ruleOverride.matched && ruleOverride.answer) {
     return ruleOverride.answer;
@@ -225,7 +226,8 @@ function buildRuleBasedAdvisory(
         statePolicy: body.statePolicy,
         stackingSummary: body.stackingSummary,
         schemeRules: body.schemeRules ?? DEFAULT_SCHEME_RULES,
-      })
+      }),
+    body.languageCode
   );
 }
 
@@ -1243,6 +1245,7 @@ Rules:
       statePolicy = {},
       stackingSummary = {},
       schemeRules = DEFAULT_SCHEME_RULES,
+      business = undefined,
     } = body;
 
     if (!String(question).trim()) {
@@ -1257,15 +1260,20 @@ Rules:
       nativeName,
       script,
     });
+    // Answer in the language chosen on the screen (English, Hindi or Marathi), even when the question
+    // is typed in another script. Other languages keep the language found from the question.
+    const lockedScreenLang = ["en", "hi", "mr"].includes(String(languageCode));
+    const answerLangCode = lockedScreenLang ? String(languageCode) : effectiveLang.code;
 
     // DETERMINISTIC PRE-AI RULE CHECK (MUST OVERRIDE MODEL SO IT NEVER CONTRADICTS APP RULES)
     const ruleOverride = evaluateAdvisorRuleOverride({
       question: String(question),
-      languageCode: effectiveLang.code,
+      languageCode: answerLangCode,
       profile,
       statePolicy,
       stackingSummary,
       schemeRules,
+      business,
     });
     if (ruleOverride.matched && ruleOverride.answer) {
       res.json({
@@ -1286,7 +1294,8 @@ Rules:
       answer: buildRuleBasedAdvisory({
         ...body,
         schemeRules,
-        languageCode: effectiveLang.code,
+        lockLanguage: lockedScreenLang,
+        languageCode: answerLangCode,
         languageName: effectiveLang.name,
         nativeName: effectiveLang.nativeName,
         script: effectiveLang.script,
@@ -1329,7 +1338,8 @@ CRITICAL RULES (NEVER VIOLATE):
    - NEVER advise paying an agent or broker for free government registrations (Udyam, GST, PMEGP — all ₹0 govt fee).
    - GST thresholds for ${statePolicy.name || "this state"}: ${gst.ruleLabel} (mandatory immediately for inter-state sales).
 4. NEVER invent or state any figure the app has not calculated in User Context below. Label scheme estimates "${INDICATIVE_VERIFY_NOTICE}".
-5. Keep response concise (under 220 words) and ALWAYS end with the exact sentence: "${ADVISOR_CONFIRMATION_FOOTER}"`;
+5. Keep response concise (under 220 words) and ALWAYS end with the exact sentence: "${ensureAdvisorFooter("", answerLangCode)}"
+6. BUSINESS TYPE: ${business?.kind || "unknown"}. Licence answers must be about THIS business type only. If the app says subsidy eligibility is "${business?.eligibility || "check"}" and it is "notUsually", say plainly that this kind of business is usually not eligible for PMEGP/PMFME/state capital subsidy and NEVER quote a subsidy rupee figure or a 0% guarantee; recommend asking the DIC and a MUDRA loan instead.`;
 
         const prompt = `User Context (Single Source of Truth):
 - State/UT: ${statePolicy.name || profile.stateCode} (Policy: ${statePolicy.policyName})
@@ -1358,7 +1368,7 @@ Entrepreneur's Question (Answer strictly in ${effectiveLang.name} / ${effectiveL
           const answer = response.text?.trim();
           if (!answer) throw new Error("empty_advisory_response");
           return {
-            answer: ensureAdvisorFooter(answer),
+            answer: ensureAdvisorFooter(answer, answerLangCode),
             source: "gemini" as const,
             sources: extractSearchSources(response),
           };
@@ -1378,7 +1388,7 @@ Entrepreneur's Question (Answer strictly in ${effectiveLang.name} / ${effectiveL
           const backupAnswer = backupResponse.text?.trim();
           if (!backupAnswer) throw new Error("empty_backup_advisory_response");
           return {
-            answer: ensureAdvisorFooter(backupAnswer),
+            answer: ensureAdvisorFooter(backupAnswer, answerLangCode),
             source: "gemini" as const,
             sources: [],
           };
@@ -1389,7 +1399,7 @@ Entrepreneur's Question (Answer strictly in ${effectiveLang.name} / ${effectiveL
 
     res.json({
       ...result.data,
-      answer: ensureAdvisorFooter(result.data.answer),
+      answer: ensureAdvisorFooter(result.data.answer, answerLangCode),
       effectiveLanguageCode: effectiveLang.code,
       effectiveSpeechLang: effectiveLang.speechLang,
       analysisMode: result.analysisMode,

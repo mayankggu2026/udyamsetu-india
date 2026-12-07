@@ -94,6 +94,7 @@ import {
 } from '../data/homeL10n';
 import { assessSubsidyEligibility, buildDisplayEconomics } from '../data/subsidyEligibility';
 import { buildSafeAdvisorFallback } from '../utils/advisorRules';
+import type { BusinessAdvisorContext } from '../utils/advisorBusinessAnswers';
 
 interface VoiceHomeScreenProps {
   profile: EnterpriseProfile;
@@ -329,6 +330,24 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
         effectiveMonthlyEmiInr: displayEcon.emiInr,
       };
 
+      const business: BusinessAdvisorContext = {
+        kind: businessKindId,
+        eligibility: displayEcon.eligibility,
+        totalLakhs: stacking.totalProjectCostLakhs,
+        capitalLakhs: displayEcon.capitalLakhs,
+        stateFiveYearLakhs: displayEcon.stateFiveYearLakhs,
+        loanLakhs: displayEcon.loanLakhs,
+        ownShareLakhs: displayEcon.ownShareLakhs,
+        ownSharePercent: displayEcon.ownSharePercent,
+        emiInr: displayEcon.emiInr,
+        cgtmsePercent: notUsually ? 0 : stacking.cgtmseCoveragePercent,
+        capped: displayEcon.capped,
+        stateName: statePolicy.name,
+        stateCode: statePolicy.code,
+        gstGoodsLakhs: gstInfo.goodsLakhs,
+        gstServicesLakhs: gstInfo.servicesLakhs,
+      };
+
       try {
         const res = await fetch('/api/ai/advisory', {
           method: 'POST',
@@ -339,6 +358,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
             profile: activeProfile,
             statePolicy,
             stackingSummary,
+            business,
             schemeRules,
             languageCode: activeLangCode,
             languageName: activeLangInfo.englishName,
@@ -365,6 +385,8 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
           statePolicy,
           stackingSummary,
           schemeRules,
+          business,
+          languageCode: activeLangCode,
         });
         setAdvisorAnswer(safeFallback);
         setAdvisorSource('offline-rule-engine');
@@ -377,7 +399,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
         setAdvisorLoading(false);
       }
     },
-    [profile, language, statePolicy, stacking, schemeRules, copy.friendlyNetworkError, displayEcon]
+    [profile, language, statePolicy, stacking, schemeRules, copy.friendlyNetworkError, displayEcon, businessKindId, gstInfo]
   );
 
   // Does this device have a voice that can read the selected language aloud?

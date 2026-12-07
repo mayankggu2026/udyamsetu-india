@@ -1,5 +1,7 @@
 import { buildNotSureAnswer, isOnTopicForRuleEngine } from './advisorPlainAnswers';
 import type { LanguageCode } from '../types/msme.ts';
+import { detectBusinessIntent, generalAdvice, licenceAnswer, loanAnswer, subsidyAnswer, type BusinessAdvisorContext } from './advisorBusinessAnswers';
+import { assessSubsidyEligibility } from '../data/subsidyEligibility';
 
 export interface ResolvedAdvisoryLanguage {
   code: LanguageCode;
@@ -141,6 +143,10 @@ export interface AdvisoryFallbackBody {
   languageName?: string;
   nativeName?: string;
   script?: string;
+  /** Answer in the chosen screen language even if the question is typed in another script. */
+  lockLanguage?: boolean;
+  /** Business type and the figures the roadmap cards show. */
+  business?: BusinessAdvisorContext;
   profile?: {
     stateCode?: string;
     category?: string;
@@ -175,7 +181,12 @@ function isDocumentOrSetupQuestion(q: string): boolean {
 }
 
 export function buildLocalizedRuleBasedAdvisory(body: AdvisoryFallbackBody): string {
-  const lang = resolveEffectiveAdvisoryLanguage({
+  const lang = body.lockLanguage
+    ? (() => {
+        const meta = resolveSelfContainedLang(body.languageCode);
+        return { code: meta.effective.code, name: meta.effective.englishName, nativeName: meta.effective.nativeName, script: meta.effective.script, speechLang: meta.requested.speechLang, detectedFromQuery: false };
+      })()
+    : resolveEffectiveAdvisoryLanguage({
     question: body.question,
     languageCode: body.languageCode,
     languageName: body.languageName,
@@ -183,6 +194,7 @@ export function buildLocalizedRuleBasedAdvisory(body: AdvisoryFallbackBody): str
     script: body.script,
   });
 
+  const isDocQuery = isDocumentOrSetupQuestion(body.question || '');
   const stateName = body.statePolicy?.name ?? 'आपके चयनित राज्य/केंद्र शासित प्रदेश';
   const enStateName = body.statePolicy?.name ?? 'your selected State/UT';
   const policyName = body.statePolicy?.policyName ?? 'State MSME Policy';
@@ -196,7 +208,6 @@ export function buildLocalizedRuleBasedAdvisory(body: AdvisoryFallbackBody): str
   const tier = body.profile?.tier ?? 'Micro';
   const category = body.profile?.category ?? 'General';
   const sector = body.profile?.sector ?? 'Manufacturing';
-  const isDocQuery = isDocumentOrSetupQuestion(body.question || '');
 
   // Off-topic question: give a short honest "not sure" instead of a long essay.
   if (
@@ -208,37 +219,33 @@ export function buildLocalizedRuleBasedAdvisory(body: AdvisoryFallbackBody): str
     return buildNotSureAnswer(lang.code, body.question, body.statePolicy?.name);
   }
 
-  switch (lang.code) {
-    case 'hi':
-      if (isDocQuery) {
-        return [
-          `${stateName} में ${tier} ${sector} (${category}) शुरू करने हेतु मुख्य दस्तावेज़ व सेटअप गाइड:`,
-          `1. पहचान व मुफ़्त Udyam पंजीकरण: आधार, पैन (PAN), बैंक चालू खाता (Current Account) और udyamregistration.gov.in पर ₹0 में मुफ़्त Udyam सर्टिफिकेट लें।`,
-          `2. भूमि, NOC व लाइसेंस: किरायानामा / भूमि मालिकाना कागज़ + मकान मालिक NOC, स्थानीय शॉप एक्ट लाइसेंस, SPCB प्रदूषण सहमति (CTE/CTO), और खाद्य व्यवसाय (Agri/Food) होने पर FSSAI पंजीकरण तथा आवश्यकतानुसार GSTIN लें।`,
-          `3. सब्सिडी व बैंक लोन आवेदन: मशीनरी कोटेशन (GST इनवॉइस) और 5-वर्षीय बैंकेबल DPR के साथ ${nodalAgency} (सिंगल विंडो) या JanSamarth / PMEGP पोर्टल पर आवेदन करें — CGTMSE से ${cgtmse}% गारंटी व RBI ₹10 लाख तक बिना गारंटी लोन उपलब्ध है।`,
-        ].join('\n\n');
-      }
-      return [
-        `${stateName} में ${tier} ${sector} (${category}) के लिए प्रमाणित MSME सलाह:`,
-        `1. केंद्र + राज्य सब्सिडी लाभ (${policyName}): आपकी अनुमानित पूंजीगत सब्सिडी (Capital Subsidy) ₹${capSubsidy} लाख है, साथ ही 5 वर्षों में ब्याज सब्सिडी (${interestPct}% वार्षिक), नेट SGST (${sgstPct}%), स्टाम्प ड्यूटी और बिजली छूट से ₹${revBenefit} लाख का अतिरिक्त लाभ संभावित है।`,
-        `2. बिना गारंटी बैंक लोन: ₹${exposure} लाख की बैंक ऋण आवश्यकता के लिए CGTMSE (${cgtmse}% गारंटी कवरेज ₹5 करोड़ तक) और RBI के ₹10 लाख तक अनिवार्य बिना-कोलैटरल नियम का उपयोग करें।`,
-        `3. अगला कदम: मुफ़्त Udyam पंजीकरण, GST मशीनरी कोटेशन और 5-वर्षीय बैंकेबल DPR तैयार कर ${nodalAgency} या JanSamarth / PMEGP पोर्टल पर जमा करें।`,
-      ].join('\n\n');
+  // English, Hindi and Marathi get short plain answers that know the business type (no generic essay).
+  if (lang.code === 'en' || lang.code === 'hi' || lang.code === 'mr') {
+    const kind = body.business?.kind ?? 'unknown';
+    const ctx: BusinessAdvisorContext = {
+      ...(body.business ?? {}),
+      kind,
+      eligibility: body.business?.eligibility ?? (body.business ? assessSubsidyEligibility(kind) : 'check'),
+      capitalLakhs: body.business?.capitalLakhs ?? body.stackingSummary?.effectiveCapitalSubsidyLakhs,
+      stateFiveYearLakhs: body.business?.stateFiveYearLakhs ?? body.stackingSummary?.totalFiveYearRevenueBenefitLakhs,
+      loanLakhs: body.business?.loanLakhs ?? body.stackingSummary?.totalBankExposureLakhs,
+      cgtmsePercent: body.business?.cgtmsePercent ?? body.stackingSummary?.cgtmseCoveragePercent,
+      stateName: body.business?.stateName ?? body.statePolicy?.name,
+    };
+    const intent = detectBusinessIntent(body.question || '') ?? (isDocQuery ? 'licence' : null);
+    if (intent === 'licence') return licenceAnswer(lang.code, ctx).answer;
+    if (intent === 'subsidy') return subsidyAnswer(lang.code, ctx).answer;
+    if (intent === 'loan') return loanAnswer(lang.code, ctx).answer;
+    return generalAdvice(lang.code, ctx);
+  }
 
+  switch (lang.code) {
     case 'bn':
       return [
         `${enStateName}-এ ${tier} ${sector} (${category}) ইউনিটের জন্য সরকারি নির্দেশিকা:`,
         `1. মূলধন ও রাজ্য ভর্তুকি (${policyName}): আনুমানিক মূলধন ভর্তুকি ₹${capSubsidy} লক্ষ এবং ৫ বছরে সুদ (${interestPct}%), নেট SGST (${sgstPct}%), স্ট্যাম্প ডিউটি ও বিদ্যুৎ ছাড় সহ ₹${revBenefit} লক্ষ সুবিধা প্রযোজ্য।`,
         `2. জামানত-মুক্ত ব্যাংক ঋণ: ₹${exposure} লক্ষ ঋণের জন্য CGTMSE (${cgtmse}% কভার) এবং RBI-এর ₹১০ লক্ষ পর্যন্ত জামানত-মুক্ত ঋণ সুবিধা ব্যবহার করুন।`,
         `3. পরবর্তী পদক্ষেপ: বিনামূল্যে Udyam, GST প্রফর্মা ইনভয়েস, SPCB/FSSAI NOC ও ৫-বছরের DPR সহ ${body.statePolicy?.nodalAgency ?? 'জেলা শিল্প কেন্দ্র (DIC)'} বা JanSamarth পোর্টালে আবেদন করুন।`,
-      ].join('\n\n');
-
-    case 'mr':
-      return [
-        `${enStateName} मधील ${tier} ${sector} (${category}) उद्योगासाठी मार्गदर्शन:`,
-        `1. केंद्र + राज्य अनुदान (${policyName}): अंदाजे भांडवली अनुदान ₹${capSubsidy} लाख आणि ५ वर्षांत व्याज सवलत (${interestPct}%), निव्वळ SGST (${sgstPct}%), मुद्रांक शुल्क व वीज सवलतीतून ₹${revBenefit} लाख लाभ मिळू शकतो.`,
-        `2. तारणमुक्त बँक कर्ज: ₹${exposure} लाख कर्जासाठी CGTMSE (${cgtmse}% हमी) आणि RBI च्या ₹१० लाखांपर्यंतच्या तारणमुक्त नियमाचा वापर करा.`,
-        `3. पुढील पाऊल: मोफत Udyam नोंदणी, GST मशीनरी कोटेशन, आवश्यक NOC आणि ५-वर्षीय बँकयोग्य DPR सह ${body.statePolicy?.nodalAgency ?? 'जिल्हा उद्योग केंद्र (DIC)'} किंवा JanSamarth पोर्टलवर अर्ज करा.`,
       ].join('\n\n');
 
     case 'te':

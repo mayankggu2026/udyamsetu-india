@@ -39,6 +39,8 @@ const NOT_USUALLY: BusinessKindId[] = [
   'jewellery',
   'animalFarm',
   'organic',
+  'agriInputs',
+  'cropFarm',
   'transport',
 ];
 
