@@ -1,11 +1,19 @@
 import "dotenv/config";
 import express from "express";
+import compression from "compression";
 import type { Request, Response } from "express";
 import fs from "fs";
 import http from "http";
 import path from "path";
 import { fileURLToPath } from "url";
 import { WebSocketServer, WebSocket } from "ws";
+import {
+  isValidDeskKey,
+  rateLimit,
+  redactTicket,
+  securityHeaders,
+  createRateLimiter,
+} from "./src/server/guards.ts";
 import { GoogleGenAI, Modality, ThinkingLevel, Type } from "@google/genai";
 import type { LiveServerMessage } from "@google/genai";
 import {
@@ -871,7 +879,25 @@ function buildRuleBasedIdeaBlueprint(body: {
 
 async function startServer() {
   const app = express();
-  app.use(express.json({ limit: "12mb" }));
+  // Render (and most hosts) sit behind a proxy; this makes req.ip the real caller.
+  app.set("trust proxy", 1);
+  app.use(securityHeaders);
+  app.use(compression());
+
+  // Abuse limits. Public AI routes can cost money when a Gemini key is set. Limits are per caller
+  // and generous enough for a whole venue sharing one Wi-Fi address.
+  app.use("/api/ai", rateLimit({ windowMs: 60_000, max: 90, name: "ai" }));
+  app.use("/api/location", rateLimit({ windowMs: 60_000, max: 60, name: "loc" }));
+  app.post("/api/expert/tickets", rateLimit({ windowMs: 60_000, max: 10, name: "ticket" }));
+
+  // Only audio and document uploads need a large body; everything else is small.
+  const bigBody = express.json({ limit: "12mb" });
+  const smallBody = express.json({ limit: "256kb" });
+  app.use((req, res, next) => {
+    const big =
+      req.path === "/api/ai/transcribe-audio" || req.path === "/api/ai/verify-document";
+    return (big ? bigBody : smallBody)(req, res, next);
+  });
 
   // Health route
   app.get("/api/health", (_req: Request, res: Response) => {
@@ -2865,6 +2891,8 @@ Generate a complete, practical Indian MSME startup launch blueprint in JSON:
     createdAtMs: number;
   }
 
+  const deskKeyFrom = (req: Request) =>
+    typeof req.headers["x-desk-key"] === "string" ? (req.headers["x-desk-key"] as string) : "";
   const expertTicketsStore = new Map<string, ServerExpertTicket>();
   const expertMessagesStore = new Map<string, ServerExpertMessage[]>();
   const expertRoomPeers = new Map<
@@ -2913,16 +2941,32 @@ Generate a complete, practical Indian MSME startup launch blueprint in JSON:
   app.get("/api/expert/tickets", (req: Request, res: Response) => {
     const ownerId = typeof req.query.ownerId === "string" ? req.query.ownerId.trim() : "";
     const role = typeof req.query.role === "string" ? req.query.role.trim() : "founder";
+    const isDesk = isValidDeskKey(deskKeyFrom(req));
     const all = Array.from(expertTicketsStore.values()).sort((a, b) => b.updatedAtMs - a.updatedAtMs);
-    const filtered = role === "expert" ? all.slice(0, 50) : ownerId ? all.filter((t) => t.ownerId === ownerId) : [];
-    res.json({ tickets: filtered });
+    // The full list (with phone numbers) is only for a verified desk user.
+    const filtered =
+      role === "expert"
+        ? isDesk
+          ? all.slice(0, 50)
+          : []
+        : ownerId
+          ? all.filter((t) => t.ownerId === ownerId)
+          : [];
+    res.json({ tickets: filtered.map((t) => redactTicket(t, ownerId, isDesk)) });
   });
 
   app.get("/api/expert/tickets/:ticketId/messages", (req: Request, res: Response) => {
     const ticketId = String(req.params.ticketId || "").trim();
-    const ticket = expertTicketsStore.get(ticketId) || null;
+    const ownerId = typeof req.query.ownerId === "string" ? req.query.ownerId.trim() : "";
+    const isDesk = isValidDeskKey(deskKeyFrom(req));
+    const found = expertTicketsStore.get(ticketId) || null;
+    // Only the ticket's owner (or the desk) can read the conversation.
+    if (found && !isDesk && found.ownerId !== ownerId) {
+      res.status(403).json({ error: "This conversation belongs to another user.", ticket: null, messages: [] });
+      return;
+    }
     const messages = expertMessagesStore.get(ticketId) ?? [];
-    res.json({ ticket, messages });
+    res.json({ ticket: found ? redactTicket(found, ownerId, isDesk) : null, messages });
   });
 
   app.post("/api/expert/tickets", (req: Request, res: Response) => {
@@ -2935,6 +2979,11 @@ Generate a complete, practical Indian MSME startup launch blueprint in JSON:
 
     const existingTicket = expertTicketsStore.get(cleanId);
     if (existingTicket) {
+      const claimedOwner = typeof b.ownerId === "string" ? b.ownerId.trim() : "";
+      if (claimedOwner !== existingTicket.ownerId) {
+        res.status(409).json({ error: "That ticket id is already in use." });
+        return;
+      }
       res.json({
         ticket: existingTicket,
         messages: expertMessagesStore.get(cleanId) ?? [],
@@ -2993,6 +3042,10 @@ Generate a complete, practical Indian MSME startup launch blueprint in JSON:
   });
 
   app.patch("/api/expert/tickets/:ticketId", (req: Request, res: Response) => {
+    if (!isValidDeskKey(deskKeyFrom(req))) {
+      res.status(403).json({ error: "Only the expert desk can change a ticket." });
+      return;
+    }
     const ticketId = String(req.params.ticketId || "").trim();
     const ticket = expertTicketsStore.get(ticketId);
     if (!ticket) {
@@ -3041,6 +3094,16 @@ Generate a complete, practical Indian MSME startup launch blueprint in JSON:
     });
     app.use(vite.middlewares);
   } else {
+    // Built files have hashed names, so browsers can keep them for a year.
+    app.use(
+      "/assets",
+      express.static(path.join(distPath, "assets"), { immutable: true, maxAge: "365d" })
+    );
+    // The service worker must always be re-checked so updates reach users.
+    app.get("/sw.js", (_req, res) => {
+      res.setHeader("Cache-Control", "no-cache");
+      res.sendFile(path.join(distPath, "sw.js"));
+    });
     app.use(express.static(distPath));
     app.get("*", (req: Request, res: Response) => {
       if (req.path.startsWith("/api/")) {
@@ -3076,10 +3139,16 @@ Generate a complete, practical Indian MSME startup launch blueprint in JSON:
   expertWss.on("connection", (ws: WebSocket) => {
     let joinedTicketId: string | null = null;
     let peerMeta: { ws: WebSocket; role: "founder" | "expert"; name: string; uid: string } | null = null;
+    let isDesk = false;
+    // Per-connection flood guard: 40 frames a minute is plenty for a chat.
+    const frameCheck = createRateLimiter({ windowMs: 60_000, max: 40 });
 
     ws.on("message", (raw) => {
       try {
+        if (!frameCheck("frame").allowed) return;
+        if (raw.toString().length > 8000) return;
         const event = JSON.parse(raw.toString()) as {
+          deskKey?: string;
           type?: string;
           ticketId?: string;
           role?: "founder" | "expert";
@@ -3098,6 +3167,11 @@ Generate a complete, practical Indian MSME startup launch blueprint in JSON:
         };
 
         if (event.type === "desk:subscribe") {
+          if (!isValidDeskKey(event.deskKey)) {
+            ws.send(JSON.stringify({ type: "desk:denied" }));
+            return;
+          }
+          isDesk = true;
           expertDeskSubscribers.add(ws);
           const snapshot = Array.from(expertTicketsStore.values())
             .sort((a, b) => b.updatedAtMs - a.updatedAtMs)
@@ -3108,6 +3182,12 @@ Generate a complete, practical Indian MSME startup launch blueprint in JSON:
 
         if (event.type === "ticket:join" && event.ticketId) {
           const ticketId = String(event.ticketId).trim();
+          if (event.role === "expert" && isValidDeskKey(event.deskKey)) isDesk = true;
+          const known = expertTicketsStore.get(ticketId);
+          if (known && !isDesk && known.ownerId !== String(event.uid || "")) {
+            ws.send(JSON.stringify({ type: "join:denied", ticketId }));
+            return;
+          }
           if (joinedTicketId && peerMeta) {
             expertRoomPeers.get(joinedTicketId)?.delete(peerMeta);
             broadcastRoomPresence(joinedTicketId);
@@ -3115,7 +3195,7 @@ Generate a complete, practical Indian MSME startup launch blueprint in JSON:
           joinedTicketId = ticketId;
           peerMeta = {
             ws,
-            role: event.role === "expert" ? "expert" : "founder",
+            role: event.role === "expert" && isDesk ? "expert" : "founder",
             name: String(event.name || "Participant").slice(0, 120),
             uid: String(event.uid || "guest").slice(0, 128),
           };
@@ -3128,7 +3208,7 @@ Generate a complete, practical Indian MSME startup launch blueprint in JSON:
             JSON.stringify({
               type: "messages:init",
               ticketId,
-              ticket: expertTicketsStore.get(ticketId) ?? null,
+              ticket: known ? redactTicket(known, String(event.uid || ""), isDesk) : null,
               messages: expertMessagesStore.get(ticketId) ?? [],
             })
           );
@@ -3138,6 +3218,7 @@ Generate a complete, practical Indian MSME startup launch blueprint in JSON:
 
         if (event.type === "ticket:message" && event.ticketId && event.message?.body) {
           const ticketId = String(event.ticketId).trim();
+          if (joinedTicketId !== ticketId) return; // must join (and pass the owner check) first
           const bodyText = String(event.message.body).trim().slice(0, 1500);
           if (!bodyText) return;
 
@@ -3151,7 +3232,7 @@ Generate a complete, practical Indian MSME startup launch blueprint in JSON:
           if (existingList.some((m) => m.id === msgId)) return;
 
           const ticket = expertTicketsStore.get(ticketId);
-          const role = event.message.senderRole === "expert" ? "expert" : "founder";
+          const role = event.message.senderRole === "expert" && isDesk ? "expert" : "founder";
           const now = Date.now();
           const newMsg: ServerExpertMessage = {
             id: msgId,
@@ -3191,6 +3272,7 @@ Generate a complete, practical Indian MSME startup launch blueprint in JSON:
         }
 
         if (event.type === "ticket:status" && event.ticketId && event.status) {
+          if (!isDesk) return;
           const ticketId = String(event.ticketId).trim();
           const ticket = expertTicketsStore.get(ticketId);
           if (!ticket) return;
@@ -3225,7 +3307,18 @@ Generate a complete, practical Indian MSME startup launch blueprint in JSON:
     });
   });
 
+  // Each live voice session uses paid Gemini audio: cap sessions per caller and their length.
+  const liveVoiceCheck = createRateLimiter({ windowMs: 10 * 60_000, max: 6 });
   wss.on("connection", async (clientWs: WebSocket, req) => {
+    const fwd = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim();
+    const callerIp = fwd || req.socket.remoteAddress || "unknown";
+    if (!liveVoiceCheck(callerIp).allowed) {
+      clientWs.send(JSON.stringify({ error: "Too many live voice sessions. Please try again in a few minutes." }));
+      clientWs.close();
+      return;
+    }
+    const sessionTimer = setTimeout(() => clientWs.close(), 8 * 60_000);
+    clientWs.on("close", () => clearTimeout(sessionTimer));
     if (!ai) {
       clientWs.send(
         JSON.stringify({

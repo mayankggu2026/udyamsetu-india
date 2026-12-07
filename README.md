@@ -58,6 +58,7 @@ Copy `.env.example` to `.env` only if you want the AI features. All variables ar
 | `PORT` | No | Port the server listens on. Defaults to `3000`. |
 | `NODE_ENV` | No | `production` serves the built app (set by Docker). `development` runs the Vite dev server. |
 | `DISABLE_HMR` | No | Development only. `true` turns off hot reload and file watching. |
+| `EXPERT_DESK_KEY` | No | Secret that opens the expert desk. Left empty, the desk is closed and each user only ever sees their own support tickets. |
 
 The Firebase web configuration in `firebase-applet-config.json` is the public client configuration used for optional Google sign-in and saving a user's dossier. It is not a server secret; access is controlled by `firestore.rules`.
 
