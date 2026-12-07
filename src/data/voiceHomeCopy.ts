@@ -26,6 +26,7 @@ export const OFFICIAL_PORTAL_SOURCES = {
   gst: { label: 'gst.gov.in', url: 'https://www.gst.gov.in/' },
   pmegp: { label: 'kviconline.gov.in', url: 'https://www.kviconline.gov.in/pmegpeportal/' },
   fssai: { label: 'foscos.fssai.gov.in', url: 'https://foscos.fssai.gov.in/' },
+  cdsco: { label: 'cdsco.gov.in', url: 'https://cdsco.gov.in/' },
 } as const;
 
 export const JUDGE_DEMO_PROFILE: EnterpriseProfile = {

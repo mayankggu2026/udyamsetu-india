@@ -63,6 +63,7 @@ import {
   VoiceSessionHandle,
 } from '../utils/speech';
 import { parseProfileVoiceCommand, STATE_ALIASES } from '../utils/voiceProfileParser';
+import { detectBusinessKind, getBusinessKind, pickLang3 } from '../data/businessLicences';
 import {
   freshGuidedProfile,
   parseSpokenAmountLakhs,
@@ -351,6 +352,11 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
 
       if (currentStep === 1) {
         setSpokenIdea(text);
+        // Use the business the person named to pick the sector (drives subsidies and licences).
+        const heardKind = getBusinessKind(detectBusinessKind(text, nextProfile.sector));
+        if (heardKind.sectorHint) {
+          nextProfile.sector = heardKind.sectorHint;
+        }
         if (!nextProfile.enterpriseName) {
           nextProfile.enterpriseName = text.slice(0, 56);
         }
@@ -492,7 +498,6 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
 
   // Build plain-language 5 cards directly from the central single source of truth
   const fiveCards = useMemo(() => {
-    const isFood = profile.sector === 'Agri & Food Processing';
     const ownership = profile.ownership || 'Proprietorship';
     const isCorporate =
       ownership === 'Private Limited Company' ||
@@ -506,12 +511,22 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
         ? `1) ${ownership} सेटअप पूरा करें। 2) udyamregistration.gov.in पर ₹0 (मुफ़्त) उद्यम रजिस्ट्रेशन करें — किसी एजेंट को पैसे न दें। 3) बैंक में करंट अकाउंट खोलें।`
         : `1) Set up ${ownership}${isCorporate ? ' via MCA' : ''}. 2) Register free (₹0 govt fee) on udyamregistration.gov.in — never pay an agent. 3) Open your business current account.`;
 
-    const card2Summary =
+    const businessKind = getBusinessKind(
+      detectBusinessKind(spokenIdea || profile.enterpriseName, profile.sector),
+    );
+    const gstTail =
       language === 'mr'
-        ? `${isFood ? 'अन्न व्यवसायासाठी FSSAI (FoSCoS) परवाना आवश्यक. ' : ''}GST मर्यादा (${statePolicy.name}): वस्तू ₹${gstInfo.goodsLakhs}L / सेवा ₹${gstInfo.servicesLakhs}L (राज्याबाहेर विक्रीसाठी पहिल्या दिवसापासून GST आवश्यक). प्रदूषण मंडळ (SPCB) श्रेणी तपासा.`
+        ? `GST मर्यादा (${statePolicy.name}): वस्तू ₹${gstInfo.goodsLakhs}L / सेवा ₹${gstInfo.servicesLakhs}L (राज्याबाहेर विक्रीसाठी पहिल्या दिवसापासून GST आवश्यक).`
         : language === 'hi'
-        ? `${isFood ? 'फूड यूनिट के लिए FSSAI (FoSCoS) लाइसेंस ज़रूरी है। ' : ''}GST सीमा (${statePolicy.name}): सामान ₹${gstInfo.goodsLakhs}L / सेवा ₹${gstInfo.servicesLakhs}L (अंतर-राज्य बिक्री पर दिन 1 से GST)। प्रदूषण बोर्ड (SPCB) श्रेणी जांचें।`
-        : `${isFood ? 'FSSAI food licence (FoSCoS) required before sale. ' : ''}GST threshold (${statePolicy.name}): ₹${gstInfo.goodsLakhs}L for goods / ₹${gstInfo.servicesLakhs}L for services (Day-1 mandatory for inter-state sales). Check SPCB pollution category before setup.`;
+        ? `GST सीमा (${statePolicy.name}): सामान ₹${gstInfo.goodsLakhs}L / सेवा ₹${gstInfo.servicesLakhs}L (अंतर-राज्य बिक्री पर दिन 1 से GST)।`
+        : `GST threshold (${statePolicy.name}): ₹${gstInfo.goodsLakhs}L for goods / ₹${gstInfo.servicesLakhs}L for services (Day-1 mandatory for inter-state sales).`;
+    const card2Summary = `${pickLang3(businessKind.licences, language)} ${gstTail}`;
+    const card2Sources =
+      businessKind.source === 'cdsco'
+        ? [OFFICIAL_PORTAL_SOURCES.gst, OFFICIAL_PORTAL_SOURCES.cdsco]
+        : businessKind.source === 'fssai'
+        ? [OFFICIAL_PORTAL_SOURCES.gst, OFFICIAL_PORTAL_SOURCES.fssai]
+        : [OFFICIAL_PORTAL_SOURCES.gst, OFFICIAL_PORTAL_SOURCES.udyam];
 
     const card3Summary =
       language === 'mr'
@@ -550,12 +565,10 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
         title: copy.cardTitles.licences,
         icon: ShieldCheck,
         summary: card2Summary,
-        highlightMetric: `GST: ₹${gstInfo.goodsLakhs}L Goods / ₹${gstInfo.servicesLakhs}L Services`,
+        highlightMetric: `${pickLang3(businessKind.label, language)} · GST: ₹${gstInfo.goodsLakhs}L / ₹${gstInfo.servicesLakhs}L`,
         detailModule: 'compliance' as ActiveModule,
         indicative: true,
-        sources: isFood
-          ? [OFFICIAL_PORTAL_SOURCES.gst, OFFICIAL_PORTAL_SOURCES.fssai]
-          : [OFFICIAL_PORTAL_SOURCES.gst, OFFICIAL_PORTAL_SOURCES.udyam],
+        sources: card2Sources,
       },
       {
         id: 'subsidy',
@@ -594,7 +607,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
         ],
       },
     ];
-  }, [profile, statePolicy, stacking, dpr, gstInfo, language, copy.cardTitles]);
+  }, [profile, statePolicy, stacking, dpr, gstInfo, language, copy.cardTitles, spokenIdea]);
 
   // Execute a specific Judge Demo stage (0..6)
   const executeDemoStage = useCallback(
