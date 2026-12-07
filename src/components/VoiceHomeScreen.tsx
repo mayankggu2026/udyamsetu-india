@@ -110,6 +110,21 @@ const QUICK_OWNERS: Array<{
 
 const DEMO_STAGE_DURATIONS_MS = [10000, 7500, 7500, 8000, 8000, 7000, 12000]; // Total = 60,000ms (60s)
 
+// Hint inside the typing box, in the user's language (machine-written; a native speaker should review).
+const IDEA_PLACEHOLDER: Record<string, string> = {
+  en: 'e.g. Flour & spice mill, tailoring shop, dairy...',
+  hi: 'जैसे: आटा चक्की, सिलाई की दुकान, डेयरी...',
+  mr: 'उदा. पिठाची गिरणी, शिवणकाम, दुग्धव्यवसाय...',
+  bn: 'যেমন: আটার কল, দর্জির দোকান, ডেয়ারি...',
+  te: 'ఉదా: పిండి మిల్లు, టైలరింగ్ షాప్, డెయిరీ...',
+  ta: 'எ.கா. மாவு மில், தையல் கடை, பால் பண்ணை...',
+  gu: 'જેમ કે: લોટની ચક્કી, સિલાઈ દુકાન, ડેરી...',
+  kn: 'ಉದಾ: ಹಿಟ್ಟಿನ ಗಿರಣಿ, ಹೊಲಿಗೆ ಅಂಗಡಿ, ಡೈರಿ...',
+  ml: 'ഉദാ: മാവ് മിൽ, തയ്യൽ കട, ഡയറി...',
+  pa: 'ਜਿਵੇਂ: ਆਟਾ ਚੱਕੀ, ਸਿਲਾਈ ਦੀ ਦੁਕਾਨ, ਡੇਅਰੀ...',
+  or: 'ଯଥା: ଆଟା କଳ, ସିଲେଇ ଦୋକାନ, ଡେରି...',
+};
+
 export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
   profile,
   onChangeProfile,
@@ -910,7 +925,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
                   type="text"
                   value={textInput}
                   onChange={(e) => setTextInput(e.target.value)}
-                  placeholder="e.g. Flour & spice mill, tailoring shop, dairy..."
+                  placeholder={IDEA_PLACEHOLDER[language] ?? IDEA_PLACEHOLDER.en}
                   className="flex-1 min-h-[48px] px-4 rounded-xl border border-stone-300 bg-white text-base text-[#0F172A] focus:outline-2 focus:outline-[#0F2A4A]"
                 />
                 <button

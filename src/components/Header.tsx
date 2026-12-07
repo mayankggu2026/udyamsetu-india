@@ -185,9 +185,9 @@ export const Header: React.FC<HeaderProps> = ({
               onSelectModule('idea');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="flex items-baseline gap-1.5 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#0F2A4A] rounded-md px-1"
+            className="flex items-baseline gap-1.5 whitespace-nowrap min-w-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#0F2A4A] rounded-md px-1"
           >
-            <span className="font-display text-base sm:text-lg font-bold tracking-tight text-[#0F2A4A]">
+            <span className="font-display text-base sm:text-lg font-bold tracking-tight text-[#0F2A4A] truncate">
               UdyamSetu
             </span>
             <span className="hidden sm:inline text-xs font-medium text-slate-500">
@@ -202,10 +202,11 @@ export const Header: React.FC<HeaderProps> = ({
             type="button"
             onClick={onOpenLiveVoice}
             title="Open Live Voice Advisor"
+            aria-label="Voice"
             className="min-h-[44px] sm:min-h-[38px] px-3 sm:px-3.5 py-1.5 rounded-lg bg-[#15803D] hover:bg-[#166534] text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Mic className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>Voice</span>
+            <span className="hidden min-[400px]:inline">Voice</span>
           </button>
 
           <button

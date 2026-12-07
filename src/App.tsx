@@ -97,6 +97,11 @@ export default function App() {
     initialShared?.language ?? savedWorkspace?.language ?? 'en'
   );
   const [languageModalOpen, setLanguageModalOpen] = useState(false);
+
+  // Screen readers and search engines need the page language to match what is shown.
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
   const [cloudDrawerOpen, setCloudDrawerOpen] = useState(false);
   const [dpiModalOpen, setDpiModalOpen] = useState(false);
   const [liveVoiceOpen, setLiveVoiceOpen] = useState(false);
