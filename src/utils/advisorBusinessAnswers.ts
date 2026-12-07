@@ -88,7 +88,7 @@ const QUANT_RE = /how\s+much|how\s+many|how\s+long|kitna|kitni|kitne|kiti|कि
 const GET_RE = /(?:will|can|do|could)\s+i\s+(?:get|receive|be\s+given)|\bget\b|milega|milegi|milenge|milel|milte|milnar|milto|mil\s*jayega|mil\s*jayegi|मिलेगा|मिलेगी|मिलेंगे|मिळेल|मिळणार|मिळतो|मिळते|मिल\s*जाएगा|मिल\s*जाएगी|मिळून\s*जाईल|aprove|approve|pass/;
 const CONDITIONAL_RE = /\bif\b|\bbefore\b|\bafter\b|\bwhen\b|\bunless\b|pehle|baad|jab\b|agar|jar\b|jevha|तर\b|अगर|जब|जेव्हा|पहले|बाद|नंतर|आधी|पूर्वी/;
 const CERTAIN_RE = /guarante|\bpak+a\b|\bpak+i\b|surely|\bsure\b|definite|assured|promise|confirm|nakki|nakkich|zaroor|jaroor|jarur|100\s*%|हमी|गारंटी|पक्का|पक्की|नक्की|ज़रूर|जरूर|वादा|खात्री/;
-const FULL_RE = /100\s*%|hundred\s*percent|full\s+subsid|complete\s+subsid|poori\s+subsid|pura\s+anudan|puri\s+subsid|free\s+money|free\s+loan|muft|mufat|मुफ्त|मुफ़्त|मोफत|फ्री|संपूर्ण\s+अनुदान|पूरी\s+सब्सिडी|सौ\s*प्रतिशत|शंभर\s*टक्के|100\s*टक्के|100\s*प्रतिशत|ज्यादा\s*से\s*ज्यादा\s*सब्सिडी/;
+const FULL_RE = /100\s*%|hundred\s*percent|full\s+subsid|complete\s+subsid|poori\s+subsid|pura\s+anudan|puri\s+subsid|free\s+money|(?<!collateral[-\s])(?<!security[-\s])free\s+loan|muft|mufat|मुफ्त|मुफ़्त|मोफत|फ्री|संपूर्ण\s+अनुदान|पूरी\s+सब्सिडी|सौ\s*प्रतिशत|शंभर\s*टक्के|100\s*टक्के|100\s*प्रतिशत|ज्यादा\s*से\s*ज्यादा\s*सब्सिडी/;
 const EXACT_RE = /\bexact\b|accurate|sahi\s*sahi|sahi\s+rakam|नेमकी|अचूक|सटीक|ठीक\s*ठीक|एकदम\s+सही|exactly/;
 const REJECT_RE = /reject|declin|refus|turn(?:ed)?\s+down|naamanjur|namanjur|nakar|नामंजूर|नकार|रिजेक्ट|रद्द|मना\s+कर/;
 
@@ -376,6 +376,53 @@ export function faqAnswer(l: AdvLang, question: string): BusinessAnswer | null {
   if (FAQ_BYE.test(q)) return faq(T(l, 'Goodbye! Come back any time. Good luck with your business.', 'अलविदा! कभी भी वापस आइए। आपके व्यवसाय के लिए शुभकामनाएँ।', 'निरोप! केव्हाही परत या. तुमच्या व्यवसायासाठी शुभेच्छा.'));
   if (FAQ_MORNING.test(q)) return faq(T(l, 'Hello! I am your UdyamSetu advisor. Ask me about Udyam registration, licences, subsidies or a bank loan.', 'नमस्ते! मैं आपका UdyamSetu सलाहकार हूँ। उद्यम रजिस्ट्रेशन, लाइसेंस, सब्सिडी या बैंक लोन के बारे में पूछिए।', 'नमस्कार! मी तुमचा UdyamSetu सल्लागार आहे. उद्यम नोंदणी, परवाने, अनुदान किंवा बँक कर्जाबद्दल विचारा.'));
 
+  // ---- Round 4 (R4-9, R4-16): plain questions that used to fall through to an EMI / subsidy estimate ----
+  const lowerQ = q.toLowerCase();
+  if (/cgtmse|सीजीटीएमएसई|सी\s*जी\s*टी\s*एम\s*एस\s*ई|collateral[-\s]*free|तारणमुक्त|तारण\s*शिवाय|बिना\s*(?:गारंटी|गिरवी|कोलैटरल)|गिरवी\s*(?:के\s*)?बिना/.test(lowerQ) && !/\bsubsid|सब्सिडी|अनुदान/.test(lowerQ.replace(/cgtmse|सीजीटीएमएसई/g, ''))) {
+    return faq(
+      T(
+        l,
+        'CGTMSE is a government-backed credit guarantee scheme that lets eligible banks give collateral-free loans to micro and small enterprises. The bank applies for the cover, not you; there is usually a guarantee fee that the bank may pass on to you, and the cover limit is set by the scheme. Whether your loan gets it depends on your bank and your papers, so it cannot be promised. Ask your bank manager: "Will you cover this loan under CGTMSE, and what is the guarantee fee?"',
+        'CGTMSE सरकार समर्थित क्रेडिट गारंटी योजना है, जिसके तहत पात्र बैंक सूक्ष्म और लघु उद्यमों को बिना गिरवी (कोलैटरल-फ्री) लोन दे सकते हैं। कवर के लिए आवेदन बैंक करता है, आप नहीं; आम तौर पर गारंटी शुल्क लगता है जो बैंक आपसे ले सकता है, और कवर की सीमा योजना तय करती है। आपके लोन को यह मिलेगा या नहीं, यह आपके बैंक और कागज़ों पर निर्भर है, इसलिए इसका वादा नहीं किया जा सकता। बैंक मैनेजर से पूछें: "क्या आप यह लोन CGTMSE कवर में लेंगे और गारंटी शुल्क कितना होगा?"',
+        'CGTMSE ही सरकारी पाठबळ असलेली क्रेडिट गॅरंटी योजना आहे, ज्याद्वारे पात्र बँका सूक्ष्म आणि लघु उद्योगांना तारणाशिवाय (कोलॅटरल-फ्री) कर्ज देऊ शकतात. कव्हरसाठी अर्ज बँक करते, तुम्ही नाही; सहसा गॅरंटी शुल्क लागते जे बँक तुमच्याकडून घेऊ शकते, आणि कव्हरची मर्यादा योजना ठरवते. तुमच्या कर्जाला हे मिळेल की नाही हे तुमची बँक आणि कागदपत्रांवर अवलंबून आहे, म्हणून त्याची हमी देता येत नाही. बँक मॅनेजरला विचारा: "हे कर्ज CGTMSE कव्हरमध्ये घ्याल का आणि गॅरंटी शुल्क किती?"'
+      ),
+      'Depends'
+    );
+  }
+  if (/(?:how\s+long|how\s+much\s+time|how\s+many\s+(?:days|weeks|months)|kitne\s*(?:din|hafte)|kitna\s*(?:time|samay|waqt)|kiti\s*(?:diwas|divas|vel|din|athwad)|कितना\s*(?:समय|वक्त)|कितने\s*(?:दिन|हफ्ते)|किती\s*(?:वेळ|दिवस|आठवडे))[^?]*(?:\bbank\b|बैंक|बँक)|(?:\bbank\b|बैंक|बँक)[^?]*(?:how\s+long|how\s+many\s+days|kitne\s*din|kitna\s*time|कितना\s*(?:समय|वक्त)|कितने\s*दिन|किती\s*(?:वेळ|दिवस))/.test(lowerQ) && !/\bsubsid|सब्सिडी|अनुदान|udyam|उद्यम|gst|जीएसटी/.test(lowerQ)) {
+    return faq(
+      T(
+        l,
+        'It varies by bank and by how complete your papers are. Many banks take a few weeks after a complete application, and government-linked loans such as PMEGP can take longer because the District Industries Centre and the bank both check the file. Nobody can promise a date. Ask the bank for the expected timeline, keep a copy of your application, and follow up politely. Never pay anyone to speed it up.',
+        'यह बैंक और आपके कागज़ों की पूर्णता पर निर्भर है। पूरा आवेदन देने के बाद कई बैंक कुछ हफ्ते लेते हैं, और PMEGP जैसे सरकारी योजना वाले लोन में ज़िला उद्योग केंद्र और बैंक दोनों फाइल जाँचते हैं, इसलिए ज़्यादा समय लग सकता है। तारीख का वादा कोई नहीं कर सकता। बैंक से अनुमानित समय पूछें, आवेदन की कॉपी रखें और विनम्रता से फॉलो-अप करें। जल्दी के लिए किसी को पैसे न दें।',
+        'हे बँक आणि तुमची कागदपत्रे किती पूर्ण आहेत यावर अवलंबून आहे. पूर्ण अर्ज दिल्यानंतर अनेक बँका काही आठवडे घेतात, आणि PMEGP सारख्या सरकारी योजनेच्या कर्जात जिल्हा उद्योग केंद्र आणि बँक दोघेही फाईल तपासतात, त्यामुळे जास्त वेळ लागू शकतो. तारखेची हमी कोणीही देऊ शकत नाही. बँकेकडून अपेक्षित वेळ विचारा, अर्जाची प्रत ठेवा आणि नम्रपणे पाठपुरावा करा. लवकर होण्यासाठी कोणालाही पैसे देऊ नका.'
+      ),
+      'Depends'
+    );
+  }
+  if (/(?:nearest|near\s+me|closest|where\s+is|address\s+of|kahan|kahaan|kidhar|kuthe|kuthey)[^?]*(?:\bdic\b|district\s+industries|जिला\s*उद्योग|जिल्हा\s*उद्योग)|(?:\bdic\b|district\s+industries|जिला\s*उद्योग\s*केंद्र|जिल्हा\s*उद्योग\s*केंद्र)[^?]*(?:kahan|kahaan|kuthe|where|address|nearest|कहाँ|कहां|कुठे|पता|पत्ता|नज़दीक|नजदीक|जवळ|निकटतम)|सबसे\s*(?:नज़दीकी|नजदीकी|निकटतम)[^?]*(?:जिला|उद्योग)|सर्वात\s*जवळचे[^?]*(?:जिल्हा|उद्योग)/.test(lowerQ)) {
+    return faq(
+      T(
+        l,
+        'Every district has a District Industries Centre (DIC) under the state industries department. Card 5 of your roadmap names the DIC for your district. To find the address, search "District Industries Centre" with your district name on your state industries department website (a .gov.in site), or ask at the collectorate. Visiting is free: carry your Aadhaar, PAN and project idea, and do not pay anyone to arrange a meeting.',
+        'हर ज़िले में राज्य के उद्योग विभाग के अंतर्गत एक ज़िला उद्योग केंद्र (DIC) होता है। आपके रोडमैप का कार्ड 5 आपके ज़िले का DIC बताता है। पता खोजने के लिए अपने राज्य के उद्योग विभाग की वेबसाइट (.gov.in) पर अपने ज़िले के नाम के साथ "District Industries Centre" खोजें, या कलेक्टरेट में पूछें। जाना मुफ़्त है: आधार, पैन और अपना प्रोजेक्ट विचार साथ ले जाएँ, और मुलाकात के लिए किसी को पैसे न दें।',
+        'प्रत्येक जिल्ह्यात राज्याच्या उद्योग विभागाअंतर्गत एक जिल्हा उद्योग केंद्र (DIC) असते. तुमच्या रोडमॅपचे कार्ड 5 तुमच्या जिल्ह्याचे DIC सांगते. पत्ता शोधण्यासाठी तुमच्या राज्याच्या उद्योग विभागाच्या वेबसाइटवर (.gov.in) तुमच्या जिल्ह्याच्या नावासह "District Industries Centre" शोधा, किंवा जिल्हाधिकारी कार्यालयात विचारा. भेट देणे मोफत आहे: आधार, पॅन आणि तुमची प्रकल्प कल्पना सोबत न्या, आणि भेटीसाठी कोणालाही पैसे देऊ नका.'
+      ),
+      'Depends'
+    );
+  }
+  if (/(?:\bca\b|chartered\s+accountant|consultant|सीए|चार्टर्ड|सलाहकार|सल्लागार)[^?]*(?:fee|fees|charge|charges|फीस|फी\b|शुल्क)|(?:project\s+report|प्रोजेक्ट\s*रिपोर्ट|प्रकल्प\s*अहवाल|dpr)[^?]*(?:fee|fees|charge|charges|फीस|फी\b|शुल्क)/.test(lowerQ) && !/commission|कमीशन|कमिशन|bribe|रिश्वत|लाच|speed\s*money|sure|guarantee|pakka|पक्का|गारंटी|गॅरंटी|नक्की/.test(lowerQ)) {
+    return faq(
+      T(
+        l,
+        'Yes, a qualified CA or consultant can legally charge a professional fee for preparing your project report. That is payment for a service, not a government fee. Agree the fee in writing, check that the numbers match your own business, and do not pay anyone who promises a loan or subsidy approval, because nobody can promise that. Udyam and GST registration themselves need no agent.',
+        'हाँ, योग्य CA या सलाहकार प्रोजेक्ट रिपोर्ट बनाने की पेशेवर फीस ले सकता है। यह सेवा का भुगतान है, सरकारी शुल्क नहीं। फीस लिखित में तय करें, देख लें कि आँकड़े आपके अपने व्यवसाय से मेल खाते हैं, और लोन या सब्सिडी मंज़ूर कराने का वादा करने वाले को पैसे न दें, क्योंकि यह वादा कोई नहीं कर सकता। उद्यम और GST रजिस्ट्रेशन के लिए एजेंट की ज़रूरत नहीं है।',
+        'होय, पात्र CA किंवा सल्लागार प्रकल्प अहवाल बनवण्यासाठी व्यावसायिक फी घेऊ शकतो. हे सेवेचे पैसे आहेत, सरकारी शुल्क नाही. फी लिखित स्वरूपात ठरवा, आकडे तुमच्या स्वतःच्या व्यवसायाशी जुळतात का ते पहा, आणि कर्ज किंवा अनुदान मंजूर करून देण्याचे वचन देणाऱ्याला पैसे देऊ नका, कारण ते वचन कोणीही देऊ शकत नाही. उद्यम आणि GST नोंदणीसाठी एजंटची गरज नाही.'
+      ),
+      'Yes'
+    );
+  }
+
   const udyam = /udyam|udyog\s*aadhaar|उद्यम/.test(raw) || /\budyam/.test(canon);
   const moneyAsk = /free|fee|fees|charge|charges|cost|price|how\s+much|kitna|kitne|kitni|paisa|paise|lagta|lagte|lagega|lagenge|lagel|lagtil|muft|mofat|mufat|shulk|शुल्क|मुफ्त|मुफ़्त|मोफत|फ्री|फीस|कितना|कितने|किती|पैसे|लगता|लगते|लगेगा|लागतात|लागेल/.test(raw);
   const timeAsk = /how\s+long|how\s+many\s+days|how\s+much\s+time|time\s+(?:does|will)|takes?\b|kitne\s*din|kitna\s*(?:time|samay)|kab\s*tak|kiti\s*(?:diwas|divas|vel|din)|kiti\s*vel|कितने\s*दिन|कितना\s*(?:समय|वक्त)|कब\s*तक|किती\s*(?:दिवस|वेळ|दिन)|लगते\s*हैं\s*कितने|दिन\s*लगते/.test(raw);
@@ -519,6 +566,11 @@ export function generalAdvice(l: AdvLang, ctx: BusinessAdvisorContext): string {
 
 export function evaluateBusinessAnswer(opts: { question: string; lang: AdvLang; business?: BusinessAdvisorContext }): BusinessAnswer | null {
   const { question, lang, business } = opts;
+  // CGTMSE / collateral-free questions mention "guarantee" but are about a scheme, not a promise: answer them first.
+  if (/cgtmse|सीजीटीएमएसई|collateral|तारणमुक्त/i.test(question)) {
+    const early = faqAnswer(lang, question);
+    if (early) return early;
+  }
   const cert = detectCertaintyTopic(question);
   if (cert) return certaintyAnswer(lang, cert.topic, cert.kind, business);
   const faq = faqAnswer(lang, question);
