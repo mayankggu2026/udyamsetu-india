@@ -1,0 +1,10 @@
+import { chromium } from '@playwright/test';
+const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium-1243/chrome-linux64/chrome'});
+const ctx=await b.newContext({viewport:{width:390,height:800},hasTouch:true,isMobile:true});
+const page=await ctx.newPage();
+await page.goto('http://localhost:3100');await page.waitForTimeout(2000);
+console.log(await page.innerText('body'));
+console.log((await page.locator('button').allInnerTexts()).join(' | '));
+console.log(await page.locator('input,textarea').evaluateAll(e=>e.map(x=>x.outerHTML.slice(0,200))));
+await page.screenshot({path:'/home/claude/udyamsetu-india/ux-agent/loop/round2/home.png',fullPage:true});
+await b.close();

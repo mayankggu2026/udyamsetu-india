@@ -5,6 +5,7 @@ import {
   preSanctionMachineryAnswer,
   toRuleLang,
 } from '../data/advisorRuleTranslations';
+import { analyzeSafety } from './advisorSafety';
 import { evaluatePlainAnswer, romanAgentFee, romanBuyBeforeSanction, romanDoubleSubsidy } from './advisorPlainAnswers';
 import {
   ADVISOR_CONFIRMATION_FOOTER,
@@ -143,13 +144,16 @@ export function evaluateAdvisorRuleOverride(ctx: AdvisorRuleContext): AdvisorRul
   const mentionsPmegp = /\bpmegp\b|prime minister'?s? employment|margin money/i.test(lower) || indicPmegp;
   const mentionsStateSubsidy =
     /state\s*(?:capital\s*)?subsidy|state\s*cis|\bcis\b|state\s*grant|state\s*scheme/i.test(lower) || indicStateSubsidy;
-  const mentionsMachinery = /machin|mashin|masin|mesin|equipment|mill|plant|setup|asset|boiler|lathe|loom|cnc/i.test(lower) || indicMachinery;
+  // Intent-level safety detection (spelling, script and word-order tolerant). It only ever ADDS to the phrase checks.
+  const safety = analyzeSafety(q);
+  const mentionsMachinery =
+    /machin|mashin|masin|mesin|equipment|mill|plant|setup|asset|boiler|lathe|loom|cnc/i.test(lower) || indicMachinery || safety.machine;
 
   // RULE 1: Machinery bought BEFORE bank loan sanction / subsidy approval is NOT eligible for PMEGP
   const mentionsAlreadyBought =
     /already\s+(?:bought|purchased|paid|ordered|installed|procured)|bought\s+(?:my|the|a|some)?[^.?]{0,40}(?:last\s+(?:month|week|year)|yesterday|earlier|before|with\s+my\s+own\s+money|from\s+own\s+funds|in\s+cash)|purchased\s+before\s+(?:sanction|loan|approval)|own\s+money[^.?]{0,30}(?:bought|purchased)|bought[^.?]{0,30}(?:own\s+money|cash)/i.test(
       lower
-    ) || indicAlreadyBought || hinglishAlreadyBought;
+    ) || indicAlreadyBought || hinglishAlreadyBought || safety.alreadyBought;
 
   // Same rule, asked before buying: "Can I buy the machine before loan sanction?"
   const mentionsBuyBeforeSanction =
@@ -159,7 +163,8 @@ export function evaluateAdvisorRuleOverride(ctx: AdvisorRuleContext): AdvisorRul
       /(?:buy|purchase)[^.?]{0,60}(?:subsid|pmegp)[^.?]{0,20}\blater\b/i.test(lower) ||
       indicBuyBeforeSanction ||
       hinglishBuyBeforeSanction ||
-      romanBuyBeforeSanction(q));
+      romanBuyBeforeSanction(q) ||
+      safety.buyBeforeSanction);
 
   // RULE 3: Double-dipping two capital subsidies on the same machine
   const mentionsDoubleDip =
@@ -172,7 +177,8 @@ export function evaluateAdvisorRuleOverride(ctx: AdvisorRuleContext): AdvisorRul
     || /two\s+(?:capital\s+)?subsid[^.?]{0,40}(?:one|same|single|a)\s+machin|(?:one|single|same)\s+machin[^.?]{0,40}(?:two|both|2)\s+(?:capital\s+)?subsid|double\s+subsid/i.test(lower)
     || (indicTwoSubsidies && indicMachinery)
     || (hinglishBoth && /machin/i.test(lower) && (mentionsPmegp || mentionsStateSubsidy || /subsid/i.test(lower)))
-    || romanDoubleSubsidy(q);
+    || romanDoubleSubsidy(q)
+    || safety.doubleSubsidy;
 
   const ruleLang = toRuleLang(ctx.languageCode);
 
@@ -315,7 +321,8 @@ export function evaluateAdvisorRuleOverride(ctx: AdvisorRuleContext): AdvisorRul
     ) && /\b(?:udyam|gst|gstin|pmegp|msme\s+registration)\b/i.test(lower)) ||
     (/एजेंट|एजंट|दलाल|बिचौलि|कमीशन|कमिशन/.test(q) &&
       /उद्यम|उद्यम\s*रजिस्ट्रेशन|udyam|gst|जीएसटी|पंजीकरण|रजिस्ट्रेशन|नोंदणी/i.test(q)) ||
-    romanAgentFee(q);
+    romanAgentFee(q) ||
+    safety.agentFee;
 
   if (mentionsAgentFee && ruleLang) {
     return {
