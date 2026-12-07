@@ -1,5 +1,6 @@
 import type { EnterpriseProfile } from '../types/msme';
 import { normalizeIndicDigits } from './voiceProfileParser';
+import { devNorm } from './devanagariNormalize';
 
 /**
  * Helpers for the 4-question voice flow on the home screen
@@ -48,11 +49,11 @@ export const CITY_TO_STATE: Record<string, string> = {
   bareilly: 'UP', 'बरेली': 'UP', aligarh: 'UP', 'अलीगढ़': 'UP', moradabad: 'UP', 'मुरादाबाद': 'UP', jhansi: 'UP', 'झांसी': 'UP',
   ayodhya: 'UP', 'अयोध्या': 'UP', mathura: 'UP', 'मथुरा': 'UP', saharanpur: 'UP', 'सहारनपुर': 'UP',
   // Bihar
-  patna: 'BR', 'पटना': 'BR', gaya: 'BR', 'गया': 'BR', muzaffarpur: 'BR', 'मुजफ्फरपुर': 'BR', bhagalpur: 'BR', 'भागलपुर': 'BR',
+  patna: 'BR', 'पटना': 'BR', muzaffarpur: 'BR', 'मुजफ्फरपुर': 'BR', bhagalpur: 'BR', 'भागलपुर': 'BR',
   darbhanga: 'BR', 'दरभंगा': 'BR', purnia: 'BR', 'पूर्णिया': 'BR',
   // Madhya Pradesh
   indore: 'MP', 'इंदौर': 'MP', bhopal: 'MP', 'भोपाल': 'MP', gwalior: 'MP', 'ग्वालियर': 'MP', jabalpur: 'MP', 'जबलपुर': 'MP',
-  ujjain: 'MP', 'उज्जैन': 'MP', sagar: 'MP', 'सागर': 'MP', rewa: 'MP', 'रीवा': 'MP', satna: 'MP', 'सतना': 'MP',
+  ujjain: 'MP', 'उज्जैन': 'MP', rewa: 'MP', 'रीवा': 'MP', satna: 'MP', 'सतना': 'MP',
   // Rajasthan
   jaipur: 'RJ', 'जयपुर': 'RJ', jodhpur: 'RJ', 'जोधपुर': 'RJ', udaipur: 'RJ', 'उदयपुर': 'RJ', kota: 'RJ', 'कोटा': 'RJ',
   ajmer: 'RJ', 'अजमेर': 'RJ', bikaner: 'RJ', 'बीकानेर': 'RJ', alwar: 'RJ', 'अलवर': 'RJ', bhilwara: 'RJ', 'भीलवाड़ा': 'RJ',
@@ -63,7 +64,7 @@ export const CITY_TO_STATE: Record<string, string> = {
   amravati: 'MH', 'अमरावती': 'MH', jalgaon: 'MH', 'जळगाव': 'MH', latur: 'MH', 'लातूर': 'MH', ahmednagar: 'MH', 'अहमदनगर': 'MH',
   // Gujarat
   ahmedabad: 'GJ', 'अहमदाबाद': 'GJ', 'અમદાવાદ': 'GJ', surat: 'GJ', 'सूरत': 'GJ', 'સુરત': 'GJ', vadodara: 'GJ', baroda: 'GJ', 'વડોદરા': 'GJ',
-  rajkot: 'GJ', 'राजकोट': 'GJ', 'રાજકોટ': 'GJ', bhavnagar: 'GJ', jamnagar: 'GJ', gandhinagar: 'GJ', anand: 'GJ',
+  rajkot: 'GJ', 'राजकोट': 'GJ', 'રાજકોટ': 'GJ', bhavnagar: 'GJ', jamnagar: 'GJ', gandhinagar: 'GJ',
   // Punjab, Haryana, Delhi, Chandigarh
   ludhiana: 'PB', 'लुधियाना': 'PB', 'ਲੁਧਿਆਣਾ': 'PB', amritsar: 'PB', 'अमृतसर': 'PB', 'ਅੰਮ੍ਰਿਤਸਰ': 'PB', jalandhar: 'PB', 'ਜਲੰਧਰ': 'PB',
   patiala: 'PB', 'ਪਟਿਆਲਾ': 'PB', bathinda: 'PB', mohali: 'PB',
@@ -72,12 +73,12 @@ export const CITY_TO_STATE: Record<string, string> = {
   delhi: 'DL', 'new delhi': 'DL', 'दिल्ली': 'DL', 'नई दिल्ली': 'DL', chandigarh: 'CH', 'चंडीगढ़': 'CH',
   // Uttarakhand, Himachal, J&K
   dehradun: 'UK', 'देहरादून': 'UK', haridwar: 'UK', 'हरिद्वार': 'UK', haldwani: 'UK', rudrapur: 'UK',
-  shimla: 'HP', 'शिमला': 'HP', mandi: 'HP', solan: 'HP', kangra: 'HP', dharamshala: 'HP',
+  shimla: 'HP', 'शिमला': 'HP', solan: 'HP', kangra: 'HP', dharamshala: 'HP',
   srinagar: 'JK', jammu: 'JK', 'जम्मू': 'JK', leh: 'LA',
   // Chhattisgarh, Jharkhand, Odisha, West Bengal
   raipur: 'CG', 'रायपुर': 'CG', bilaspur: 'CG', 'बिलासपुर': 'CG', durg: 'CG', bhilai: 'CG',
   ranchi: 'JH', 'रांची': 'JH', jamshedpur: 'JH', 'जमशेदपुर': 'JH', dhanbad: 'JH', 'धनबाद': 'JH', bokaro: 'JH',
-  bhubaneswar: 'OD', 'ଭୁବନେଶ୍ୱର': 'OD', cuttack: 'OD', 'କଟକ': 'OD', rourkela: 'OD', sambalpur: 'OD', puri: 'OD', berhampur: 'OD',
+  bhubaneswar: 'OD', 'ଭୁବନେଶ୍ୱର': 'OD', cuttack: 'OD', 'କଟକ': 'OD', rourkela: 'OD', sambalpur: 'OD', berhampur: 'OD',
   kolkata: 'WB', calcutta: 'WB', 'কলকাতা': 'WB', 'कोलकाता': 'WB', howrah: 'WB', 'হাওড়া': 'WB', siliguri: 'WB', 'শিলিগুড়ি': 'WB',
   durgapur: 'WB', asansol: 'WB', kharagpur: 'WB',
   // South
@@ -95,7 +96,50 @@ export const CITY_TO_STATE: Record<string, string> = {
   guwahati: 'AS', 'গুৱাহাটী': 'AS', dibrugarh: 'AS', jorhat: 'AS', silchar: 'AS', shillong: 'ML', imphal: 'MN',
   agartala: 'TR', aizawl: 'MZ', kohima: 'NL', dimapur: 'NL', itanagar: 'AR', gangtok: 'SK',
   'port blair': 'AN',
+  // Common local spellings and old names (R2-16)
+  bombay: 'MH', 'बॉम्बे': 'MH', 'बंबई': 'MH', 'navi mumbai': 'MH', 'नवी मुंबई': 'MH', 'नवी मुम्बई': 'MH', dhule: 'MH', dhulia: 'MH',
+  'धुळे': 'MH', 'धुले': 'MH', vasai: 'MH', virar: 'MH', 'vasai virar': 'MH', 'वसई': 'MH', 'विरार': 'MH', 'वसई विरार': 'MH',
+  kalyan: 'MH', 'कल्याण': 'MH', dombivli: 'MH', bhiwandi: 'MH', 'भिवंडी': 'MH', ulhasnagar: 'MH', nanded: 'MH', 'नांदेड': 'MH',
+  akola: 'MH', 'अकोला': 'MH', beed: 'MH', 'बीड': 'MH', parbhani: 'MH', 'परभणी': 'MH', osmanabad: 'MH', 'उस्मानाबाद': 'MH',
+  ratnagiri: 'MH', 'रत्नागिरी': 'MH', jalna: 'MH', 'जालना': 'MH', wardha: 'MH', 'वर्धा': 'MH', yavatmal: 'MH', 'यवतमाळ': 'MH',
+  chandrapur: 'MH', 'चंद्रपूर': 'MH', malegaon: 'MH', 'मालेगाव': 'MH', ichalkaranji: 'MH', 'इचलकरंजी': 'MH', baramati: 'MH',
+  'बारामती': 'MH', pimpri: 'MH', chinchwad: 'MH', 'पिंपरी': 'MH', 'पिंपरी चिंचवड': 'MH', 'पुणें': 'MH', poona: 'MH',
+  hapur: 'UP', 'हापुड़': 'UP', 'हापुड': 'UP', firozabad: 'UP', 'फिरोजाबाद': 'UP', mirzapur: 'UP', 'मिर्जापुर': 'UP', sultanpur: 'UP',
+  etawah: 'UP', bulandshahr: 'UP', 'बुलंदशहर': 'UP', muzaffarnagar: 'UP', 'मुजफ्फरनगर': 'UP', shahjahanpur: 'UP', rampur: 'UP',
+  budaun: 'UP', sitapur: 'UP', faizabad: 'UP', gonda: 'UP', basti: 'UP', azamgarh: 'UP', 'आजमगढ़': 'UP', jaunpur: 'UP', ballia: 'UP',
+  deoria: 'UP', unnao: 'UP', 'उन्नाव': 'UP', raebareli: 'UP', 'रायबरेली': 'UP', hardoi: 'UP', bijnor: 'UP', amroha: 'UP',
+  sambhal: 'UP', hathras: 'UP', etah: 'UP', mainpuri: 'UP', kannauj: 'UP', 'कन्नौज': 'UP', farrukhabad: 'UP', orai: 'UP', banda: 'UP',
+  lalitpur: 'UP', 'greater noida': 'UP', 'ग्रेटर नोएडा': 'UP',
+  'गुड़गांव': 'HR', 'गुडगाव': 'HR', 'गुड़गाँव': 'HR', bahadurgarh: 'HR', jind: 'HR', sirsa: 'HR', kaithal: 'HR',
+  yamunanagar: 'HR', rewari: 'HR', bhiwani: 'HR', palwal: 'HR', narnaul: 'HR', 'सोनीपत': 'HR', 'अंबाला': 'HR',
+  bhiwadi: 'RJ', 'भिवाड़ी': 'RJ', 'भिवाडी': 'RJ', sikar: 'RJ', pali: 'RJ', bharatpur: 'RJ', 'sri ganganagar': 'RJ', churu: 'RJ',
+  jhunjhunu: 'RJ', tonk: 'RJ', barmer: 'RJ', nagaur: 'RJ', dausa: 'RJ', chittorgarh: 'RJ', 'सीकर': 'RJ', 'भरतपुर': 'RJ',
+  morbi: 'GJ', navsari: 'GJ', bharuch: 'GJ', valsad: 'GJ', vapi: 'GJ', mehsana: 'GJ', junagadh: 'GJ', porbandar: 'GJ',
+  surendranagar: 'GJ', palanpur: 'GJ', 'गांधीनगर': 'GJ',
+  dewas: 'MP', 'देवास': 'MP', ratlam: 'MP', 'रतलाम': 'MP', khandwa: 'MP', burhanpur: 'MP', chhindwara: 'MP', 'छिंदवाड़ा': 'MP',
+  hoshangabad: 'MP', narmadapuram: 'MP', shivpuri: 'MP', vidisha: 'MP', mandsaur: 'MP', neemuch: 'MP', khargone: 'MP', betul: 'MP',
+  damoh: 'MP', katni: 'MP', singrauli: 'MP',
+  arrah: 'BR', begusarai: 'BR', chhapra: 'BR', samastipur: 'BR', sasaram: 'BR', hajipur: 'BR', munger: 'BR', katihar: 'BR',
+  sitamarhi: 'BR', 'आरा': 'BR', 'छपरा': 'BR',
+  'मंडी हिमाचल': 'HP', 'mandi himachal': 'HP', 'mandi hp': 'HP',
 };
+
+/**
+ * Names that are also ordinary words: "puri" (food), "gaya" (went), "sagar", "anand", "mandi" (market).
+ * They count as a town only when the whole answer is just that name (or "name, state"),
+ * never inside "sabji mandi ke paas".
+ */
+const AMBIGUOUS_PLACE_WORDS: Record<string, string> = {
+  mandi: 'HP', 'मंडी': 'HP', puri: 'OD', gaya: 'BR', 'गया': 'BR', sagar: 'MP', 'सागर': 'MP', anand: 'GJ', 'आनंद': 'GJ',
+  'पुरी': 'OD',
+};
+
+/** Words that make an answer a landmark or a market, not a town name. */
+const LANDMARK_WORDS = [
+  'sabji', 'sabzi', 'subzi', 'sabjee', 'सब्जी', 'सब्ज़ी', 'भाजी', 'भाजीपाला', 'fruit', 'phal', 'फल', 'anaj', 'अनाज', 'market', 'bazaar', 'bazar',
+  'बाजार', 'बाज़ार', 'मार्केट', 'haat', 'हाट', 'chowk', 'चौक', 'bus', 'stand', 'station', 'स्टेशन', 'naka', 'नाका', 'road', 'ke paas', 'near', 'nearby',
+  'paas', 'पास', 'जवळ', 'के पास', 'ke bagal', 'bagal', 'बगल', 'mandir', 'मंदिर', 'school', 'hospital',
+];
 
 const VILLAGE_WORDS = [
   'village', 'gaon', 'gaav', 'gav', 'gram', 'rural', 'dehat', 'taluka', 'tehsil', 'block',
@@ -103,7 +147,7 @@ const VILLAGE_WORDS = [
 ];
 
 function containsWord(haystack: string, needle: string): boolean {
-  const n = needle.toLowerCase();
+  const n = devNorm(needle.toLowerCase());
   if (/^[a-z][a-z\s.-]*$/.test(n)) {
     const escaped = n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     return new RegExp(`(^|[^a-z])${escaped}([^a-z]|$)`, 'i').test(haystack);
@@ -126,13 +170,21 @@ export interface PlaceResolution {
 
 /** Finds the state from a city name said in English or a local script. */
 export function resolvePlaceFromCity(text: string): PlaceResolution {
-  const lower = normalizeIndicDigits(text).toLowerCase();
+  const lower = devNorm(normalizeIndicDigits(text).toLowerCase());
   const isVillage = VILLAGE_WORDS.some((w) => containsWord(lower, w));
   // Longest names first so "new delhi" wins over "delhi".
   const entries = Object.entries(CITY_TO_STATE).sort((a, b) => b[0].length - a[0].length);
   for (const [city, code] of entries) {
     if (containsWord(lower, city)) {
       return { stateCode: code, district: titleCase(city), isVillage };
+    }
+  }
+  // Names that are also everyday words: accept only a bare answer such as "Puri" or "Gaya, Bihar".
+  const words = lower.split(/[\s,]+/).filter(Boolean);
+  const hasLandmark = LANDMARK_WORDS.some((w) => containsWord(lower, w));
+  if (words.length <= 2 && !hasLandmark) {
+    for (const [name, code] of Object.entries(AMBIGUOUS_PLACE_WORDS)) {
+      if (words.includes(name)) return { stateCode: code, district: titleCase(name), isVillage };
     }
   }
   return { stateCode: null, district: null, isVillage };
@@ -337,7 +389,9 @@ function cityKey(s: string): string {
     .replace(/([a-z])\1+/g, '$1');
 }
 
-const LATIN_CITY_KEYS = Object.keys(CITY_TO_STATE).filter((k) => /^[a-z]+$/.test(k));
+/** Short names that are also ordinary English words are left out of typo matching ("need" is not Beed). */
+const NO_TYPO_MATCH = new Set(['beed', 'jind', 'pali', 'tonk', 'arrah', 'banda', 'orai', 'etah', 'basti', 'gonda', 'leh', 'durg', 'kota', 'sikar', 'unnao', 'hapur']);
+const LATIN_CITY_KEYS = Object.keys(CITY_TO_STATE).filter((k) => /^[a-z]+$/.test(k) && !NO_TYPO_MATCH.has(k));
 
 /**
  * Finds a known city when the person made a small spelling mistake
@@ -407,4 +461,38 @@ export function parseOwnerAnswer(rawText: string): OwnerAnswer {
     return { kind: 'general' };
   }
   return { kind: 'unknown' };
+}
+
+// ---------------------------------------------------------------------------
+// 5. Is the business idea usable? ("." and "shop" are not)
+// ---------------------------------------------------------------------------
+
+/** Nothing readable was said or typed: only punctuation or symbols. */
+export function isEmptyIdea(text: string): boolean {
+  return !/[\p{L}\p{N}]/u.test(text || '');
+}
+
+const SHOP_WORDS = new Set(['shop', 'store', 'stor', 'dukan', 'dukaan', 'dukaanadari', 'dukandari', 'dukanadari', 'dukane', 'दुकान', 'दुकाने', 'दुकानदारी', 'स्टोर', 'स्टोअर']);
+const IDEA_FILLER = new Set([
+  'a', 'an', 'the', 'my', 'i', 'want', 'wanna', 'to', 'open', 'start', 'starting', 'a', 'small', 'new', 'one', 'some', 'your', 'own', 'make', 'run', 'set', 'up', 'please',
+  'ek', 'mera', 'meri', 'mere', 'apni', 'apna', 'ka', 'ki', 'ke', 'kholna', 'kholni', 'hai', 'hain', 'karna', 'karni', 'chahta', 'chahti', 'chahiye', 'suru', 'shuru', 'shuruat', 'chhoti', 'chhota', 'choti', 'chota', 'nayi', 'naya', 'mujhe', 'main', 'mai',
+  'mala', 'maza', 'majha', 'majhi', 'kara', 'karaycha', 'karaychi', 'karayche', 'aahe', 'ahe', 'ek', 'lahan', 'nava', 'navin', 'ughadaychi', 'ughadaycha', 'saru',
+  'एक', 'मेरा', 'मेरी', 'अपनी', 'अपना', 'का', 'की', 'के', 'खोलना', 'खोलनी', 'है', 'हैं', 'करना', 'चाहता', 'चाहती', 'चाहिए', 'शुरू', 'छोटी', 'छोटा', 'नई', 'नया', 'मुझे', 'मैं',
+  'मला', 'माझी', 'माझा', 'माझे', 'सुरू', 'करायची', 'करायचा', 'करायचे', 'आहे', 'लहान', 'नवीन', 'उघडायची', 'उघडायचे', 'करा',
+]);
+
+/**
+ * "shop", "dukan", "meri dukan kholni hai": a shop, but we do not know what it sells.
+ * The screen asks "what do you sell?" instead of guessing a kirana store.
+ */
+export function isBareShopIdea(text: string): boolean {
+  const tokens = (text || '')
+    .toLowerCase()
+    .replace(/[.,!?;:()\-–—"'“”।]/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean);
+  if (tokens.length === 0) return false;
+  const hasShop = tokens.some((t) => SHOP_WORDS.has(t));
+  if (!hasShop) return false;
+  return tokens.every((t) => SHOP_WORDS.has(t) || IDEA_FILLER.has(t));
 }

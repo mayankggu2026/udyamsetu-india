@@ -15,6 +15,7 @@
  *  - Texts exist in English, Hindi and Marathi (the three voice languages).
  */
 import type { MsmeSector } from '../types/msme';
+import { devNorm, devWordIn, hasDevanagari } from '../utils/devanagariNormalize';
 
 export type BusinessKindId =
   | 'pharmaRetail'
@@ -447,7 +448,8 @@ export function romanNormalize(input: string): string {
     .trim();
 }
 
-const has = (text: string, words: string[]) => words.some((w) => text.includes(w));
+/** Devanagari words must start a word; Latin words are matched anywhere (callers pass normalised text). */
+const has = (text: string, words: string[]) => words.some((w) => (hasDevanagari(w) ? devWordIn(text, w) : text.includes(w)));
 
 /** Latin-script keyword match on normalised text. Short words must stand alone. */
 const makeRoman = (...words: string[]) => words.map((w) => romanNormalize(w));
@@ -491,7 +493,7 @@ const GYM_ROM = makeRoman('gym', 'fitness', 'yoga', 'vyayamshala', 'health club'
 const HANDLOOM_DEV = ['हथकरघा', 'हातमाग', 'यंत्रमाग', 'पावरलूम', 'खादी', 'बुनाई', 'विणकाम', 'साड़ी', 'साडी', 'कपड़ा मिल', 'वस्त्र उद्योग', 'टेक्सटाइल', 'टेक्सटाईल'];
 const HANDLOOM_ROM = makeRoman('handloom', 'powerloom', 'khadi', 'weaving', 'weaver', 'textile', 'saree', 'sari', 'hathkargha', 'hatmag', 'vinkam');
 const TAILOR_DEV = ['सिलाई', 'शिलाई', 'शिवणकाम', 'शिवण', 'शिवाई', 'दर्जी', 'कपड़े', 'कपडे', 'बुटीक', 'बुटिक', 'टेलर', 'टेलरिंग', 'टेलोरिंग', 'सिलेई'];
-const TAILOR_ROM = makeRoman('tailor', 'silai', 'silayi', 'sillai', 'shivan', 'shivankam', 'shivankaam', 'shivnkam', 'sivankam', 'stitching', 'boutique', 'garment', 'darzi', 'darji', 'kapde', 'kapade', 'kapda', 'sewing', 'embroidery');
+const TAILOR_ROM = makeRoman('tailor', 'tailer', 'tailar', 'teler', 'silai', 'silayi', 'sillai', 'shivan', 'shivankam', 'shivankaam', 'shivnkam', 'sivankam', 'stitching', 'boutique', 'garment', 'darzi', 'darji', 'kapde', 'kapade', 'kapda', 'sewing', 'embroidery');
 const JEWEL_DEV = ['ज्वेलर', 'ज्वेलरी', 'ज्वैलरी', 'सोना', 'सोने', 'चांदी', 'चाँदी', 'दागिने', 'दागिना', 'सराफ', 'सोनार', 'गहने', 'सुनार', 'जेवर'];
 const JEWEL_ROM = makeRoman('jewel', 'jwellery', 'jwelery', 'gold', 'silver', 'sona', 'sone', 'chandi', 'dagine', 'saraf', 'sonar', 'sunar', 'gahne', 'gehne');
 const CATTLEFEED_DEV = ['पशु आहार', 'पशुखाद्य', 'पशू खाद्य', 'पशुआहार', 'चारा', 'पशुओं का आहार', 'जनावरांचे खाद्य', 'कोंबडी खाद्य', 'फीड मिल'];
@@ -529,9 +531,190 @@ const RETAIL_ROM = makeRoman('kirana', 'grocery', 'general store', 'shop', 'stor
 const MANUF_DEV = ['फैक्ट्री', 'कारखाना', 'अगरबत्ती', 'मोमबत्ती', 'साबुन', 'साबण', 'निर्माण', 'उत्पादन', 'फर्नीचर', 'पैकेजिंग', 'वेल्डिंग'];
 const MANUF_ROM = makeRoman('manufactur', 'factory', 'agarbatti', 'candle', 'soap', 'furniture', 'packaging', 'welding', 'fabrication', 'workshop', 'carpenter', 'plastic', 'steel', 'bottle', 'pipe');
 
+// ---------------------------------------------------------------------------
+// Phrase rules: specific, ordered, word-boundary aware. They run BEFORE the broad keyword lists so
+// that "ice cream PARLOUR" is not a beauty parlour, "computer TRAINING institute" is not phone repair,
+// and the same idea gives the same kind in English, Hindi, Marathi and Roman script.
+// ---------------------------------------------------------------------------
+
+interface PhraseCtx {
+  /** Lower-case text with Devanagari normalised (nukta, chandrabindu). */
+  t: string;
+  /** Roman-normalised text. */
+  n: string;
+}
+
+const escRe = (w: string) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const romanCache = new Map<string, RegExp>();
+/** Latin word match: starts at a word boundary, may continue ("mushrooms"). */
+const lat = (c: PhraseCtx, ...words: string[]) =>
+  words.some((w) => {
+    let re = romanCache.get(w);
+    if (!re) {
+      const nw = romanNormalize(w);
+      // Very short words (tent, dj, bar, momo) must stand alone; longer ones may continue ("mushrooms").
+      re = new RegExp(`(^|[^a-z0-9])${escRe(nw)}${nw.length <= 4 || STANDALONE_ONLY.has(nw) ? '(?![a-z0-9])' : ''}`);
+      romanCache.set(w, re);
+    }
+    return re.test(c.n);
+  });
+const dev = (c: PhraseCtx, ...words: string[]) => words.some((w) => devWordIn(c.t, w));
+const any2 = (c: PhraseCtx, l: string[], d: string[]) => lat(c, ...l) || dev(c, ...d);
+
+const SHOPISH_L = ['shop', 'store', 'stor', 'dukan', 'dukaan', 'showroom', 'mart', 'point', 'counter'];
+const SHOPISH_D = ['दुकान', 'दुकाने', 'स्टोर', 'स्टोअर', 'शोरूम', 'मार्ट', 'दुकानदारी'];
+const shopish = (c: PhraseCtx) => any2(c, SHOPISH_L, SHOPISH_D);
+
+const ORGANIC_GUARD = (c: PhraseCtx) => any(c, ORGANIC_DEV, ORGANIC_ROM);
+const ANIMALISH = (c: PhraseCtx) =>
+  any(c, ANIMAL_DEV, ANIMAL_ROM) || any(c, DAIRY_DEV, DAIRY_ROM) || any(c, CATTLEFEED_DEV, CATTLEFEED_ROM);
+function any(c: PhraseCtx, d: string[], r: string[]): boolean {
+  return has(c.t, d) || hasRoman(c.n, r);
+}
+
+/** "medical", "medikal", "medicl", "medicle": a typed-by-ear spelling of medical. */
+const MEDICAL_LIKE = /(^|[^a-z0-9])med[iy]?[ck][a-z]{0,2}l?e?(?![a-z])/;
+const MEDICINE_LIKE = /(^|[^a-z0-9])(medicine|dawai|davai|dawa|dava|davaai|dvai)/;
+
+interface PhraseRule {
+  kind: BusinessKindId;
+  test: (c: PhraseCtx) => boolean;
+}
+
+const PHRASE_RULES: PhraseRule[] = [
+  // Medical store, even when mis-spelled ("medikal stor", "medicl store")
+  { kind: 'pharmaRetail', test: (c) => MEDICAL_LIKE.test(c.n) && !/(^|[^a-z])(manufactur|factory|wholesale|distribut)/.test(c.n) && (shopish(c) || /(^|[^a-z0-9])(chemist|pharmacy)/.test(c.n)) },
+  { kind: 'pharmaRetail', test: (c) => MEDICINE_LIKE.test(c.n) && any2(c, ['dukan', 'dukaan', 'shop', 'store', 'stor'], ['दुकान', 'दुकाने']) && !/(^|[^a-z])(manufactur|factory|wholesale|distribut|thok)/.test(c.n) },
+
+  // Doctors, labs and scan centres
+  {
+    kind: 'clinic',
+    test: (c) =>
+      any2(c, ['pathology', 'pathalogy', 'path lab', 'diagnostic', 'blood test', 'x-ray', 'xray', 'x ray', 'sonography', 'ultrasound', 'scan centre', 'scan center', 'dental', 'dentist', 'physiotherapy', 'physio', 'dialysis', 'eye clinic', 'polyclinic'],
+        ['पॅथॉलॉजी', 'पॅथोलॉजी', 'पैथोलॉजी', 'पैथालॉजी', 'पॅथालॉजी', 'पैथॉलॉजी', 'पॅथ लॅब', 'पैथ लैब', 'डायग्नोस्टिक', 'डायग्नोस्टीक', 'एक्स-रे', 'एक्सरे', 'सोनोग्राफी', 'डेंटल', 'दंत', 'दात', 'फिजिओथेरपी', 'फिजियोथेरेपी']) ||
+      (dev(c, 'लॅब', 'लैब', 'लेब') && dev(c, 'पॅथ', 'पैथ', 'टेस्ट', 'तपासणी', 'जांच', 'रक्त', 'खून')),
+  },
+
+  // Ice cream / kulfi / juice parlour is a food counter, not a beauty parlour
+  {
+    kind: 'restaurant',
+    test: (c) =>
+      any2(c, ['ice cream', 'icecream', 'ice-cream', 'kulfi', 'falooda', 'juice', 'shake', 'gola', 'sugarcane'], ['आइसक्रीम', 'आईस्क्रीम', 'आइस्क्रीम', 'आईसक्रीम', 'आइस क्रीम', 'आईस क्रीम', 'कुल्फी', 'जूस', 'ज्यूस', 'शेक', 'गोला']) &&
+      any2(c, ['parlour', 'parlor', 'shop', 'dukan', 'dukaan', 'stall', 'centre', 'center', 'corner', 'cafe', 'point', 'thela', 'bar'], ['पार्लर', 'दुकान', 'स्टॉल', 'सेंटर', 'केंद्र', 'ठेला', 'कॉर्नर', 'बार']),
+  },
+
+  // Teaching centres (computer / typing / driving / dance ... institutes)
+  {
+    kind: 'coaching',
+    test: (c) =>
+      any2(c, ['training institute', 'training centre', 'training center', 'institute', 'institut', 'spoken english', 'typing class', 'computer class', 'computer course', 'computer training', 'driving school', 'dance class', 'music class', 'tally class', 'coaching', 'tuition', 'tution'],
+        ['इन्स्टिट्यूट', 'इंस्टीट्यूट', 'इंस्टिट्यूट', 'इन्स्टीट्यूट', 'ट्रेनिंग', 'प्रशिक्षण', 'कोचिंग', 'ट्यूशन', 'ट्युशन', 'शिकवणी', 'क्लासेस']) ||
+      (lat(c, 'computer', 'typing', 'stenography') && any2(c, ['class', 'classes', 'course', 'sikhana', 'sikhane', 'sikhao'], ['क्लास', 'कोर्स', 'सिखाना', 'सिखाने', 'शिकवा', 'शिकवणे'])),
+  },
+
+  // Fertiliser, pesticide and seed shops
+  {
+    kind: 'agriInputs',
+    test: (c) =>
+      !ORGANIC_GUARD(c) &&
+      (any2(c, ['fertilizer', 'fertiliser', 'fertilzer', 'pesticide', 'insecticide', 'urvarak', 'krishi seva', 'krishi kendra', 'agro centre', 'agro center', 'agro service', 'seed shop', 'seeds shop', 'seed store'],
+        ['कीटनाशक', 'कीटकनाशक', 'उर्वरक', 'खत बियाणे', 'कृषी सेवा', 'कृषि सेवा', 'कृषी केंद्र', 'कृषि केंद्र', 'एग्रो सेंटर', 'एग्रो सर्व्हिस']) ||
+        (any2(c, ['khad', 'khaad', 'beej', 'bij', 'khat', 'biyane', 'biyaane'], ['खाद', 'खत', 'बियाणे', 'बीज', 'बी-बियाणे']) && (shopish(c) || lat(c, 'bhandar', 'center', 'centre') || dev(c, 'भंडार', 'केंद्र', 'सेंटर')))),
+  },
+
+  // Daycare / play school
+  {
+    kind: 'localService',
+    test: (c) =>
+      any2(c, ['daycare', 'day care', 'creche', 'playschool', 'play school', 'preschool', 'pre school', 'nursery school', 'baby sitting', 'babysitting', 'tent house', 'tenthouse', 'tent', 'decorator', 'decoration', 'sound system', 'dj', 'mandap', 'event management'],
+        ['पाळणाघर', 'पालनाघर', 'क्रेच', 'डे केअर', 'डे केयर', 'डेकेअर', 'बालवाडी', 'टेंट', 'मंडप', 'डेकोरेशन', 'डेकोरेटर', 'साउंड सिस्टम', 'साऊंड', 'डीजे']),
+  },
+
+  // Farming: mushroom, vegetables, flowers, nursery (not animals, not organic certification)
+  {
+    kind: 'cropFarm',
+    test: (c) =>
+      !ORGANIC_GUARD(c) &&
+      !ANIMALISH(c) &&
+      !shopish(c) &&
+      !any2(c, ['factory', 'manufactur', 'pickle', 'achar', 'powder', 'processing', 'packing', 'chips', 'papad', 'canning'], ['फैक्ट्री', 'फॅक्टरी', 'कारखाना', 'अचार', 'लोणचे', 'पावडर', 'प्रोसेसिंग']) &&
+      any2(c, ['mushroom', 'mashroom', 'mushrum', 'nursery', 'polyhouse', 'poly house', 'greenhouse', 'green house', 'floriculture', 'horticulture', 'vegetable farm', 'flower farm', 'kheti', 'sheti', 'farming', 'agriculture', 'orchard', 'nursary'],
+        ['मशरूम', 'मशरुम', 'अळिंबी', 'नर्सरी', 'पॉलीहाउस', 'पॉलिहाउस', 'पॉलीहाऊस', 'ग्रीनहाउस', 'ग्रीनहाऊस', 'फुलशेती', 'फूलों की खेती', 'सब्जी की खेती', 'भाजीपाला शेती', 'खेती', 'शेती', 'बागवानी', 'फलोत्पादन', 'बाग']),
+  },
+
+  // Cold storage is a food-storage business (FSSAI), not a shop
+  {
+    kind: 'food',
+    test: (c) => any2(c, ['cold storage', 'coldstorage', 'cold store', 'cold room'], ['कोल्ड स्टोरेज', 'कोल्ड स्टोअरेज', 'कोल्डस्टोरेज', 'कोल्ड स्टोर', 'शीतगृह', 'शीत गृह', 'शीतभंडार', 'शीत भंडार']),
+  },
+
+  // Transport
+  {
+    kind: 'transport',
+    test: (c) => any2(c, ['e-rickshaw', 'e rickshaw', 'erickshaw', 'e-ricksha', 'rickshaw', 'tempo', 'auto rickshaw', 'tractor trolley', 'ambulance'], ['ई-रिक्शा', 'ई रिक्शा', 'ईरिक्शा', 'ई-रिक्षा', 'ई रिक्षा', 'रिक्शा', 'रिक्षा', 'टेम्पो', 'ट्रैक्टर ट्रॉली']),
+  },
+
+  // Repairs and trades that come to your door
+  {
+    kind: 'repairShop',
+    test: (c) =>
+      any2(c, ['electrician', 'electric work', 'wireman', 'plumber', 'plumbing', 'mechanic', 'garage', 'puncture', 'cycle repair', 'cycle puncture', 'mistri', 'ac repair', 'mobile repair', 'computer repair', 'tv repair'],
+        ['इलेक्ट्रिशियन', 'इलेक्ट्रीशियन', 'इलेक्ट्रिशन', 'वायरमन', 'बिजली का काम', 'बिजली मिस्त्री', 'वीजकाम', 'प्लंबर', 'प्लम्बर', 'मैकेनिक', 'मेकॅनिक', 'गॅरेज', 'गैरेज', 'पंक्चर', 'पंचर', 'मिस्त्री', 'मिस्त्रि']),
+  },
+
+  // Tiffin and mess: home-cooked food delivered
+  {
+    kind: 'cloudKitchen',
+    test: (c) => any2(c, ['tiffin', 'tifin', 'dabba service', 'dabbawala', 'mess service', 'home mess'], ['टिफिन', 'डबा सर्व्हिस', 'डब्बा सर्विस', 'डबेवाला', 'डब्बेवाला', 'जेवणाचे डबे', 'मेस']),
+  },
+
+  // Street food and tea stalls
+  {
+    kind: 'restaurant',
+    test: (c) =>
+      any2(c, ['tea stall', 'chai', 'chaiwala', 'chay', 'tapri', 'tapari', 'coffee', 'samosa', 'kachori', 'pani puri', 'panipuri', 'golgappa', 'pav bhaji', 'bhel', 'momo', 'sandwich', 'burger', 'pizza', 'dosa', 'idli', 'fast food', 'food stall', 'food truck', 'snack centre', 'snack center'],
+        ['चाय', 'चहा', 'टपरी', 'कॉफी', 'समोसा', 'कचोरी', 'पाणीपुरी', 'पानी पूरी', 'गोलगप्पे', 'पावभाजी', 'पाव भाजी', 'भेळ', 'मोमो', 'सँडविच', 'सैंडविच', 'बर्गर', 'पिज्जा', 'पिझ्झा', 'डोसा', 'इडली', 'फूड स्टॉल', 'फूड ट्रक']) &&
+      !any2(c, ['powder', 'patti', 'leaf', 'leaves', 'packing', 'manufactur', 'factory', 'plant'], ['पत्ती', 'पावडर', 'पैकिंग', 'फैक्ट्री', 'कारखाना']),
+  },
+
+  // Cloth, garment, saree SHOPS are retail; stitching is tailoring
+  {
+    kind: 'retail',
+    test: (c) =>
+      any2(c, ['garment', 'garments', 'cloth', 'clothes', 'readymade', 'ready made', 'saree', 'sari', 'kapde', 'kapda', 'kapade', 'fashion', 'textile'], ['कपड़े', 'कपडे', 'कपड्य', 'कपड़ा', 'कपडा', 'रेडीमेड', 'साड़ी', 'साडी', 'फॅशन', 'फैशन']) &&
+      shopish(c) &&
+      !any2(c, ['tailor', 'tailer', 'silai', 'shivan', 'stitch', 'boutique', 'darzi', 'darji', 'manufactur', 'factory', 'unit', 'weav'], ['सिल', 'शिल', 'शिवण', 'दर्जी', 'टेलर', 'बुटीक', 'कारखाना', 'फैक्ट्री', 'बुनाई', 'विणकाम']),
+  },
+
+  // Vegetable and fruit sellers
+  {
+    kind: 'retail',
+    test: (c) =>
+      any2(c, ['sabji', 'sabzi', 'subzi', 'sabjee', 'vegetable', 'vegetables', 'bhajipala', 'bhaji', 'fruit', 'fruits', 'phal'], ['सब्जी', 'सब्ज़ी', 'भाजीपाला', 'भाजी', 'फळे', 'फल', 'फळ']) &&
+      (shopish(c) || any2(c, ['vendor', 'seller', 'wala', 'walla', 'thela', 'cart', 'selling', 'vikri'], ['विक्रेता', 'वाला', 'वाले', 'ठेला', 'विक्री', 'विकणे', 'विक्रेते'])) &&
+      !any2(c, ['farm', 'kheti', 'sheti', 'processing', 'juice', 'pickle', 'achar', 'chips'], ['खेती', 'शेती', 'प्रोसेसिंग', 'रस', 'अचार', 'लोणचे']),
+  },
+
+  // Wood, clay, jute and craft making
+  {
+    kind: 'manufacturing',
+    test: (c) =>
+      any2(c, ['carpenter', 'carpentry', 'woodwork', 'wood work', 'saw mill', 'sawmill', 'pottery', 'potter', 'kumhar', 'jute', 'paper bag', 'bag making', 'handicraft', 'bamboo', 'ceramic', 'rope making', 'broom', 'jhadu', 'dona patravali', 'pattal', 'doormat', 'mat making'],
+        ['सुतार', 'सुतारकाम', 'बढ़ई', 'बढई', 'कारपेंटर', 'लकड़ी', 'लाकूड', 'सॉ मिल', 'कुम्हार', 'कुंभार', 'कुंभारकाम', 'मिट्टी के बर्तन', 'मातीची भांडी', 'जूट', 'जुट', 'पेपर बैग', 'बांस', 'बांबू', 'हस्तकला', 'झाड़ू', 'झाडू', 'पत्रावळ', 'पत्तल', 'दोना']),
+  },
+];
+
+function phraseKind(rawLower: string, normalizedRoman: string): BusinessKindId | null {
+  const ctx: PhraseCtx = { t: devNorm(rawLower), n: normalizedRoman };
+  for (const rule of PHRASE_RULES) {
+    if (rule.test(ctx)) return rule.kind;
+  }
+  return null;
+}
+
 /** Recognise the business from what the user said (any of en / hi / mr, Roman-script Hinglish too). */
 export function detectBusinessKind(rawText: string, sector?: MsmeSector): BusinessKindId {
-  const t = (rawText || '').toLowerCase();
+  const t = devNorm((rawText || '').toLowerCase());
   if (!t.trim()) return sector === 'Agri & Food Processing' ? 'food' : 'unknown';
   const n = romanNormalize(t);
   const any = (dev: string[], rom: string[]) => has(t, dev) || hasRoman(n, rom);
@@ -541,6 +724,10 @@ export function detectBusinessKind(rawText: string, sector?: MsmeSector): Busine
     if (any(CLINIC_DEV, CLINIC_ROM)) return 'clinic';
     return 'ayushCosmetics';
   }
+
+  // Specific phrases first (ice cream parlour, computer training institute, pathology lab, mushroom ...).
+  const phrase = phraseKind(t, n);
+  if (phrase) return phrase;
 
   if (has(t, PHARMA_WORDS) || hasRoman(n, makeRoman('pharma', 'pharmaceutical', 'medicine', 'medicines', 'drug', 'drugs', 'dawai', 'dawa', 'davai', 'chemist', 'medical', 'tablets', 'capsules', 'syrup', 'ointment', 'injection', 'dava', 'davaai', 'dvai'))) {
     if (has(t, MANUFACTURE_WORDS) || hasRoman(n, makeRoman('manufactur', 'factory', 'plant', 'tablet', 'capsule', 'syrup', 'formulation', 'production', 'banana', 'banane', 'banvayche', 'banvaycha', 'karkhana'))) return 'pharmaManufacturing';
@@ -602,6 +789,11 @@ export const CLOSEST_CHOICES: BusinessKindId[] = [
   'food',
   'restaurant',
   'tailoring',
+  'salon',
+  'clinic',
+  'coaching',
+  'dairy',
+  'cropFarm',
   'animalFarm',
   'repairShop',
   'localService',

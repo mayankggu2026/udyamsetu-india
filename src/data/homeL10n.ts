@@ -122,13 +122,59 @@ export const CITY_NAMES: Record<string, { hi: string; mr: string }> = {
   bangalore: { hi: 'बेंगलुरु', mr: 'बेंगळुरू' },
   coimbatore: { hi: 'कोयंबटूर', mr: 'कोईमतूर' },
   aurangabad: { hi: 'औरंगाबाद', mr: 'औरंगाबाद' },
+  'navi mumbai': { hi: 'नवी मुंबई', mr: 'नवी मुंबई' },
+  goa: { hi: 'गोवा', mr: 'गोवा' },
+  panaji: { hi: 'पणजी', mr: 'पणजी' },
+  pondicherry: { hi: 'पुदुचेरी', mr: 'पुदुचेरी' },
+  puducherry: { hi: 'पुदुचेरी', mr: 'पुदुचेरी' },
+  shillong: { hi: 'शिलांग', mr: 'शिलाँग' },
+  srinagar: { hi: 'श्रीनगर', mr: 'श्रीनगर' },
+  jammu: { hi: 'जम्मू', mr: 'जम्मू' },
+  'port blair': { hi: 'पोर्ट ब्लेयर', mr: 'पोर्ट ब्लेअर' },
+  dhule: { hi: 'धुळे', mr: 'धुळे' },
+  vasai: { hi: 'वसई', mr: 'वसई' },
+  'vasai virar': { hi: 'वसई-विरार', mr: 'वसई-विरार' },
+  hapur: { hi: 'हापुड़', mr: 'हापूड' },
+  bhiwadi: { hi: 'भिवाड़ी', mr: 'भिवाडी' },
+  nanded: { hi: 'नांदेड़', mr: 'नांदेड' },
+  akola: { hi: 'अकोला', mr: 'अकोला' },
+  jalgaon: { hi: 'जलगाँव', mr: 'जळगाव' },
+  latur: { hi: 'लातूर', mr: 'लातूर' },
+  amravati: { hi: 'अमरावती', mr: 'अमरावती' },
+  ahmednagar: { hi: 'अहमदनगर', mr: 'अहमदनगर' },
+  prayagraj: { hi: 'प्रयागराज', mr: 'प्रयागराज' },
+  gorakhpur: { hi: 'गोरखपुर', mr: 'गोरखपूर' },
+  bareilly: { hi: 'बरेली', mr: 'बरेली' },
+  aligarh: { hi: 'अलीगढ़', mr: 'अलीगढ' },
+  moradabad: { hi: 'मुरादाबाद', mr: 'मुरादाबाद' },
+  ujjain: { hi: 'उज्जैन', mr: 'उज्जैन' },
+  ajmer: { hi: 'अजमेर', mr: 'अजमेर' },
+  kota: { hi: 'कोटा', mr: 'कोटा' },
+  ambala: { hi: 'अंबाला', mr: 'अंबाला' },
+  sonipat: { hi: 'सोनीपत', mr: 'सोनीपत' },
+  jalandhar: { hi: 'जालंधर', mr: 'जालंधर' },
+  jamshedpur: { hi: 'जमशेदपुर', mr: 'जमशेदपूर' },
+  cuttack: { hi: 'कटक', mr: 'कटक' },
+  madurai: { hi: 'मदुरै', mr: 'मदुराई' },
+  mysuru: { hi: 'मैसूरु', mr: 'म्हैसूर' },
+  mysore: { hi: 'मैसूर', mr: 'म्हैसूर' },
+  kochi: { hi: 'कोच्चि', mr: 'कोची' },
+  visakhapatnam: { hi: 'विशाखापत्तनम', mr: 'विशाखापट्टणम' },
+  vijayawada: { hi: 'विजयवाड़ा', mr: 'विजयवाडा' },
 };
+
+/** Old or alternate spellings that should show as the modern name. */
+export const CITY_CANONICAL: Record<string, string> = { bombay: 'mumbai', poona: 'pune', dhulia: 'dhule', calcutta: 'kolkata', cochin: 'kochi', baroda: 'vadodara', banaras: 'varanasi', allahabad: 'prayagraj', 'पुणें': 'पुणे' };
 
 export function localDistrict(district: string, language: string): string {
   const l = toL3(language);
-  if (l === 'en' || !district) return district;
-  const hit = CITY_NAMES[district.toLowerCase()];
-  return hit ? hit[l] : district;
+  if (!district) return district;
+  const key = district.toLowerCase();
+  const canonical = CITY_CANONICAL[key] ?? key;
+  const proper = /^[a-z]/.test(canonical) ? canonical.replace(/\b[a-z]/g, (c) => c.toUpperCase()) : canonical;
+  if (l === 'en') return proper;
+  const hit = CITY_NAMES[canonical];
+  return hit ? hit[l] : proper;
 }
 
 // ---------------------------------------------------------------------------
@@ -229,6 +275,21 @@ export const HOME_MSG = {
     en: (x: string) => `We did not find “${x}”. Please say or type the nearest town or district.`,
     hi: (x: string) => `हमें “${x}” नहीं मिला। कृपया नज़दीकी शहर या जिले का नाम बोलें या लिखें।`,
     mr: (x: string) => `आम्हाला “${x}” सापडले नाही. कृपया जवळच्या शहराचे किंवा जिल्ह्याचे नाव सांगा किंवा लिहा.`,
+  },
+  ideaEmpty: {
+    en: 'We could not read a business idea. Please say or type what you want to start, for example tailoring, tea stall or medical store.',
+    hi: 'हम व्यवसाय का आइडिया समझ नहीं पाए। कृपया बोलें या लिखें कि आप क्या शुरू करना चाहते हैं, जैसे सिलाई, चाय की टपरी या मेडिकल स्टोर।',
+    mr: 'आम्हाला व्यवसायाची कल्पना समजली नाही. कृपया तुम्हाला काय सुरू करायचे आहे ते सांगा किंवा लिहा, उदा. शिवणकाम, चहाची टपरी किंवा मेडिकल स्टोअर.',
+  } as Msg<string>,
+  ideaWhatSell: {
+    en: 'What will your shop sell? For example groceries, medicines, clothes, mobiles or vegetables. Please say or type it.',
+    hi: 'आपकी दुकान में क्या बिकेगा? जैसे किराना, दवाइयाँ, कपड़े, मोबाइल या सब्ज़ी। कृपया बोलें या लिखें।',
+    mr: 'तुमच्या दुकानात काय विकणार? उदा. किराणा, औषधे, कपडे, मोबाइल किंवा भाजीपाला. कृपया सांगा किंवा लिहा.',
+  } as Msg<string>,
+  placeVillage: {
+    en: (x: string) => `We cannot tell the state from “${x}”. Please say or type your nearest town or district, or the state name, for example Pune or Maharashtra.`,
+    hi: (x: string) => `“${x}” से हम राज्य नहीं पहचान पाए। कृपया नज़दीकी शहर या जिले का नाम, या राज्य का नाम बोलें या लिखें, जैसे पुणे या महाराष्ट्र।`,
+    mr: (x: string) => `“${x}” वरून आम्हाला राज्य ओळखता आले नाही. कृपया जवळचे शहर किंवा जिल्हा, किंवा राज्याचे नाव सांगा किंवा लिहा, उदा. पुणे किंवा महाराष्ट्र.`,
   },
   budgetNotFound: {
     en: (x: string) => `We could not read an amount from “${x}”. Please say a number, for example 5 lakh or 50,000 rupees.`,

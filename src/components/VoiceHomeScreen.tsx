@@ -76,6 +76,8 @@ import {
   fuzzyResolveCity,
   parseOwnerAnswer,
   interpretBudget,
+  isBareShopIdea,
+  isEmptyIdea,
   placeWordForMessage,
   resolvePlaceFromCity,
   UNSURE_RE,
@@ -450,6 +452,13 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
       };
 
       if (currentStep === 1) {
+        // "." or "?" is not an idea; "shop" alone does not say what is sold. Ask instead of guessing a kirana store.
+        if (isEmptyIdea(text) || isBareShopIdea(text)) {
+          const msg = isEmptyIdea(text) ? HOME_MSG.ideaEmpty[lang3] : HOME_MSG.ideaWhatSell[lang3];
+          setVoiceError(msg);
+          speakText(msg, langSupport.requested.speechLang);
+          return;
+        }
         // A new journey: nothing is answered yet.
         setPlaceAnswered(false);
         setBudgetAnswered(false);
@@ -478,10 +487,13 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
         // Also check direct state alias match
         const lower = text.toLowerCase();
         let stateFound = false;
+        let aliasMatchedText = '';
         for (const [stateCodeKey, aliases] of Object.entries(STATE_ALIASES)) {
-          if (aliases.some((alias) => lower.includes(alias.toLowerCase()))) {
+          const hit = aliases.find((alias) => lower.includes(alias.toLowerCase()));
+          if (hit) {
             nextProfile.stateCode = stateCodeKey;
             stateFound = true;
+            aliasMatchedText = hit;
             break;
           }
         }
@@ -501,8 +513,11 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
         }
         if (!stateFound && nextProfile.stateCode === profile.stateCode) {
           // Never guess the state silently: subsidies depend on it. Say what we did not find and ask again.
+          // A village name or a landmark ("near the sabji mandi") cannot tell us the state: ask for it.
           const msg = UNSURE_RE.test(text)
             ? HOME_MSG.skipPlace[lang3]
+            : place.isVillage
+            ? HOME_MSG.placeVillage[lang3](placeWordForMessage(text))
             : HOME_MSG.placeNotFound[lang3](placeWordForMessage(text));
           setVoiceError(msg);
           speakText(msg, langSupport.requested.speechLang);
@@ -516,10 +531,14 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
         }
         if (place.district || fuzzyPlace) {
           nextProfile.district = place.district || fuzzyPlace!.district;
-        } else if (nextProfile.district === profile.district && text.length >= 2) {
+        } else {
+          // Only a state was named ("UP", "Gujarat"): never keep the town from an earlier answer or demo.
+          nextProfile.district = '';
           const firstToken = text.split(/[,\-]/)[0]?.trim();
-          if (firstToken && firstToken.length <= 30) {
-            nextProfile.district = firstToken;
+          const isJustTheState = aliasMatchedText && firstToken.toLowerCase().replace(/\s+/g, ' ') === aliasMatchedText.toLowerCase();
+          if (firstToken && firstToken.length >= 2 && firstToken.length <= 30 && !isJustTheState) {
+            // A village or small town we do not know: keep what the person said, in proper case.
+            nextProfile.district = /^[a-z]/.test(firstToken) ? firstToken.replace(/\b[a-z]/g, (c) => c.toUpperCase()) : firstToken;
           }
         }
         onChangeProfile(nextProfile);
