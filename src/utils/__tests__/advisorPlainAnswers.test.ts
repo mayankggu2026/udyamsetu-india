@@ -58,7 +58,8 @@ describe('plain short answers', () => {
   });
 
   it('English loan answer says the bank decides', () => {
-    expect(ask('Will I surely get the loan?').answer).toMatch(/bank decides/i);
+    // Round 4: the vetted template says the bank and the scheme office decide.
+    expect(ask('Will I surely get the loan?').answer).toMatch(/bank and the scheme office decide|bank decides/i);
   });
 
   it.each(['what is gst number', 'gst number kya hai', 'do I need GST', 'जीएसटी नंबर क्या है', 'GST म्हणजे काय'])(

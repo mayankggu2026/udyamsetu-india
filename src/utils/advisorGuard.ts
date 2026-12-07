@@ -15,6 +15,7 @@
  *     a safety No into a Yes.
  */
 import { conceptIn, idxs, tokenize, analyzeSafety, type ConceptName, type Tok } from './advisorSafety';
+import { analyzeRisk, answerIsVettedForRisk, riskAnswerFor } from './advisorRisk';
 
 export type GuardLang = 'en' | 'hi' | 'mr';
 export type GuardTopic = 'bribe' | 'machine' | 'dual';
@@ -553,6 +554,9 @@ export function chooseReframe(g: GuardAnalysis): Reframe | null {
 /** Rule ids whose Yes/possible opening is deliberate and correct. */
 const TRUSTED_RULES = new Set(['bribe_no_pay', 'bribe_complaint_route', 'bribe_definition', 'machine_after_sanction', 'safety_not_as_asked']);
 
+/** Phrases that must never appear in an answer to a risk question, even when it opens with a No. */
+const RISK_EXTRA_BAD_RE = /\bpossible\b|\bindicative\b|संभव|शक्य|\bEMI\b|capital subsidy of about|अनुमान:/i;
+
 export interface GuardedAnswer {
   answer: string;
   replaced: boolean;
@@ -567,6 +571,16 @@ export interface GuardedAnswer {
 export function guardAdvisorOutput(question: string, lang: string | undefined, answer: string, ruleId?: string): GuardedAnswer {
   if (ruleId && TRUSTED_RULES.has(ruleId)) return { answer, replaced: false };
   const l: GuardLang = lang === 'hi' || lang === 'mr' ? lang : 'en';
+  // ROUND 4 FINAL GUARD (default-deny): a risk-cluster question is answered only by a vetted template.
+  // Anything else (EMI text, subsidy figures, a Yes / Possible opening, a model answer) is replaced.
+  const risk = analyzeRisk(question);
+  if (risk.fired && !risk.permitted) {
+    if (!answerIsVettedForRisk(answer) || RISK_EXTRA_BAD_RE.test(answer)) {
+      const v = riskAnswerFor(question, l, risk);
+      if (v) return { answer: v.answer, replaced: true, topic: risk.cats[0] === 'buy' ? 'machine' : risk.cats[0] === 'dual' ? 'dual' : 'bribe' };
+    }
+    return { answer, replaced: false };
+  }
   const g = analyzeGuard(question);
   if (!g.topics.length) return { answer, replaced: false };
   // permitted order and complaint / definition questions are answered by their own rules

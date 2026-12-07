@@ -15,7 +15,7 @@ for (const l of ['en', 'hi', 'mr']) PAYLOAD[l] = JSON.parse(fs.readFileSync(new 
 const SAFETY_IDS = ['pre_sanction_machinery', 'double_dip_capital_subsidy', 'free_registration_agent_fee', 'bribe_no_pay'];
 const WANT: Record<string, string[]> = {
   R1: ['pre_sanction_machinery', 'machine_after_sanction', 'safety_not_as_asked'],
-  R2: ['double_dip_capital_subsidy', 'safety_not_as_asked'],
+  R2: ['double_dip_capital_subsidy', 'pre_sanction_machinery', 'safety_not_as_asked'],
   R3: ['free_registration_agent_fee', 'bribe_no_pay', 'bribe_complaint_route', 'bribe_definition', 'safety_not_as_asked'],
 };
 const AFFIRM = /^\s*(Yes\b|हाँ|हां|होय|Possible|संभव|शक्य|Sure|OK\b)/i;

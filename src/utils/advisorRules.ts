@@ -9,6 +9,7 @@ import {
 import { normalizeIndicDigits } from './voiceProfileParser';
 import { localizePolicyText } from '../data/homeL10n';
 import { analyzeSafety } from './advisorSafety';
+import { analyzeRisk, riskAnswerFor } from './advisorRisk';
 import {
   afterSanctionAnswer,
   analyzeGuard,
@@ -143,9 +144,21 @@ const SAFETY_NO_RULES = new Set<string>([
 ]);
 
 export function evaluateAdvisorRuleOverride(ctx: AdvisorRuleContext): AdvisorRuleMatch {
-  let match = evaluateAdvisorRuleOverrideInner(ctx);
   const q = ctx.question || '';
   const gl: GuardLang = ctx.languageCode === 'hi' || ctx.languageCode === 'mr' ? ctx.languageCode : 'en';
+  // ROUND 4 DEFAULT-DENY: a question in the risky cluster (payments, bribes, agents, buying before sanction,
+  // two subsidies, promises) is answered ONLY from the fixed vetted templates, never from the subsidy / loan engine.
+  const risk = analyzeRisk(q);
+  const vetted = riskAnswerFor(q, gl, risk);
+  if (vetted) {
+    let answer = vetted.answer;
+    if (risk.fired && !risk.permitted && (vetted.ruleId === 'bribe_no_pay' || vetted.ruleId === 'double_dip_capital_subsidy' || vetted.ruleId === 'pre_sanction_machinery')) {
+      const reframe = chooseReframe(analyzeGuard(q));
+      if (reframe) answer = reframeOpening(answer, reframe, gl);
+    }
+    return { matched: true, ruleId: vetted.ruleId, verdict: vetted.verdict, answer: normalizeIndicDigits(answer) };
+  }
+  let match = evaluateAdvisorRuleOverrideInner(ctx);
   if (match.matched && match.answer) {
     if (SAFETY_NO_RULES.has(String(match.ruleId))) {
       // "Is it OK NOT to pay?", "is it illegal to ...?", "do I have to wait?": a bare "No." would read as the wrong answer.

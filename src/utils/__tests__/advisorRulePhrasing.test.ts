@@ -55,14 +55,16 @@ describe('advisor safety rules — realistic phrasings', () => {
     expect(m.matched && m.verdict === 'No').toBe(false);
   });
 
-  it('double-subsidy answer uses the profile amounts in Hindi', () => {
+  // Round 4 (default-deny): an answer to a double-subsidy question never shows a rupee subsidy figure, even when the profile has one.
+  it('double-subsidy answer in Hindi says No and shows no subsidy amount', () => {
     const m = evaluateAdvisorRuleOverride({
       question: 'क्या एक मशीन पर दो सब्सिडी ले सकते हैं?',
       languageCode: 'hi',
       statePolicy: { name: 'Maharashtra' },
       stackingSummary: { centralCapitalSubsidyLakhs: 8.75, stateCapitalSubsidyLakhs: 5 },
     } as never);
-    expect(m.answer).toContain('₹8.75 लाख');
-    expect(m.answer).toContain('Maharashtra');
+    expect(m.verdict).toBe('No');
+    expect(m.answer).toMatch(/^नहीं/);
+    expect(m.answer).not.toMatch(/₹\s*(?!0)\d|8\.75|लाख/);
   });
 });

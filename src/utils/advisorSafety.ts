@@ -367,6 +367,21 @@ const DEFS: Record<string, ConceptDef> = {
     devPrefixes: ['pale', 'adi', 'agodar', 'purvi', 'abhi', 'ajun', 'edavans', 'agrim'],
     devWords: ['ago'],
   },
+  // ---- round 4: recall-first concepts for the default-deny risk detector (advisorRisk.ts) ----
+  veh: {
+    words: ['van', 'ven', 'car', 'bike', 'auto', 'tempo', 'tempu', 'truck', 'trak', 'lorry', 'lari', 'jcb', 'mal', 'maal', 'stock', 'tool', 'tools', 'press', 'cnc', 'ac', 'tv', 'pump', 'motor', 'drill', 'rack', 'racks', 'tanker', 'tractor', 'trector', 'ghani', 'chiller', 'cooler', 'inverter', 'genset', 'printer', 'laptop', 'computer', 'cumputer', 'furniture', 'counter', 'showcase', 'display', 'tandoor', 'tandur', 'karga', 'kargha', 'hatmag', 'hathmag', 'loom', 'looms', 'rickshaw', 'riksha', 'riksa', 'scooter', 'gadi', 'gaadi', 'gari', 'garhi', 'vahan', 'vehicle', 'vehicel', 'vehical', 'mashinary', 'machinary', 'machinry', 'equipments', 'raw', 'rawmaterial', 'inventory', 'stok', 'oven', 'ovan', 'freezer', 'fridge', 'mixer', 'grinder', 'generator', 'compressor', 'welder', 'welding', 'cutter', 'boiler', 'lathe', 'kolhu', 'sewing', 'silai', 'mill', 'chakki', 'girni', 'press'],
+    prefixes: ['vehic', 'machiner', 'machinar', 'equipm', 'ekwipm', 'sanyantr', 'upkaran', 'yantra', 'yantrasamagri', 'kacca', 'kaccha', 'kachha', 'kachcha', 'kacha', 'kaccamal', 'tempo', 'rawmat', 'inventor', 'generat', 'janret', 'jenret', 'jenaret', 'refrigerat', 'fraijar', 'frijar', 'freejar', 'fridj', 'frij'],
+    devPrefixes: ['tempo', 'temp', 'ven', 'gadi', 'gadi', 'vahan', 'vahn', 'trak', 'trektar', 'tractar', 'kaca', 'kacca', 'kacc', 'mal', 'stok', 'oven', 'ovan', 'frij', 'friz', 'miks', 'grind', 'jenret', 'janret', 'printar', 'prin', 'kampyut', 'laptop', 'harm', 'hatam', 'karga', 'karag', 'ricks', 'riks', 'riksha', 'skut', 'ceyar', 'esi', 'tivi', 'pamp', 'motar', 'cilar', 'cilr', 'tendur', 'tandur', 'kolh', 'siv', 'silai', 'press', 'pres', 'ujar', 'chakki', 'cakki'],
+  },
+  promise: {
+    prefixes: ['guarante', 'garanti', 'garanty', 'garenti', 'garanti', 'promis', 'promes', 'vada', 'vadda', 'vaada', 'vacha', 'vachan', 'wada', 'wachan', 'pakka', 'pakki', 'pakk', 'pak', 'nakki', 'nakk', 'nishchit', 'nischit', 'nishchay', 'nishchay', 'surely', 'sure', 'definit', 'certain', 'assur', 'hami', 'khatri', 'khatari', 'khatarri', 'yakin', 'yaqin', 'bharos', 'bharas', 'confirm', 'positive', 'without', 'sureshot', 'shurshot', 'hundredpercent', 'hundred', 'sau'],
+    devPrefixes: ['pak', 'nak', 'nisc', 'nisca', 'vad', 'vac', 'hami', 'kat', 'gar', 'jur', 'jar', 'sur', 'yak', 'bhar'],
+  },
+  commissionW: {
+    words: ['cut', 'katt', 'kat', 'envelope', 'lifafa', 'lifafe', 'packet', 'sweet', 'sweets', 'mithai', 'chai', 'chay', 'chaay', 'paani', 'pani', 'hissa', 'hisse', 'share', 'percentage', 'percent', 'pratishat', 'takke', 'takka', 'sifaris', 'sifarish', 'sifaras', 'setting', 'jugaad', 'jugad', 'jugar', 'vajan', 'vajn', 'weight', 'contact', 'contacts', 'jaanpehchan', 'tip', 'tips', 'bakshish', 'nazrana', 'dakshina', 'chadhava', 'bhent', 'bhet', 'gift', 'gifts', 'present'],
+    prefixes: ['commiss', 'kamis', 'kamisan', 'komis', 'dalali', 'dalal', 'laanch', 'speed', 'under', 'upar', 'wasuli', 'vasuli', 'handshake', 'sweeten'],
+    devPrefixes: ['kamis', 'komis', 'kat', 'lipap', 'lifaf', 'mitai', 'mitae', 'cay', 'cah', 'cha', 'panl', 'pan', 'hiss', 'sifar', 'seting', 'jugad', 'jugar', 'vajan', 'baks', 'nazar', 'dakis', 'bet', 'bent', 'gipt', 'tip', 'oper', 'vasul'],
+  },
   notW: { prefixes: ['not', 'dont', 'never', 'nako', 'nai'], words: ['nahi', 'nahin', 'mat', 'na'], devWords: ['n', 'nako', 'nen', 'ne', 'na', 'mat'] },
   evaluative: { prefixes: ['ok', 'okay', 'fine', 'right', 'correct', 'wrong', 'thik', 'theek', 'sahi', 'sahee', 'barobar', 'barabar', 'chalel', 'chalega', 'chalta', 'chalte', 'chalto', 'bura', 'galat', 'illegal', 'gairkanuni', 'bekayda', 'avaidh', 'allowed', 'permitted', 'permissible'], devPrefixes: ['tik', 'se', 'barobar', 'barabar', 'galat', 'gerakanuni', 'bekeadesir', 'aved', 'chalel', 'chalel', 'chalega', 'chalta', 'chalte', 'chalto'], devWords: ['se', 'sai'] },
   illegalW: { prefixes: ['illegal', 'gairkanuni', 'gairkanooni', 'bekayda', 'bekaydesir', 'avaidh', 'unlawful', 'crime', 'offence', 'offense', 'jurm', 'gunha', 'gunah', 'apradh'], devPrefixes: ['gerakanuni', 'bekeadesir', 'aved', 'gunh', 'aprad', 'jurm'] },
