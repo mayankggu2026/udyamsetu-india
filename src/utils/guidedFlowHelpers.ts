@@ -212,3 +212,109 @@ export function parseSpokenAmountLakhs(text: string): number | null {
   }
   return null;
 }
+
+// ---------------------------------------------------------------------------
+// 4. Typos and village names (cheap fuzzy match against the city list)
+// ---------------------------------------------------------------------------
+
+function levenshtein(a: string, b: string, max: number): number {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev: number[] = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i += 1) {
+    const cur: number[] = [i];
+    let rowMin = i;
+    for (let j = 1; j <= b.length; j += 1) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      const v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+      cur.push(v);
+      if (v < rowMin) rowMin = v;
+    }
+    if (rowMin > max) return max + 1;
+    prev = cur;
+  }
+  return prev[b.length];
+}
+
+/** Rough Roman spelling: "Lukhnow" and "Lucknow" become near-equal. */
+function cityKey(s: string): string {
+  return s
+    .toLowerCase()
+    .replace(/w/g, 'v')
+    .replace(/(kh|gh|ch|jh|bh|dh|th|sh)/g, (m) => m[0])
+    .replace(/aa+/g, 'a')
+    .replace(/ee+|ii+/g, 'i')
+    .replace(/oo+|uu+/g, 'u')
+    .replace(/([a-z])\1+/g, '$1');
+}
+
+const LATIN_CITY_KEYS = Object.keys(CITY_TO_STATE).filter((k) => /^[a-z]+$/.test(k));
+
+/**
+ * Finds a known city when the person made a small spelling mistake
+ * ("Lukhnow", "Kolhapurr", "Indor"). Only accepts a close match, never a guess.
+ */
+export function fuzzyResolveCity(text: string): { district: string; stateCode: string } | null {
+  const words = (text.toLowerCase().match(/[a-z]{4,}/g) || []).filter((w) => !VILLAGE_WORDS.includes(w));
+  for (const word of words) {
+    const w = cityKey(word);
+    const maxDist = w.length >= 9 ? 2 : 1;
+    let best: { key: string; d: number } | null = null;
+    for (const key of LATIN_CITY_KEYS) {
+      const k = cityKey(key);
+      if (Math.abs(k.length - w.length) > maxDist) continue;
+      const d = levenshtein(w, k, maxDist);
+      if (d <= maxDist && (!best || d < best.d)) best = { key, d };
+    }
+    if (best) return { district: titleCase(best.key), stateCode: CITY_TO_STATE[best.key] };
+  }
+  return null;
+}
+
+/** What to show back to the person as "the place we did not find". */
+export function placeWordForMessage(text: string): string {
+  const cleaned = text
+    .replace(/\b(village|gaon|gaav|gav|gram|taluka|tehsil|block|mera|meri|mein|me|main|in|at|from)\b/gi, ' ')
+    .replace(/(गाँव|गांव|गाव|ग्राम|तालुका|तहसील|मेरा|मेरी|में|मध्ये)/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const shown = cleaned || text.trim();
+  return shown.length > 30 ? `${shown.slice(0, 30)}…` : shown;
+}
+
+// ---------------------------------------------------------------------------
+// 5. Owner answer: understand it, or say we did not
+// ---------------------------------------------------------------------------
+
+export type OwnerAnswer =
+  | { kind: 'matched'; category: EnterpriseProfile['category']; ownership?: EnterpriseProfile['ownership'] }
+  | { kind: 'general' }
+  | { kind: 'unsure' }
+  | { kind: 'unknown' };
+
+const UNSURE_RE =
+  /nahi\s*pata|nahin\s*pata|pata\s*nahi|pata\s*nahin|malum\s*nahi|maloom\s*nahi|don'?t\s*know|do\s*not\s*know|not\s*sure|no\s*idea|unsure|mahit\s*nahi|mahiti\s*nahi|kalat\s*nahi|thauk\s*nahi|माहीत\s*नाही|माहित\s*नाही|पता\s*नहीं|पता\s*नही|नहीं\s*पता|मालूम\s*नहीं|कळत\s*नाही|ठाऊक\s*नाही|समझ\s*नहीं/i;
+
+/** Understands who owns the business. Never silently picks "General" for an answer it did not understand. */
+export function parseOwnerAnswer(rawText: string): OwnerAnswer {
+  const text = normalizeIndicDigits(rawText).toLowerCase();
+  if (UNSURE_RE.test(text)) return { kind: 'unsure' };
+  if (/woman|women|female|lady|mahila|mahila|aurat|stri\b|bai\b|महिला|औरत|स्त्री|महिळ|স্ত্রী|মহিলা|নারী|மகளிர்|பெண்|మహిళ|મહિલા|ಮಹಿಳ|വനിത|സ്ത്രീ|ਮਹਿਲਾ|ਔਰਤ|ମହିଳା/i.test(text)) {
+    return { kind: 'matched', category: 'Women-Owned (>=51%)' };
+  }
+  if (/shg|fpo|group|samuh|samooh|bachat|sahkari|sahakari|coop|समूह|बचत|गट|सहकारी|सहकार/i.test(text)) {
+    return { kind: 'matched', category: 'SHG / FPO / Cooperative', ownership: 'SHG / FPO / Cooperative' };
+  }
+  if (/\bsc\b|scheduled\s*caste|अनुसूचित\s*जाती|अनुसूचित\s*जाति/.test(text)) return { kind: 'matched', category: 'SC' };
+  if (/\bst\b|tribal|adivasi|scheduled\s*tribe|आदिवासी|अनुसूचित\s*जमात/.test(text)) return { kind: 'matched', category: 'ST' };
+  if (/\bobc\b|other\s*backward|backward\s*class|ओबीसी|इतर\s*मागास|पिछड़ा|पिछडा/.test(text)) return { kind: 'matched', category: 'OBC' };
+  if (/minorit|अल्पसंख्यक|अल्पसंख्याक/.test(text)) return { kind: 'matched', category: 'Minorities' };
+  if (/ex[\s-]?serviceman|ex[\s-]?servicemen|पूर्व\s*सैनिक|माजी\s*सैनिक/.test(text)) return { kind: 'matched', category: 'Ex-Servicemen' };
+  if (/divyang|disabled|handicap|दिव्यांग|अपंग/.test(text)) return { kind: 'matched', category: 'Divyangjan (PwD)' };
+  if (/pvt|private\s*limited|company|\bllp\b/.test(text)) {
+    return { kind: 'matched', category: 'General', ownership: 'Private Limited Company' };
+  }
+  if (/general|open\s*category|samanya|saamanya|sarvasadharan|individual|proprietor|myself|swayam|khud|सामान्य|सर्वसाधारण|जनरल|व्यक्तिगत|स्वतः|खुद|मैं|मी/.test(text)) {
+    return { kind: 'general' };
+  }
+  return { kind: 'unknown' };
+}
