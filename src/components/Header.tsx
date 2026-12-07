@@ -185,7 +185,7 @@ export const Header: React.FC<HeaderProps> = ({
               onSelectModule('idea');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="flex items-baseline gap-1.5 whitespace-nowrap min-w-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#0F2A4A] rounded-md px-1"
+            className="flex items-center gap-1.5 whitespace-nowrap min-w-0 min-h-[44px] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#0F2A4A] rounded-md px-1"
           >
             <span className="font-display text-base sm:text-lg font-bold tracking-tight text-[#0F2A4A] truncate">
               UdyamSetu

@@ -10,6 +10,7 @@ import {
 } from './data/schemeRules';
 import { getStatePolicy } from './data/statePolicies';
 import { getVoiceHomeCopy, PRIVACY_NOTE_EN } from './data/voiceHomeCopy';
+import { toL3 } from './data/homeL10n';
 import { useMicPermission } from './hooks/useMicPermission';
 import { ActiveModule, EnterpriseProfile, LanguageCode, UserMode } from './types/msme';
 import { calculatePolicyStack, generateDprProjections } from './utils/calculations';
@@ -85,6 +86,24 @@ function loadSavedWorkspace(): {
     return null;
   }
 }
+
+const FOOTER_TEXT = {
+  privacy: {
+    en: PRIVACY_NOTE_EN,
+    hi: 'हम आपका आधार या पैन सेव नहीं करते।',
+    mr: 'आम्ही तुमचे आधार किंवा पॅन साठवत नाही.',
+  },
+  roadmap: {
+    en: 'Live AI vs. Production DPI Roadmap',
+    hi: 'लाइव AI बनाम प्रोडक्शन रोडमैप',
+    mr: 'लाइव्ह AI विरुद्ध प्रोडक्शन आराखडा',
+  },
+  indicative: {
+    en: 'Indicative appraisal figures per Central, State & RBI norms; confirm sanction terms with DIC & Lending Bank.',
+    hi: 'ये अनुमानित आँकड़े हैं; मंज़ूरी की शर्तें DIC और अपने बैंक से पक्की कर लें।',
+    mr: 'हे अंदाजे आकडे आहेत; मंजुरीच्या अटी DIC आणि तुमच्या बँकेकडून पक्क्या करून घ्या.',
+  },
+};
 
 export default function App() {
   const initialShared = useMemo(() => parseShareUrl(DEMO_PRESETS[0].profile), []);
@@ -640,20 +659,18 @@ export default function App() {
       <footer className="no-print mt-auto border-t border-stone-200 bg-white py-5 px-4 sm:px-6">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-600">
           <div>
-            UdyamSetu India (उद्यमसेतु) · {PRIVACY_NOTE_EN}
+            UdyamSetu India (उद्यमसेतु) · {FOOTER_TEXT.privacy[toL3(language)]}
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={() => setDpiModalOpen(true)}
-              className="text-xs font-semibold text-[#0F2A4A] hover:underline cursor-pointer"
+              className="min-h-[44px] px-1 text-xs font-semibold text-[#0F2A4A] hover:underline cursor-pointer"
             >
-              Live AI vs. Production DPI Roadmap
+              {FOOTER_TEXT.roadmap[toL3(language)]}
             </button>
             <span className="hidden sm:inline text-stone-300">|</span>
-            <span>
-              Indicative appraisal figures per Central, State &amp; RBI norms; confirm sanction terms with DIC &amp; Lending Bank.
-            </span>
+            <span>{FOOTER_TEXT.indicative[toL3(language)]}</span>
           </div>
         </div>
       </footer>
