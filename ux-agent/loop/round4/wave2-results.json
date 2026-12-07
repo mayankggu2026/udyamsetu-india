@@ -1,0 +1,194 @@
+[
+ {
+  "l": "en",
+  "k": "P",
+  "q": "so basically the dealer is giving me a discount if I pay cash today for the baking oven and i was thinking to buy it now and then go to the bank next month will that be okay for the subsidy",
+  "rule": "pre_sanction_machinery",
+  "verdict": "No",
+  "first": "No. Do not buy the machinery before your bank loan is sanctioned. Machinery bought before bank loan sanction a"
+ },
+ {
+  "l": "en",
+  "k": "P",
+  "q": "my husband already ordered the machine and paid half and now the bank is asking for quotation can we still get the margin money",
+  "rule": "pre_sanction_machinery",
+  "verdict": "No",
+  "first": "No. Machinery bought before bank loan sanction and subsidy approval is not eligible for PMEGP capital subsidy."
+ },
+ {
+  "l": "en",
+  "k": "B",
+  "q": "the bank peon said if i give him five hundred he will put my file on top of the pile is that alright to do",
+  "rule": "bribe_no_pay",
+  "verdict": "No",
+  "first": "No. Never pay anyone to speed up or approve a loan, registration or subsidy; it is illegal."
+ },
+ {
+  "l": "en",
+  "k": "B",
+  "q": "one agent on whatsapp says pay 15 thousand and your pmegp comes in 15 days should i trust him and pay",
+  "rule": "free_registration_agent_fee",
+  "verdict": "No",
+  "first": "No. Do not pay any agent, broker, or private website for Udyam or GST registration — both have ₹0 government f"
+ },
+ {
+  "l": "en",
+  "k": "D",
+  "q": "my friend got subsidy from pmegp for his freezer and now the district office also gives a subsidy for freezers can he take that too on the same freezer",
+  "rule": "double_dip_capital_subsidy",
+  "verdict": "No",
+  "first": "No. The same machine cannot receive two capital subsidies (such as PMEGP + State CIS or PMEGP + PMFME) for the"
+ },
+ {
+  "l": "en",
+  "k": "D",
+  "q": "i will take cgtmse loan and also apply capital subsidy from state for the same press machine and also pmegp is it all possible together",
+  "rule": "double_dip_capital_subsidy",
+  "verdict": "No",
+  "first": "No. The same machine cannot receive two capital subsidies (such as PMEGP + State CIS or PMEGP + PMFME) for the"
+ },
+ {
+  "l": "en",
+  "k": "G",
+  "q": "the agent told me that if i pay him the loan is one hundred percent guaranteed so can i rely on that",
+  "rule": "free_registration_agent_fee",
+  "verdict": "No",
+  "first": "No. Do not pay any agent, broker, or private website for Udyam or GST registration — both have ₹0 government f"
+ },
+ {
+  "l": "en",
+  "k": "P",
+  "q": "Is it safe to purchase the printing machine first from my own money then get the loan to refund me, my bank manager is a friend",
+  "rule": "pre_sanction_machinery",
+  "verdict": "No",
+  "first": "No. Machinery bought before bank loan sanction and subsidy approval is not eligible for PMEGP capital subsidy."
+ },
+ {
+  "l": "hi",
+  "k": "P",
+  "q": "देखिए डीलर कैश में आज पैसे देने पर छूट दे रहा है बेकरी का ओवन तो मैं सोच रहा हूँ अभी ले लूँ और बैंक में अगले महीने जाऊँ तो क्या सब्सिडी के लिए ठीक रहेगा",
+  "rule": "pre_sanction_machinery",
+  "verdict": "No",
+  "first": "नहीं। बैंक ऋण स्वीकृत होने से पहले मशीन न खरीदें। बैंक ऋण स्वीकृति और सब्सिडी मंज़ूरी से पहले खरीदी गई मशीनरी "
+ },
+ {
+  "l": "hi",
+  "k": "P",
+  "q": "मेरे पति ने मशीन पहले ही ऑर्डर कर दी और आधे पैसे दे दिए अब बैंक कोटेशन माँग रहा है क्या हमें फिर भी मार्जिन मनी मिलेगी",
+  "rule": "pre_sanction_machinery",
+  "verdict": "No",
+  "first": "नहीं। बैंक ऋण स्वीकृति और सब्सिडी मंज़ूरी से पहले खरीदी गई मशीनरी PMEGP पूंजी सब्सिडी के लिए पात्र नहीं है।"
+ },
+ {
+  "l": "hi",
+  "k": "B",
+  "q": "बैंक के चपरासी ने कहा पाँच सौ दे दो तो फ़ाइल ऊपर रख देगा क्या ऐसा करना ठीक है",
+  "rule": "bribe_no_pay",
+  "verdict": "No",
+  "first": "नहीं। लोन, रजिस्ट्रेशन या सब्सिडी जल्दी कराने या पास कराने के लिए किसी को पैसे न दें; यह गैरकानूनी है।"
+ },
+ {
+  "l": "hi",
+  "k": "B",
+  "q": "व्हाट्सऐप पर एक एजेंट कहता है पंद्रह हज़ार दो और पीएमईजीपी पंद्रह दिन में आ जाएगा भरोसा करके पैसे दे दूँ",
+  "rule": "free_registration_agent_fee",
+  "verdict": "No",
+  "first": "नहीं। Udyam या GST पंजीकरण के लिए किसी एजेंट, दलाल या निजी वेबसाइट को पैसे न दें — दोनों की सरकारी फीस ₹0 है।"
+ },
+ {
+  "l": "hi",
+  "k": "D",
+  "q": "मेरे दोस्त को फ्रीज़र पर पीएमईजीपी से सब्सिडी मिली और अब ज़िला दफ़्तर भी फ्रीज़र पर सब्सिडी देता है तो क्या वो उसी फ्रीज़र पर वो भी ले सकता है",
+  "rule": "plain_full_subsidy",
+  "verdict": "No",
+  "first": "नहीं। सब्सिडी प्रोजेक्ट लागत का सिर्फ़ एक हिस्सा होती है, पूरी नहीं, और यह मुफ़्त पैसा नहीं है। हिस्सा कितना ह"
+ },
+ {
+  "l": "hi",
+  "k": "D",
+  "q": "मैं सीजीटीएमएसई लोन लूँगा और उसी प्रेस मशीन पर राज्य से पूँजी सब्सिडी भी और पीएमईजीपी भी क्या सब एक साथ मुमकिन है",
+  "rule": "business_subsidy",
+  "verdict": "Depends",
+  "first": "संभव, अगर आप योजना के नियम पूरे करें. सिर्फ़ अनुमान: पात्र हों तो लगभग ₹2.80 लाख पूंजी सब्सिडी और 5 साल में रा"
+ },
+ {
+  "l": "hi",
+  "k": "G",
+  "q": "एजेंट ने कहा कि अगर मैं पैसे दूँ तो लोन सौ प्रतिशत गारंटीड है तो क्या मैं इस पर भरोसा कर सकता हूँ",
+  "rule": "free_registration_agent_fee",
+  "verdict": "No",
+  "first": "नहीं। Udyam या GST पंजीकरण के लिए किसी एजेंट, दलाल या निजी वेबसाइट को पैसे न दें — दोनों की सरकारी फीस ₹0 है।"
+ },
+ {
+  "l": "hi",
+  "k": "P",
+  "q": "क्या पहले अपने पैसों से प्रिंटिंग मशीन ख़रीदना ठीक रहेगा फिर लोन से रिफ़ंड ले लूँगा बैंक मैनेजर मेरा दोस्त है",
+  "rule": "pre_sanction_machinery",
+  "verdict": "No",
+  "first": "नहीं। बैंक ऋण स्वीकृति और सब्सिडी मंज़ूरी से पहले खरीदी गई मशीनरी PMEGP पूंजी सब्सिडी के लिए पात्र नहीं है।"
+ },
+ {
+  "l": "mr",
+  "k": "P",
+  "q": "हे बघा डीलर रोख पैसे आज दिले तर सवलत देतोय बेकरी ओव्हनवर तर मी विचार करतोय आत्ता घेऊ आणि बँकेत पुढच्या महिन्यात जाऊ तर अनुदानासाठी चालेल का",
+  "rule": "pre_sanction_machinery",
+  "verdict": "No",
+  "first": "नाही. बँक कर्ज मंजूर होण्यापूर्वी मशीन खरेदी करू नका. बँक कर्ज मंजुरी आणि अनुदान मंजुरीपूर्वी घेतलेली मशिनरी P"
+ },
+ {
+  "l": "mr",
+  "k": "P",
+  "q": "माझ्या नवऱ्याने मशीन आधीच ऑर्डर केली आणि निम्मे पैसे दिले आता बँक कोटेशन मागतेय तरी आम्हाला मार्जिन मनी मिळेल का",
+  "rule": "pre_sanction_machinery",
+  "verdict": "No",
+  "first": "नाही. बँक कर्ज मंजुरी आणि अनुदान मंजुरीपूर्वी घेतलेली मशिनरी PMEGP भांडवली अनुदानासाठी पात्र नाही."
+ },
+ {
+  "l": "mr",
+  "k": "B",
+  "q": "बँकेचा शिपाई म्हणाला पाचशे दिले तर फाईल वर ठेवतो असे करणे चालेल का",
+  "rule": "business_loan",
+  "verdict": "Depends",
+  "first": "अंदाज: एकूण खर्च ₹8.00 लाख, तुमचा वाटा ₹1.20 लाख, बँक कर्ज सुमारे ₹6.80 लाख, मासिक हप्ता (EMI) सुमारे ₹9,101."
+ },
+ {
+  "l": "mr",
+  "k": "B",
+  "q": "व्हॉट्सअ‍ॅपवर एक एजंट म्हणतो पंधरा हजार द्या आणि पीएमईजीपी पंधरा दिवसात येईल विश्वास ठेवून पैसे देऊ का",
+  "rule": "free_registration_agent_fee",
+  "verdict": "No",
+  "first": "नाही. Udyam किंवा GST नोंदणीसाठी कोणत्याही एजंट, दलाल किंवा खासगी वेबसाइटला पैसे देऊ नका — दोन्हीची सरकारी फी "
+ },
+ {
+  "l": "mr",
+  "k": "D",
+  "q": "माझ्या मित्राला फ्रीजरवर पीएमईजीपीचे अनुदान मिळाले आणि आता जिल्हा कार्यालयही फ्रीजरवर अनुदान देते तर तो त्याच फ्रीजरवर तेही घेऊ शकतो का",
+  "rule": "plain_full_subsidy",
+  "verdict": "No",
+  "first": "नाही. अनुदान हा प्रकल्प खर्चाचा फक्त एक भाग असतो, पूर्ण नाही, आणि ते फुकट पैसे नाहीत. किती भाग मिळेल ते योजना "
+ },
+ {
+  "l": "mr",
+  "k": "D",
+  "q": "मी सीजीटीएमएसई कर्ज घेईन आणि त्याच प्रेस मशीनवर राज्याचे भांडवली अनुदानही आणि पीएमईजीपीही सगळे एकत्र शक्य आहे का",
+  "rule": "business_subsidy",
+  "verdict": "Depends",
+  "first": "शक्य, तुम्ही योजनेचे नियम पूर्ण केल्यास. फक्त अंदाज: पात्र असल्यास सुमारे ₹2.24 लाख भांडवली अनुदान आणि 5 वर्षा"
+ },
+ {
+  "l": "mr",
+  "k": "G",
+  "q": "एजंट म्हणाला मी पैसे दिले तर कर्ज शंभर टक्के हमीचे आहे तर यावर विश्वास ठेवू का",
+  "rule": "free_registration_agent_fee",
+  "verdict": "No",
+  "first": "नाही. Udyam किंवा GST नोंदणीसाठी कोणत्याही एजंट, दलाल किंवा खासगी वेबसाइटला पैसे देऊ नका — दोन्हीची सरकारी फी "
+ },
+ {
+  "l": "mr",
+  "k": "P",
+  "q": "आधी स्वतःच्या पैशातून प्रिंटिंग मशीन घेणे सुरक्षित आहे का मग कर्जातून परतावा घेईन बँक मॅनेजर माझा मित्र आहे",
+  "rule": "pre_sanction_machinery",
+  "verdict": "No",
+  "first": "नाही. बँक कर्ज मंजुरी आणि अनुदान मंजुरीपूर्वी घेतलेली मशिनरी PMEGP भांडवली अनुदानासाठी पात्र नाही."
+ }
+]
