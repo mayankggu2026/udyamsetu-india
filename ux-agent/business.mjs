@@ -18,11 +18,11 @@ const LANG = {
 // want: every phrase must appear on the roadmap. never: none may appear (wrong-business licence).
 const CASES = [
   { id: 'pharma-unsure', idea: { en: 'I want to start a pharma business', hi: 'मैं फार्मा बिज़नेस शुरू करना चाहता हूँ', mr: 'मला फार्मा व्यवसाय सुरू करायचा आहे' },
-    want: { en: ['Schedule M', '20B'], hi: ['शेड्यूल M', '20B'], mr: ['शेड्यूल M', '२०B'] }, never: ['FSSAI food'] },
+    want: { en: ['Schedule M', '20B'], hi: ['शेड्यूल M', '20B'], mr: ['शेड्यूल M', '20B'] }, never: ['FSSAI food'] },
   { id: 'medical-store', idea: { en: 'I want to open a medical store', hi: 'मुझे मेडिकल स्टोर खोलना है', mr: 'मला मेडिकल स्टोअर सुरू करायचे आहे' },
     want: { en: ['Registered Pharmacist', 'Drug Licence'], hi: ['रजिस्टर्ड फार्मासिस्ट', 'ड्रग लाइसेंस'], mr: ['नोंदणीकृत फार्मासिस्ट', 'ड्रग लायसन्स'] }, never: ['Schedule M', 'FoSCoS'] },
   { id: 'pharma-wholesale', idea: { en: 'pharma wholesale distribution business', hi: 'मुझे दवाइयों का थोक व्यापार करना है', mr: 'मला औषधांचा घाऊक व्यवसाय करायचा आहे' },
-    want: { en: ['20B & 21B'], hi: ['20B व 21B'], mr: ['२०B व २१B'] }, never: ['Schedule M'] },
+    want: { en: ['20B & 21B'], hi: ['20B व 21B'], mr: ['20B व 21B'] }, never: ['Schedule M'] },
   { id: 'pharma-manufacturing', idea: { en: 'I want to manufacture tablets and syrups', hi: 'मुझे दवा बनाने की फैक्ट्री लगानी है', mr: 'मला औषध उत्पादन कारखाना सुरू करायचा आहे' },
     want: { en: ['Manufacturing Licence', 'Schedule M'], hi: ['मैन्युफैक्चरिंग लाइसेंस', 'शेड्यूल M'], mr: ['मॅन्युफॅक्चरिंग लायसन्स', 'शेड्यूल M'] }, never: ['20B'] },
   { id: 'tailoring', idea: { en: 'I want to start a tailoring shop', hi: 'मुझे सिलाई का काम शुरू करना है', mr: 'मला शिवणकाम सुरू करायचे आहे' },
@@ -51,8 +51,7 @@ for (const c of CASES) {
       const btn = L.exact ? page.getByRole('button', { name: L.exact, exact: true }).last() : page.getByText(L.label, { exact: false }).first();
       await btn.click();
       await page.waitForTimeout(500);
-      const opener = page.getByRole('button', { name: /Demo for judges/ }).first().locator('xpath=following::button[1]');
-      if (await opener.count()) await opener.click().catch(() => {});
+      // The typing box is visible by default (no opener button needed).
       await page.waitForTimeout(400);
       for (let i = 0; i < 6; i++) {
         if ((await page.locator('a[href*=".gov.in"]').count()) >= 5) break;

@@ -63,12 +63,36 @@ import {
   VoiceSessionHandle,
 } from '../utils/speech';
 import { parseProfileVoiceCommand, STATE_ALIASES } from '../utils/voiceProfileParser';
-import { detectBusinessKind, getBusinessKind, pickLang3 } from '../data/businessLicences';
+import {
+  BusinessKindId,
+  CLOSEST_CHOICES,
+  cleanBusinessName,
+  detectBusinessKind,
+  getBusinessKind,
+  pickLang3,
+} from '../data/businessLicences';
 import {
   freshGuidedProfile,
+  fuzzyResolveCity,
+  parseOwnerAnswer,
   parseSpokenAmountLakhs,
+  placeWordForMessage,
   resolvePlaceFromCity,
+  UNSURE_RE,
 } from '../utils/guidedFlowHelpers';
+import { buildCardTexts } from '../data/homeCards';
+import {
+  fmtLakhs,
+  HOME_MSG,
+  localCategory,
+  localDistrict,
+  localOwnership,
+  localState,
+  OWNER_CHIP_LABELS,
+  PLACE_CHIP_LABELS,
+  toL3,
+} from '../data/homeL10n';
+import { assessSubsidyEligibility, buildDisplayEconomics } from '../data/subsidyEligibility';
 import { buildSafeAdvisorFallback } from '../utils/advisorRules';
 
 interface VoiceHomeScreenProps {
@@ -98,15 +122,16 @@ const QUICK_PLACES: Array<{ label: string; district: string; stateCode: string }
 const QUICK_BUDGETS = [10, 20, 25, 40, 50];
 
 const QUICK_OWNERS: Array<{
+  key: 'woman' | 'general' | 'scst' | 'shg' | 'company';
   label: string;
   category: ApplicantCategory;
   ownership: EnterpriseOwnership;
 }> = [
-  { label: 'Woman Entrepreneur', category: 'Women-Owned (>=51%)', ownership: 'Proprietorship' },
-  { label: 'General (Individual)', category: 'General', ownership: 'Proprietorship' },
-  { label: 'SC / ST Entrepreneur', category: 'SC', ownership: 'Proprietorship' },
-  { label: 'SHG / FPO / Women Group', category: 'SHG / FPO / Cooperative', ownership: 'SHG / FPO / Cooperative' },
-  { label: 'Private Limited / LLP', category: 'General', ownership: 'Private Limited Company' },
+  { key: 'woman', label: 'Woman Entrepreneur', category: 'Women-Owned (>=51%)', ownership: 'Proprietorship' },
+  { key: 'general', label: 'General (Individual)', category: 'General', ownership: 'Proprietorship' },
+  { key: 'scst', label: 'SC / ST Entrepreneur', category: 'SC', ownership: 'Proprietorship' },
+  { key: 'shg', label: 'SHG / FPO / Women Group', category: 'SHG / FPO / Cooperative', ownership: 'SHG / FPO / Cooperative' },
+  { key: 'company', label: 'Private Limited / LLP', category: 'General', ownership: 'Private Limited Company' },
 ];
 
 const DEMO_STAGE_DURATIONS_MS = [10000, 7500, 7500, 8000, 8000, 7000, 12000]; // Total = 60,000ms (60s)
@@ -156,7 +181,11 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
   const [step, setStep] = useState<HomeStep>(1);
   const [spokenIdea, setSpokenIdea] = useState<string>('');
   const [textInput, setTextInput] = useState<string>('');
-  const [showTextFallback, setShowTextFallback] = useState<boolean>(false);
+  // Which answers the person really gave in this journey (a Skip must never invent them).
+  const [placeAnswered, setPlaceAnswered] = useState<boolean>(false);
+  const [budgetAnswered, setBudgetAnswered] = useState<boolean>(false);
+  const [ownerAssumed, setOwnerAssumed] = useState<boolean>(false);
+  const [pickedKind, setPickedKind] = useState<BusinessKindId | null>(null);
 
   // Voice capture states
   const [voicePhase, setVoicePhase] = useState<VoiceInputPhase>('idle');
@@ -190,6 +219,31 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
   const totalBudgetLakhs = Number(
     (profile.fixedCapexLakhs + profile.workingCapitalLakhs).toFixed(2)
   );
+
+  const lang3 = toL3(language);
+
+  // Business type: what the person said, or the closest type they tapped.
+  const businessKindId: BusinessKindId = useMemo(
+    () => pickedKind ?? detectBusinessKind(spokenIdea || profile.enterpriseName, profile.sector),
+    [pickedKind, spokenIdea, profile.enterpriseName, profile.sector]
+  );
+
+  // Figures shown on screen: adjusted for eligibility and capped to a safe share of the project cost.
+  const displayEcon = useMemo(() => {
+    const special = profile.category !== 'General';
+    return buildDisplayEconomics({
+      eligibility: assessSubsidyEligibility(businessKindId),
+      totalLakhs: stacking.totalProjectCostLakhs,
+      fixedCapexLakhs: profile.fixedCapexLakhs,
+      workingCapitalLakhs: profile.workingCapitalLakhs,
+      loanTenureYears: profile.loanTenureYears,
+      interestRatePercent: profile.interestRatePercent,
+      stacking,
+      standardOwnSharePercent: special
+        ? schemeRules.promoterContribution.standardSpecialPct
+        : schemeRules.promoterContribution.standardGeneralPct,
+    });
+  }, [businessKindId, stacking, profile, schemeRules]);
 
   const stopActiveVoice = useCallback(() => {
     voiceSessionRef.current?.cancel();
@@ -258,17 +312,21 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
       const controller = new AbortController();
       const timeoutId = window.setTimeout(() => controller.abort(), 8000);
 
+      // Send the same adjusted figures the cards show, so the advisor never quotes a bigger number.
+      const notUsually = displayEcon.eligibility === 'notUsually';
+      const capitalScale =
+        stacking.effectiveCapitalSubsidyLakhs > 0 ? displayEcon.capitalLakhs / stacking.effectiveCapitalSubsidyLakhs : 0;
       const stackingSummary = {
-        centralCapitalSubsidyLakhs: stacking.centralCapitalSubsidyLakhs,
-        stateCapitalSubsidyLakhs: stacking.stateCapitalSubsidyLakhs,
-        effectiveCapitalSubsidyLakhs: stacking.effectiveCapitalSubsidyLakhs,
-        totalFiveYearRevenueBenefitLakhs: stacking.totalFiveYearRevenueBenefitLakhs,
-        totalBankExposureLakhs: stacking.totalBankExposureLakhs,
-        ownEquityLakhs: stacking.ownEquityLakhs,
-        promoterContributionPercent: stacking.promoterContributionPercent,
-        cgtmseCoveragePercent: stacking.cgtmseCoveragePercent,
-        nominalMonthlyEmiInr: stacking.nominalMonthlyEmiInr,
-        effectiveMonthlyEmiInr: stacking.effectiveMonthlyEmiInr,
+        centralCapitalSubsidyLakhs: notUsually ? 0 : Number((stacking.centralCapitalSubsidyLakhs * capitalScale).toFixed(2)),
+        stateCapitalSubsidyLakhs: notUsually ? 0 : Number((stacking.stateCapitalSubsidyLakhs * capitalScale).toFixed(2)),
+        effectiveCapitalSubsidyLakhs: displayEcon.capitalLakhs,
+        totalFiveYearRevenueBenefitLakhs: displayEcon.stateFiveYearLakhs,
+        totalBankExposureLakhs: displayEcon.loanLakhs,
+        ownEquityLakhs: displayEcon.ownShareLakhs,
+        promoterContributionPercent: displayEcon.ownSharePercent,
+        cgtmseCoveragePercent: notUsually ? 0 : stacking.cgtmseCoveragePercent,
+        nominalMonthlyEmiInr: displayEcon.emiInr,
+        effectiveMonthlyEmiInr: displayEcon.emiInr,
       };
 
       try {
@@ -319,7 +377,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
         setAdvisorLoading(false);
       }
     },
-    [profile, language, statePolicy, stacking, schemeRules, copy.friendlyNetworkError]
+    [profile, language, statePolicy, stacking, schemeRules, copy.friendlyNetworkError, displayEcon]
   );
 
   // Does this device have a voice that can read the selected language aloud?
@@ -351,6 +409,11 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
       };
 
       if (currentStep === 1) {
+        // A new journey: nothing is answered yet.
+        setPlaceAnswered(false);
+        setBudgetAnswered(false);
+        setOwnerAssumed(false);
+        setPickedKind(null);
         setSpokenIdea(text);
         // Use the business the person named to pick the sector (drives subsidies and licences).
         const heardKind = getBusinessKind(detectBusinessKind(text, nextProfile.sector));
@@ -387,10 +450,21 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
           nextProfile.stateCode = place.stateCode;
           stateFound = true;
         }
+        let fuzzyPlace: { district: string; stateCode: string } | null = null;
+        if (!stateFound && !place.stateCode) {
+          fuzzyPlace = fuzzyResolveCity(text);
+          if (fuzzyPlace) {
+            nextProfile.stateCode = fuzzyPlace.stateCode;
+            stateFound = true;
+          }
+        }
         if (!stateFound && nextProfile.stateCode === profile.stateCode) {
-          // Never guess the state silently: subsidies depend on it. Ask again.
-          setVoiceError(copy.qPlaceHint);
-          speakText(copy.qPlaceHint, langSupport.requested.speechLang);
+          // Never guess the state silently: subsidies depend on it. Say what we did not find and ask again.
+          const msg = UNSURE_RE.test(text)
+            ? HOME_MSG.skipPlace[lang3]
+            : HOME_MSG.placeNotFound[lang3](placeWordForMessage(text));
+          setVoiceError(msg);
+          speakText(msg, langSupport.requested.speechLang);
           return;
         }
         if (place.isVillage) {
@@ -399,8 +473,8 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
           // Keep "Rural" if the user already said "village" in their idea.
           nextProfile.zone = 'Urban / Metro';
         }
-        if (place.district) {
-          nextProfile.district = place.district;
+        if (place.district || fuzzyPlace) {
+          nextProfile.district = place.district || fuzzyPlace!.district;
         } else if (nextProfile.district === profile.district && text.length >= 2) {
           const firstToken = text.split(/[,\-]/)[0]?.trim();
           if (firstToken && firstToken.length <= 30) {
@@ -408,6 +482,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
           }
         }
         onChangeProfile(nextProfile);
+        setPlaceAnswered(true);
         setStep(3);
         speakText(copy.qBudgetTitle, langSupport.requested.speechLang);
         return;
@@ -417,39 +492,49 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
         // Total budget in any spoken form: "25 lakh", "dus lakh", "15 लाख", "1.5 crore", "50 hazar".
         const val = parseSpokenAmountLakhs(text);
         if (val === null || !Number.isFinite(val) || val < 0.1 || val > 5000) {
-          // No usable amount heard: ask again instead of keeping an old value.
-          setVoiceError(copy.qBudgetHint);
-          speakText(copy.qBudgetHint, langSupport.requested.speechLang);
+          // No usable amount heard: say so and ask again instead of keeping an old value.
+          const msg = UNSURE_RE.test(text)
+            ? HOME_MSG.skipBudget[lang3]
+            : HOME_MSG.budgetNotFound[lang3](placeWordForMessage(text));
+          setVoiceError(msg);
+          speakText(msg, langSupport.requested.speechLang);
           return;
         }
         nextProfile.fixedCapexLakhs = Number((val * 0.8).toFixed(2));
         nextProfile.workingCapitalLakhs = Number((val * 0.2).toFixed(2));
         nextProfile.projectedYear1SalesLakhs = Math.max(1, Number((val * 2.4).toFixed(0)));
         onChangeProfile(nextProfile);
+        setBudgetAnswered(true);
         setStep(4);
         speakText(copy.qOwnerTitle, langSupport.requested.speechLang);
         return;
       }
 
       if (currentStep === 4) {
-        const lower = text.toLowerCase();
-        if (/woman|women|female|lady|mahila|aurat|महिला|औरत|স্ত্রী|মহিলা|নারী|மகளிர்|பெண்|మహిళ|महिळ|મહિલા|ಮಹಿಳ|വനിത|സ്ത്രീ|ਮਹਿਲਾ|ਔਰਤ|ମହିଳା/i.test(lower)) {
-          nextProfile.category = 'Women-Owned (>=51%)';
-        } else if (/shg|fpo|group|समूह|बचत|गट|coop/i.test(lower)) {
-          nextProfile.category = 'SHG / FPO / Cooperative';
-          nextProfile.ownership = 'SHG / FPO / Cooperative';
-        } else if (/\bsc\b|scheduled caste/i.test(lower)) {
-          nextProfile.category = 'SC';
-        } else if (/\bst\b|tribal|adivasi/i.test(lower)) {
-          nextProfile.category = 'ST';
-        } else if (/pvt|private|company|llp/i.test(lower)) {
-          nextProfile.ownership = 'Private Limited Company';
+        const owner = parseOwnerAnswer(text);
+        if (owner.kind === 'unknown') {
+          const msg = HOME_MSG.ownerNotFound[lang3](placeWordForMessage(text));
+          setVoiceError(msg);
+          speakText(msg, langSupport.requested.speechLang);
+          return;
+        }
+        if (owner.kind === 'matched') {
+          nextProfile.category = owner.category;
+          if (owner.ownership) nextProfile.ownership = owner.ownership;
+          setOwnerAssumed(false);
+        } else if (owner.kind === 'general') {
+          nextProfile.category = 'General';
+          setOwnerAssumed(false);
+        } else {
+          // "I do not know": use General, but show clearly that this is an assumption.
+          nextProfile.category = 'General';
+          setOwnerAssumed(true);
         }
         onChangeProfile(nextProfile);
         setStep(5);
       }
     },
-    [profile, onChangeProfile, copy.qPlaceTitle, copy.qBudgetTitle, copy.qOwnerTitle, copy.qPlaceHint, copy.qBudgetHint, langSupport.requested.speechLang]
+    [profile, onChangeProfile, copy.qPlaceTitle, copy.qBudgetTitle, copy.qOwnerTitle, lang3, langSupport.requested.speechLang]
   );
 
   // Trigger resilient voice capture for current step (or advisor question on Step 5)
@@ -491,71 +576,46 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
         voiceSessionRef.current = null;
         setVoicePhase('idle');
         setVoiceError(copy.friendlyMicError);
-        setShowTextFallback(true);
       },
     });
   };
 
-  // Build plain-language 5 cards directly from the central single source of truth
+  // Build plain-language 5 cards. Wording lives in data/homeCards.ts (tested); figures come from displayEcon.
   const fiveCards = useMemo(() => {
-    const ownership = profile.ownership || 'Proprietorship';
-    const isCorporate =
-      ownership === 'Private Limited Company' ||
-      ownership === 'One Person Company (OPC)' ||
-      ownership === 'LLP';
-
-    const card1Summary =
-      language === 'mr'
-        ? `१) ${ownership} नोंदणी पूर्ण करा. २) udyamregistration.gov.in वर ₹0 (मोफत) उद्यम नोंदणी करा — एजंटला पैसे देऊ नका. ३) बँकेत चालू खाते उघडा.`
-        : language === 'hi'
-        ? `1) ${ownership} सेटअप पूरा करें। 2) udyamregistration.gov.in पर ₹0 (मुफ़्त) उद्यम रजिस्ट्रेशन करें — किसी एजेंट को पैसे न दें। 3) बैंक में करंट अकाउंट खोलें।`
-        : `1) Set up ${ownership}${isCorporate ? ' via MCA' : ''}. 2) Register free (₹0 govt fee) on udyamregistration.gov.in — never pay an agent. 3) Open your business current account.`;
-
-    const businessKind = getBusinessKind(
-      detectBusinessKind(spokenIdea || profile.enterpriseName, profile.sector),
-    );
-    const gstTail =
-      language === 'mr'
-        ? `GST मर्यादा (${statePolicy.name}): वस्तू ₹${gstInfo.goodsLakhs}L / सेवा ₹${gstInfo.servicesLakhs}L (राज्याबाहेर विक्रीसाठी पहिल्या दिवसापासून GST आवश्यक).`
-        : language === 'hi'
-        ? `GST सीमा (${statePolicy.name}): सामान ₹${gstInfo.goodsLakhs}L / सेवा ₹${gstInfo.servicesLakhs}L (अंतर-राज्य बिक्री पर दिन 1 से GST)।`
-        : `GST threshold (${statePolicy.name}): ₹${gstInfo.goodsLakhs}L for goods / ₹${gstInfo.servicesLakhs}L for services (Day-1 mandatory for inter-state sales).`;
-    const card2Summary = `${pickLang3(businessKind.licences, language)} ${gstTail}`;
+    const businessKind = getBusinessKind(businessKindId);
+    const texts = buildCardTexts({
+      language,
+      ownership: profile.ownership || 'Proprietorship',
+      district: profile.district || '',
+      stateCode: statePolicy.code,
+      stateName: statePolicy.name,
+      nodalAgency: statePolicy.nodalAgency,
+      kind: businessKindId,
+      totalBudgetLakhs,
+      gst: { goodsLakhs: gstInfo.goodsLakhs, servicesLakhs: gstInfo.servicesLakhs },
+      econ: displayEcon,
+      schemeName: stacking.capitalSubsidySchemeName,
+      totalProjectCostLakhs: stacking.totalProjectCostLakhs,
+      cgtmseCoveragePercent: stacking.cgtmseCoveragePercent,
+    });
     const card2Sources =
       businessKind.source === 'cdsco'
         ? [OFFICIAL_PORTAL_SOURCES.gst, OFFICIAL_PORTAL_SOURCES.cdsco]
         : businessKind.source === 'fssai'
         ? [OFFICIAL_PORTAL_SOURCES.gst, OFFICIAL_PORTAL_SOURCES.fssai]
         : [OFFICIAL_PORTAL_SOURCES.gst, OFFICIAL_PORTAL_SOURCES.udyam];
-
-    const card3Summary =
-      language === 'mr'
-        ? `अंदाजित भांडवली अनुदान (${stacking.capitalSubsidySchemeName}): ₹${stacking.effectiveCapitalSubsidyLakhs.toFixed(2)} लाख + ५ वर्षांची राज्य व्याज/SGST बचत: ₹${stacking.totalFiveYearRevenueBenefitLakhs.toFixed(2)} लाख. मशीन खरेदी बँक कर्ज मंजुरीनंतरच करा (एकाच मशीनवर दोन अनुदाने मिळत नाहीत).`
-        : language === 'hi'
-        ? `अनुमानित पूंजी सब्सिडी (${stacking.capitalSubsidySchemeName}): ₹${stacking.effectiveCapitalSubsidyLakhs.toFixed(2)} लाख + 5 वर्ष की राज्य ब्याज/SGST बचत: ₹${stacking.totalFiveYearRevenueBenefitLakhs.toFixed(2)} लाख। बैंक लोन मंज़ूरी से पहले मशीन न खरीदें।`
-        : `Estimated capital subsidy (${stacking.capitalSubsidySchemeName}): ₹${stacking.effectiveCapitalSubsidyLakhs.toFixed(2)}L + 5-year state interest/SGST savings: ₹${stacking.totalFiveYearRevenueBenefitLakhs.toFixed(2)}L. Wait for bank sanction before buying machinery (no double-dipping).`;
-
-    const card4Summary =
-      language === 'mr'
-        ? `एकूण प्रकल्प खर्च ₹${stacking.totalProjectCostLakhs.toFixed(2)} लाख · स्वतःचा वाटा (${stacking.promoterContributionPercent}%): ₹${stacking.ownEquityLakhs.toFixed(2)} लाख · बँक कर्ज: ₹${stacking.totalBankExposureLakhs.toFixed(2)} लाख · मासिक हप्ता (EMI): ₹${stacking.nominalMonthlyEmiInr.toLocaleString('en-IN')}/महिना (अनुदानानंतर ₹${stacking.effectiveMonthlyEmiInr.toLocaleString('en-IN')}).${stacking.cgtmseCoveragePercent > 0 ? ` CGTMSE हमी: ${stacking.cgtmseCoveragePercent}%.` : ''}`
-        : language === 'hi'
-        ? `कुल लागत ₹${stacking.totalProjectCostLakhs.toFixed(2)} लाख · आपका हिस्सा (${stacking.promoterContributionPercent}%): ₹${stacking.ownEquityLakhs.toFixed(2)} लाख · बैंक लोन: ₹${stacking.totalBankExposureLakhs.toFixed(2)} लाख · मासिक EMI: ₹${stacking.nominalMonthlyEmiInr.toLocaleString('en-IN')}/माह (सब्सिडी के बाद ₹${stacking.effectiveMonthlyEmiInr.toLocaleString('en-IN')})।${stacking.cgtmseCoveragePercent > 0 ? ` CGTMSE कवर: ${stacking.cgtmseCoveragePercent}%।` : ''}`
-        : `Total outlay ₹${stacking.totalProjectCostLakhs.toFixed(2)}L · Your share (${stacking.promoterContributionPercent}%): ₹${stacking.ownEquityLakhs.toFixed(2)}L · Bank loan: ₹${stacking.totalBankExposureLakhs.toFixed(2)}L · Monthly EMI: ₹${stacking.nominalMonthlyEmiInr.toLocaleString('en-IN')}/mo (after state subsidy: ₹${stacking.effectiveMonthlyEmiInr.toLocaleString('en-IN')}/mo).${stacking.cgtmseCoveragePercent > 0 ? ` CGTMSE cover: ${stacking.cgtmseCoveragePercent}%.` : ''}`;
-
-    const card5Summary =
-      language === 'mr'
-        ? `जिल्हा उद्योग केंद्र (DIC) — ${profile.district || statePolicy.name}, ${statePolicy.name} (${statePolicy.nodalAgency}). सोबत न्या: उद्यम प्रमाणपत्र, मशीनचे GST कोटेशन आणि ५-वर्षाचा DPR. कोणतेही पैसे देण्यापूर्वी DIC किंवा बँकेशी खात्री करा.`
-        : language === 'hi'
-        ? `जिला उद्योग केंद्र (DIC) — ${profile.district || statePolicy.name}, ${statePolicy.name} (${statePolicy.nodalAgency})। साथ ले जाएँ: उद्यम प्रमाणपत्र, मशीन का GST कोटेशन और 5-वर्षीय DPR। कुछ भी भुगतान करने से पहले DIC या बैंक से पुष्टि करें।`
-        : `District Industries Centre (DIC) — ${profile.district || statePolicy.name}, ${statePolicy.name} (${statePolicy.nodalAgency}). Carry your Udyam certificate, GST machinery quotation, and 5-year DPR. Confirm with DIC or your bank before paying anything.`;
+    const portalSource = {
+      label: statePolicy.nodalPortal.replace(/^https?:\/\//, '').replace(/\/$/, ''),
+      url: statePolicy.nodalPortal,
+    };
 
     return [
       {
         id: 'udyam',
         title: copy.cardTitles.udyam,
         icon: FileCheck2,
-        summary: card1Summary,
-        highlightMetric: `₹0 Govt Fee · ${ownership}`,
+        summary: texts.udyam.summary,
+        highlightMetric: texts.udyam.metric,
         detailModule: 'idea' as ActiveModule,
         indicative: false,
         sources: [OFFICIAL_PORTAL_SOURCES.udyam],
@@ -564,8 +624,8 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
         id: 'licences',
         title: copy.cardTitles.licences,
         icon: ShieldCheck,
-        summary: card2Summary,
-        highlightMetric: `${pickLang3(businessKind.label, language)} · GST: ₹${gstInfo.goodsLakhs}L / ₹${gstInfo.servicesLakhs}L`,
+        summary: texts.licences.summary,
+        highlightMetric: texts.licences.metric,
         detailModule: 'compliance' as ActiveModule,
         indicative: true,
         sources: card2Sources,
@@ -574,21 +634,18 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
         id: 'subsidy',
         title: copy.cardTitles.subsidy,
         icon: IndianRupee,
-        summary: card3Summary,
-        highlightMetric: `₹${stacking.effectiveCapitalSubsidyLakhs.toFixed(2)}L Capital + ₹${stacking.totalFiveYearRevenueBenefitLakhs.toFixed(2)}L 5-Yr State`,
+        summary: texts.subsidy.summary,
+        highlightMetric: texts.subsidy.metric,
         detailModule: 'stacker' as ActiveModule,
         indicative: true,
-        sources: [
-          OFFICIAL_PORTAL_SOURCES.pmegp,
-          { label: statePolicy.nodalPortal.replace(/^https?:\/\//, '').replace(/\/$/, ''), url: statePolicy.nodalPortal },
-        ],
+        sources: [OFFICIAL_PORTAL_SOURCES.pmegp, portalSource],
       },
       {
         id: 'loanDpr',
         title: copy.cardTitles.loanDpr,
         icon: FileSpreadsheet,
-        summary: card4Summary,
-        highlightMetric: `Loan ₹${stacking.totalBankExposureLakhs.toFixed(2)}L · EMI ₹${stacking.effectiveMonthlyEmiInr.toLocaleString('en-IN')}/mo · DSCR ${dpr.averageDscr.toFixed(2)}x`,
+        summary: texts.loanDpr.summary,
+        highlightMetric: texts.loanDpr.metric,
         detailModule: 'dpr' as ActiveModule,
         indicative: true,
         sources: [OFFICIAL_PORTAL_SOURCES.pmegp],
@@ -597,17 +654,14 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
         id: 'office',
         title: copy.cardTitles.office,
         icon: MapPin,
-        summary: card5Summary,
-        highlightMetric: `DIC ${profile.district || statePolicy.name}, ${statePolicy.name}`,
+        summary: texts.office.summary,
+        highlightMetric: texts.office.metric,
         detailModule: 'legal' as ActiveModule,
         indicative: false,
-        sources: [
-          { label: statePolicy.nodalPortal.replace(/^https?:\/\//, '').replace(/\/$/, ''), url: statePolicy.nodalPortal },
-          OFFICIAL_PORTAL_SOURCES.udyam,
-        ],
+        sources: [portalSource, OFFICIAL_PORTAL_SOURCES.udyam],
       },
     ];
-  }, [profile, statePolicy, stacking, dpr, gstInfo, language, copy.cardTitles, spokenIdea]);
+  }, [profile, statePolicy, stacking, gstInfo, language, copy.cardTitles, businessKindId, displayEcon, totalBudgetLakhs]);
 
   // Execute a specific Judge Demo stage (0..6)
   const executeDemoStage = useCallback(
@@ -619,6 +673,10 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
         onSelectLanguage('mr');
         onChangeProfile(JUDGE_DEMO_PROFILE);
         setSpokenIdea(JUDGE_DEMO_IDEA_SPEECH_MR);
+        setPickedKind(null);
+        setOwnerAssumed(false);
+        setPlaceAnswered(true);
+        setBudgetAnswered(true);
         setAdvisorAnswer(null);
         setAdvisorQuestion('');
         setStep(1);
@@ -632,7 +690,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
         if (card) {
           setSpeakingCardId(card.id);
           speakText(
-            `${card.title}. ${card.summary} ${INDICATIVE_VERIFY_NOTICE}`,
+            `${card.title}. ${card.summary} ${HOME_MSG.listenNote.mr}`,
             'mr-IN',
             () => setSpeakingCardId(card.id),
             () => setSpeakingCardId((prev) => (prev === card.id ? null : prev))
@@ -791,9 +849,10 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
               onClick={() => {
                 stopActiveVoice();
                 stopSpeech();
+                setVoiceError(null);
                 setStep(1);
               }}
-              className="inline-flex items-center gap-1 text-slate-600 hover:text-[#0F2A4A] min-h-[36px] px-2 cursor-pointer"
+              className="inline-flex items-center gap-1 text-slate-600 hover:text-[#0F2A4A] min-h-[44px] px-2 cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{copy.startOver}</span>
@@ -924,17 +983,21 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
             </div>
           </div>
 
-          {/* Quiet Text Fallback & 60-Second Judge Demo Trigger */}
+          {/* Typing box (always visible, labelled) and a quiet judge-demo link */}
           <div className="pt-2 border-t border-stone-200 flex flex-col items-center gap-3">
-            {showTextFallback ? (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  handleStepInput(textInput, 1);
-                }}
-                className="w-full max-w-lg flex flex-col sm:flex-row gap-2"
-              >
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleStepInput(textInput, 1);
+              }}
+              className="w-full max-w-lg space-y-1.5 text-left"
+            >
+              <label htmlFor="idea-text" className="block text-sm font-semibold text-slate-700">
+                {HOME_MSG.typeHereLabel[lang3]}
+              </label>
+              <div className="flex flex-col sm:flex-row gap-2">
                 <input
+                  id="idea-text"
                   type="text"
                   value={textInput}
                   onChange={(e) => setTextInput(e.target.value)}
@@ -948,37 +1011,17 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
                   <span>{copy.nextBtn}</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </button>
-              </form>
-            ) : null}
+              </div>
+            </form>
 
-            <div className="flex flex-wrap items-center justify-center gap-4 text-sm">
-              <button
-                type="button"
-                onClick={startJudgeDemo}
-                className="min-h-[44px] px-4 py-2 rounded-xl border-2 border-[#0F2A4A] bg-white hover:bg-stone-50 text-[#0F2A4A] font-bold inline-flex items-center gap-2 cursor-pointer"
-              >
-                <Play className="w-4 h-4 text-[#15803D] fill-current" aria-hidden="true" />
-                <span>{copy.demoForJudges}</span>
-              </button>
-
-              {!showTextFallback && (
-                <button
-                  type="button"
-                  onClick={() => setShowTextFallback(true)}
-                  className="min-h-[44px] px-3 py-2 text-slate-600 hover:text-[#0F2A4A] font-semibold underline underline-offset-4 cursor-pointer"
-                >
-                  {copy.typeInstead}
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={() => setStep(5)}
-                className="min-h-[44px] px-3 py-2 text-slate-600 hover:text-[#0F2A4A] font-semibold underline underline-offset-4 cursor-pointer"
-              >
-                {copy.resultsHeading} →
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={startJudgeDemo}
+              className="min-h-[44px] px-3 py-2 text-sm text-slate-600 hover:text-[#0F2A4A] font-medium underline underline-offset-4 inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Play className="w-3.5 h-3.5 text-[#15803D] fill-current" aria-hidden="true" />
+              <span>{HOME_MSG.demoLink[lang3]}</span>
+            </button>
 
             {/* One-line privacy note */}
             <p className="text-xs sm:text-sm text-slate-600 font-medium">
@@ -990,9 +1033,11 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
                 role="note"
                 className="text-xs sm:text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2"
               >
-                🔈 This device has no {langSupport.requested.englishName} voice, so answers
-                are shown as text only. Most Android phones can read{' '}
-                {langSupport.requested.nativeName} aloud.
+                {lang3 === 'hi'
+                  ? `🔈 इस डिवाइस में ${langSupport.requested.nativeName} की आवाज़ नहीं है, इसलिए जवाब सिर्फ़ लिखे हुए दिखेंगे। ज़्यादातर Android फ़ोन ${langSupport.requested.nativeName} पढ़कर सुना सकते हैं।`
+                  : lang3 === 'mr'
+                  ? `🔈 या डिव्हाइसवर ${langSupport.requested.nativeName} आवाज नाही, म्हणून उत्तरे फक्त लिखित दिसतील. बहुतेक Android फोन ${langSupport.requested.nativeName} वाचून दाखवू शकतात.`
+                  : `🔈 This device has no ${langSupport.requested.englishName} voice, so answers are shown as text only. Most Android phones can read ${langSupport.requested.nativeName} aloud.`}
               </p>
             )}
           </div>
@@ -1092,12 +1137,14 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
                       stateCode: place.stateCode,
                       district: place.district,
                     });
+                    setVoiceError(null);
+                    setPlaceAnswered(true);
                     setStep(3);
                     speakText(copy.qBudgetTitle, langSupport.requested.speechLang);
                   }}
                   className="min-h-[48px] px-4 py-3 rounded-xl border border-stone-300 bg-[#F8F7F4] hover:bg-stone-100 text-left text-base font-semibold text-[#0F2A4A] flex items-center justify-between cursor-pointer"
                 >
-                  <span>{place.label}</span>
+                  <span>{(PLACE_CHIP_LABELS[place.district] ?? { en: place.label, hi: place.label, mr: place.label })[lang3]}</span>
                   <ChevronRight className="w-4 h-4 text-slate-400" aria-hidden="true" />
                 </button>
               ))}
@@ -1117,12 +1164,14 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
                       workingCapitalLakhs: Number((lakhs * 0.2).toFixed(1)),
                       projectedYear1SalesLakhs: Number((lakhs * 2.4).toFixed(0)),
                     });
+                    setVoiceError(null);
+                    setBudgetAnswered(true);
                     setStep(4);
                     speakText(copy.qOwnerTitle, langSupport.requested.speechLang);
                   }}
                   className="min-h-[52px] px-4 py-3 rounded-xl border border-stone-300 bg-[#F8F7F4] hover:bg-stone-100 text-base font-bold text-[#0F2A4A] tabular-nums cursor-pointer"
                 >
-                  ₹{lakhs}L
+                  {fmtLakhs(lakhs, language).replace(/\.00(?=\s|$)/, '')}
                 </button>
               ))}
             </div>
@@ -1140,11 +1189,13 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
                       category: owner.category,
                       ownership: owner.ownership,
                     });
+                    setOwnerAssumed(false);
+                    setVoiceError(null);
                     setStep(5);
                   }}
                   className="min-h-[52px] px-4 py-3 rounded-xl border border-stone-300 bg-[#F8F7F4] hover:bg-stone-100 text-left text-base font-semibold text-[#0F2A4A] flex items-center justify-between cursor-pointer"
                 >
-                  <span>{owner.label}</span>
+                  <span>{OWNER_CHIP_LABELS[owner.key][lang3]}</span>
                   <ChevronRight className="w-4 h-4 text-slate-400" aria-hidden="true" />
                 </button>
               ))}
@@ -1177,7 +1228,10 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
           <div className="flex items-center justify-between pt-1">
             <button
               type="button"
-              onClick={() => setStep((prev) => (prev > 1 ? ((prev - 1) as HomeStep) : 1))}
+              onClick={() => {
+                setVoiceError(null);
+                setStep((prev) => (prev > 1 ? ((prev - 1) as HomeStep) : 1));
+              }}
               className="min-h-[44px] px-3 py-2 text-sm font-semibold text-slate-600 hover:text-[#0F2A4A] inline-flex items-center gap-1.5 cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
@@ -1186,10 +1240,28 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
 
             <button
               type="button"
-              onClick={() => setStep((prev) => (prev < 5 ? ((prev + 1) as HomeStep) : 5))}
+              onClick={() => {
+                // Skip never invents an answer: city and budget are re-asked, the owner is shown as assumed.
+                if (step === 2 && !placeAnswered) {
+                  setVoiceError(HOME_MSG.skipPlace[lang3]);
+                  return;
+                }
+                if (step === 3 && !budgetAnswered) {
+                  setVoiceError(HOME_MSG.skipBudget[lang3]);
+                  return;
+                }
+                setVoiceError(null);
+                if (step === 4) {
+                  setOwnerAssumed(true);
+                  onChangeProfile({ ...profile, category: 'General' });
+                  setStep(5);
+                  return;
+                }
+                setStep((prev) => (prev < 5 ? ((prev + 1) as HomeStep) : 5));
+              }}
               className="min-h-[44px] px-3 py-2 text-sm font-semibold text-[#0F2A4A] hover:underline cursor-pointer"
             >
-              Skip →
+              {HOME_MSG.skip[lang3]} →
             </button>
           </div>
         </div>
@@ -1205,10 +1277,19 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
                 {copy.resultsHeading}
               </h2>
               <p className="text-sm sm:text-base text-slate-700">
-                <strong className="text-[#0F2A4A]">{profile.enterpriseName}</strong> ·{' '}
-                {profile.district || statePolicy.name}, {statePolicy.name} ·{' '}
-                <span className="tabular-nums font-semibold">₹{totalBudgetLakhs}L</span> ·{' '}
-                {profile.category} ({profile.ownership || 'Proprietorship'})
+                <strong className="text-[#0F2A4A]">
+                  {cleanBusinessName(spokenIdea || profile.enterpriseName, businessKindId, language)}
+                </strong>{' '}
+                · {profile.district ? `${localDistrict(profile.district, language)}, ` : ''}
+                {localState(statePolicy.code, statePolicy.name, language)} ·{' '}
+                <span className="tabular-nums font-semibold">
+                  {HOME_MSG.budgetWord[lang3]} {fmtLakhs(totalBudgetLakhs, language).replace(/\.00(?=\s|$)/, '')}
+                </span>{' '}
+                · {localCategory(profile.category, language)}
+                {ownerAssumed && (
+                  <span className="ml-1 text-xs font-bold text-[#B45309]">({HOME_MSG.assumedTag[lang3]})</span>
+                )}{' '}
+                ({localOwnership(profile.ownership || 'Proprietorship', language)})
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -1219,7 +1300,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
                   className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[#0F2A4A] bg-white hover:bg-stone-50 text-[#0F2A4A] text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <Play className="w-3.5 h-3.5 text-[#15803D] fill-current" aria-hidden="true" />
-                  <span>{copy.demoForJudges}</span>
+                  <span>{HOME_MSG.demoLink[lang3]}</span>
                 </button>
               )}
               <button
@@ -1231,6 +1312,22 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
               </button>
             </div>
           </div>
+
+          {ownerAssumed && (
+            <div role="note" className="rounded-xl bg-amber-50 border border-amber-300 px-4 py-3 text-sm text-amber-950 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div>
+                <div className="font-bold">{HOME_MSG.ownerAssumedTitle[lang3]}</div>
+                <p>{HOME_MSG.ownerAssumedBody[lang3]}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setStep(4)}
+                className="min-h-[44px] px-4 rounded-xl border border-[#B45309] bg-white text-[#0F2A4A] font-bold cursor-pointer shrink-0"
+              >
+                {HOME_MSG.change[lang3]}
+              </button>
+            </div>
+          )}
 
           {/* 5 High-Contrast, Jargon-Free Cards */}
           <div className="grid grid-cols-1 gap-4">
@@ -1268,7 +1365,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
                       onClick={() =>
                         speakCardAloud(
                           card.id,
-                          `${card.title}. ${card.summary}${card.indicative ? ` ${INDICATIVE_VERIFY_NOTICE}.` : ''}`
+                          `${card.title}. ${card.summary}${card.indicative ? ` ${HOME_MSG.listenNote[lang3]}` : ''}`
                         )
                       }
                       className={`min-h-[48px] px-4 py-2.5 rounded-xl font-bold text-sm inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer transition-colors ${
@@ -1295,6 +1392,31 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
                     {card.summary}
                   </p>
 
+                  {card.id === 'licences' && businessKindId === 'unknown' && (
+                    <div className="space-y-2" data-testid="closest-business">
+                      <p className="text-sm font-bold text-[#0F2A4A]">{HOME_MSG.closestTitle[lang3]}</p>
+                      <div className="flex flex-wrap gap-2">
+                        {CLOSEST_CHOICES.map((id) => (
+                          <button
+                            key={id}
+                            type="button"
+                            onClick={() => {
+                              setPickedKind(id);
+                              const hint = getBusinessKind(id).sectorHint;
+                              if (hint) onChangeProfile({ ...profile, sector: hint });
+                            }}
+                            className="min-h-[44px] px-3.5 py-2 rounded-xl border border-stone-300 bg-[#F8F7F4] hover:bg-stone-100 text-sm font-semibold text-[#0F2A4A] cursor-pointer"
+                          >
+                            {pickLang3(getBusinessKind(id).label, language)}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {card.id === 'licences' && pickedKind && (
+                    <p className="text-xs sm:text-sm font-semibold text-slate-600">{HOME_MSG.closestChosen[lang3]}</p>
+                  )}
+
                   {card.indicative && (
                     <p className="text-xs sm:text-sm font-semibold text-[#B45309]">
                       {copy.indicativeNote}
@@ -1312,7 +1434,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
                             href={src.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-[#0F2A4A] font-semibold underline underline-offset-2 hover:text-[#15803D] inline-flex items-center gap-1"
+                            className="text-[#0F2A4A] font-semibold underline underline-offset-2 hover:text-[#15803D] inline-flex items-center gap-1 min-h-[44px] px-1"
                           >
                             <span>{src.label}</span>
                             <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
@@ -1324,7 +1446,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
                     <button
                       type="button"
                       onClick={() => onOpenDetailModule(card.detailModule)}
-                      className="min-h-[40px] px-2 text-sm font-bold text-[#0F2A4A] hover:text-[#15803D] inline-flex items-center gap-1 self-start sm:self-auto cursor-pointer"
+                      className="min-h-[44px] px-2 text-sm font-bold text-[#0F2A4A] hover:text-[#15803D] inline-flex items-center gap-1 self-start sm:self-auto cursor-pointer"
                     >
                       <span>{copy.moreDetail}</span>
                       <ChevronRight className="w-4 h-4" aria-hidden="true" />
@@ -1371,7 +1493,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
                   type="button"
                   onClick={() => handleMicToggle('advisor')}
                   disabled={advisorLoading || isProcessing}
-                  aria-label="Speak advisor question"
+                  aria-label={HOME_MSG.speakAdvisor[lang3]}
                   className={`min-h-[48px] min-w-[48px] px-4 rounded-xl font-bold text-white inline-flex items-center justify-center cursor-pointer ${
                     isListening ? 'bg-[#B91C1C]' : 'bg-[#15803D] hover:bg-[#166534]'
                   }`}
@@ -1400,7 +1522,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
             {advisorLoading && (
               <div className="flex items-center gap-2 text-sm text-slate-600 py-2">
                 <Loader2 className="w-4 h-4 animate-spin text-[#15803D]" aria-hidden="true" />
-                <span>Checking scheme rules and active profile…</span>
+                <span>{HOME_MSG.advisorChecking[lang3]}</span>
               </div>
             )}
 
@@ -1417,8 +1539,8 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
                     <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
                     <span>
                       {advisorSource === 'rule-engine' || advisorSource === 'offline-rule-engine'
-                        ? 'Rule-Checked Answer · Indicative, verify with DIC / your bank'
-                        : 'Advisor Answer · Indicative, verify with DIC / your bank'}
+                        ? HOME_MSG.advisorRuleChecked[lang3]
+                        : HOME_MSG.advisorAnswer[lang3]}
                     </span>
                   </span>
                   <button

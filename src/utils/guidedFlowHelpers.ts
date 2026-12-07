@@ -291,7 +291,7 @@ export type OwnerAnswer =
   | { kind: 'unsure' }
   | { kind: 'unknown' };
 
-const UNSURE_RE =
+export const UNSURE_RE =
   /nahi\s*pata|nahin\s*pata|pata\s*nahi|pata\s*nahin|malum\s*nahi|maloom\s*nahi|don'?t\s*know|do\s*not\s*know|not\s*sure|no\s*idea|unsure|mahit\s*nahi|mahiti\s*nahi|kalat\s*nahi|thauk\s*nahi|माहीत\s*नाही|माहित\s*नाही|पता\s*नहीं|पता\s*नही|नहीं\s*पता|मालूम\s*नहीं|कळत\s*नाही|ठाऊक\s*नाही|समझ\s*नहीं/i;
 
 /** Understands who owns the business. Never silently picks "General" for an answer it did not understand. */

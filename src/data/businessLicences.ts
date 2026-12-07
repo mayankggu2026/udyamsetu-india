@@ -62,14 +62,14 @@ export interface BusinessKind {
   source: 'cdsco' | 'fssai' | 'udyam' | 'bis' | 'tourism';
 }
 
-const BUSINESS_KINDS: Record<BusinessKindId, BusinessKind> = {
+export const BUSINESS_KINDS: Record<BusinessKindId, BusinessKind> = {
   pharmaRetail: {
     id: 'pharmaRetail',
     label: { en: 'Medical store / pharmacy', hi: 'मेडिकल स्टोर / फार्मेसी', mr: 'मेडिकल स्टोअर / फार्मसी' },
     licences: {
       en: 'Medical store: Drug Licence from your State Drugs Control Department (retail Forms 20 & 21), a Registered Pharmacist in charge, and at least 10 sq m of shop premises (usually not residential). Also Shop Act registration.',
       hi: 'मेडिकल स्टोर: राज्य औषधि नियंत्रण विभाग से ड्रग लाइसेंस (रिटेल फॉर्म 20 व 21), प्रभारी रजिस्टर्ड फार्मासिस्ट और कम से कम 10 वर्ग मीटर की दुकान (आमतौर पर आवासीय नहीं)। साथ में शॉप एक्ट रजिस्ट्रेशन।',
-      mr: 'मेडिकल स्टोअर: राज्य औषध नियंत्रण विभागाकडून ड्रग लायसन्स (किरकोळ फॉर्म २० व २१), प्रभारी नोंदणीकृत फार्मासिस्ट आणि किमान १० चौ.मी. दुकान (सहसा निवासी नको). सोबत शॉप ॲक्ट नोंदणी.',
+      mr: 'मेडिकल स्टोअर: राज्य औषध नियंत्रण विभागाकडून ड्रग लायसन्स (किरकोळ फॉर्म 20 व 21), प्रभारी नोंदणीकृत फार्मासिस्ट आणि किमान 10 चौ.मी. दुकान (सहसा निवासी नको). सोबत शॉप ॲक्ट नोंदणी.',
     },
     sectorHint: 'Trading / Retail',
     source: 'cdsco',
@@ -80,7 +80,7 @@ const BUSINESS_KINDS: Record<BusinessKindId, BusinessKind> = {
     licences: {
       en: 'Pharma wholesale: Wholesale Drug Licence from your State Drugs Control Department (Forms 20B & 21B), a competent person in charge (a Registered Pharmacist, or a graduate with 1 year of drug-trade experience), and at least 10 sq m premises (15 sq m if you also sell retail). Cold-storage if you stock cold-chain products.',
       hi: 'फार्मा थोक: राज्य औषधि नियंत्रण विभाग से थोक ड्रग लाइसेंस (फॉर्म 20B व 21B), प्रभारी योग्य व्यक्ति (रजिस्टर्ड फार्मासिस्ट, या 1 वर्ष के दवा-व्यापार अनुभव वाला स्नातक) और कम से कम 10 वर्ग मीटर जगह (रिटेल भी हो तो 15 वर्ग मीटर)। कोल्ड-चेन सामान रखें तो कोल्ड स्टोरेज।',
-      mr: 'फार्मा घाऊक: राज्य औषध नियंत्रण विभागाकडून घाऊक ड्रग लायसन्स (फॉर्म २०B व २१B), प्रभारी सक्षम व्यक्ती (नोंदणीकृत फार्मासिस्ट, किंवा १ वर्षाचा औषध-व्यापार अनुभव असलेला पदवीधर) आणि किमान १० चौ.मी. जागा (किरकोळही असल्यास १५ चौ.मी.). कोल्ड-चेन माल असल्यास कोल्ड स्टोरेज.',
+      mr: 'फार्मा घाऊक: राज्य औषध नियंत्रण विभागाकडून घाऊक ड्रग लायसन्स (फॉर्म 20B व 21B), प्रभारी सक्षम व्यक्ती (नोंदणीकृत फार्मासिस्ट, किंवा 1 वर्षाचा औषध-व्यापार अनुभव असलेला पदवीधर) आणि किमान 10 चौ.मी. जागा (किरकोळही असल्यास 15 चौ.मी.). कोल्ड-चेन माल असल्यास कोल्ड स्टोरेज.',
     },
     sectorHint: 'Trading / Retail',
     source: 'cdsco',
@@ -91,7 +91,7 @@ const BUSINESS_KINDS: Record<BusinessKindId, BusinessKind> = {
     licences: {
       en: 'Pharma manufacturing: Drug Manufacturing Licence from your State Drugs Control (licensing authority), a plant that meets revised Schedule M GMP (applies to all units from 1 Jan 2026), qualified technical staff (manufacturing chemist and analyst), pollution board consent (SPCB) and fire NOC. New drugs need CDSCO approval.',
       hi: 'फार्मा निर्माण: राज्य औषधि नियंत्रण (लाइसेंसिंग अथॉरिटी) से ड्रग मैन्युफैक्चरिंग लाइसेंस, संशोधित शेड्यूल M GMP के अनुरूप प्लांट (1 जनवरी 2026 से सभी इकाइयों पर लागू), योग्य तकनीकी स्टाफ (मैन्युफैक्चरिंग केमिस्ट व एनालिस्ट), प्रदूषण बोर्ड (SPCB) की सहमति और फायर NOC। नई दवाओं के लिए CDSCO की मंज़ूरी।',
-      mr: 'फार्मा उत्पादन: राज्य औषध नियंत्रण (परवाना प्राधिकरण) कडून ड्रग मॅन्युफॅक्चरिंग लायसन्स, सुधारित शेड्यूल M GMP नुसार प्लांट (१ जानेवारी २०२६ पासून सर्व युनिट्सना लागू), पात्र तांत्रिक कर्मचारी (मॅन्युफॅक्चरिंग केमिस्ट व अॅनालिस्ट), प्रदूषण मंडळ (SPCB) संमती आणि फायर NOC. नवीन औषधांसाठी CDSCO मंजुरी.',
+      mr: 'फार्मा उत्पादन: राज्य औषध नियंत्रण (परवाना प्राधिकरण) कडून ड्रग मॅन्युफॅक्चरिंग लायसन्स, सुधारित शेड्यूल M GMP नुसार प्लांट (1 जानेवारी 2026 पासून सर्व युनिट्सना लागू), पात्र तांत्रिक कर्मचारी (मॅन्युफॅक्चरिंग केमिस्ट व अॅनालिस्ट), प्रदूषण मंडळ (SPCB) संमती आणि फायर NOC. नवीन औषधांसाठी CDSCO मंजुरी.',
     },
     sectorHint: 'Manufacturing',
     source: 'cdsco',
@@ -102,7 +102,7 @@ const BUSINESS_KINDS: Record<BusinessKindId, BusinessKind> = {
     licences: {
       en: 'Pharma needs different licences by type. Medical store: Drug Licence Forms 20 & 21 + Registered Pharmacist. Wholesale: Forms 20B & 21B + competent person. Manufacturing: Manufacturing Licence + Schedule M GMP plant. All from your State Drugs Control. Tell us which one you want for exact steps.',
       hi: 'फार्मा में प्रकार के अनुसार अलग लाइसेंस लगते हैं। मेडिकल स्टोर: ड्रग लाइसेंस फॉर्म 20 व 21 + रजिस्टर्ड फार्मासिस्ट। थोक: फॉर्म 20B व 21B + योग्य व्यक्ति। निर्माण: मैन्युफैक्चरिंग लाइसेंस + शेड्यूल M GMP प्लांट। सभी राज्य औषधि नियंत्रण विभाग से। सही स्टेप के लिए बताइए कि आपको कौन-सा चाहिए।',
-      mr: 'फार्मामध्ये प्रकारानुसार वेगळी लायसन्स लागतात. मेडिकल स्टोअर: ड्रग लायसन्स फॉर्म २० व २१ + नोंदणीकृत फार्मासिस्ट. घाऊक: फॉर्म २०B व २१B + सक्षम व्यक्ती. उत्पादन: मॅन्युफॅक्चरिंग लायसन्स + शेड्यूल M GMP प्लांट. सर्व राज्य औषध नियंत्रण विभागाकडून. अचूक पायऱ्यांसाठी तुम्हाला कोणता हवा ते सांगा.',
+      mr: 'फार्मामध्ये प्रकारानुसार वेगळी लायसन्स लागतात. मेडिकल स्टोअर: ड्रग लायसन्स फॉर्म 20 व 21 + नोंदणीकृत फार्मासिस्ट. घाऊक: फॉर्म 20B व 21B + सक्षम व्यक्ती. उत्पादन: मॅन्युफॅक्चरिंग लायसन्स + शेड्यूल M GMP प्लांट. सर्व राज्य औषध नियंत्रण विभागाकडून. अचूक पायऱ्यांसाठी तुम्हाला कोणता हवा ते सांगा.',
     },
     source: 'cdsco',
   },
@@ -112,7 +112,7 @@ const BUSINESS_KINDS: Record<BusinessKindId, BusinessKind> = {
     licences: {
       en: 'Food business: FSSAI via FoSCoS before any sale (registration up to ₹12L turnover, State Licence ₹12L to ₹20Cr, Central above that), plus Shop Act or trade licence.',
       hi: 'खाद्य व्यवसाय: बिक्री से पहले FoSCoS पर FSSAI (₹12 लाख तक टर्नओवर पर रजिस्ट्रेशन, ₹12 लाख से ₹20 करोड़ पर राज्य लाइसेंस, उससे ऊपर केंद्रीय), साथ में शॉप एक्ट या ट्रेड लाइसेंस।',
-      mr: 'अन्न व्यवसाय: विक्रीपूर्वी FoSCoS वर FSSAI (₹१२ लाखांपर्यंत उलाढालीस नोंदणी, ₹१२ लाख ते ₹२० कोटींना राज्य लायसन्स, त्यावर केंद्रीय), सोबत शॉप ॲक्ट किंवा ट्रेड लायसन्स.',
+      mr: 'अन्न व्यवसाय: विक्रीपूर्वी FoSCoS वर FSSAI (₹12 लाखांपर्यंत उलाढालीस नोंदणी, ₹12 लाख ते ₹20 कोटींना राज्य लायसन्स, त्यावर केंद्रीय), सोबत शॉप ॲक्ट किंवा ट्रेड लायसन्स.',
     },
     sectorHint: 'Agri & Food Processing',
     source: 'fssai',
@@ -342,9 +342,9 @@ const BUSINESS_KINDS: Record<BusinessKindId, BusinessKind> = {
     id: 'jewellery',
     label: { en: 'Jewellery shop / making', hi: 'ज्वेलरी की दुकान / निर्माण', mr: 'दागिने दुकान / निर्मिती' },
     licences: {
-      en: 'Jewellery: to sell gold jewellery under BIS hallmarking you register with BIS (free, online on manakonline.in); jewellers with yearly turnover up to ₹40 lakh are outside the mandatory rule but can register voluntarily. Hallmarked pieces carry the BIS mark, purity and a 6-digit HUID. Also Shop Act or trade licence and GST.',
-      hi: 'ज्वेलरी: BIS हॉलमार्किंग के तहत सोने के गहने बेचने के लिए BIS में पंजीकरण (मुफ़्त, manakonline.in पर ऑनलाइन); सालाना ₹40 लाख तक टर्नओवर वाले ज्वेलर अनिवार्य नियम से बाहर हैं पर स्वेच्छा से पंजीकरण कर सकते हैं। हॉलमार्क वाले गहनों पर BIS मार्क, शुद्धता और 6 अंकों का HUID होता है। साथ में शॉप एक्ट या ट्रेड लाइसेंस और GST।',
-      mr: 'दागिने: BIS हॉलमार्किंगनुसार सोन्याचे दागिने विकण्यासाठी BIS कडे नोंदणी (मोफत, manakonline.in वर ऑनलाइन); वार्षिक ₹40 लाखांपर्यंत उलाढालीचे सराफ अनिवार्य नियमाबाहेर आहेत पण स्वेच्छेने नोंदणी करू शकतात. हॉलमार्क दागिन्यांवर BIS चिन्ह, शुद्धता आणि 6 अंकी HUID असतो. सोबत शॉप ॲक्ट किंवा ट्रेड लायसन्स आणि GST.',
+      en: 'Jewellery: to sell gold jewellery under BIS hallmarking you register with BIS (free, online on manakonline.in); jewellers with yearly turnover up to ₹40 lakh are outside the mandatory rule but can register voluntarily. Hallmarked pieces carry the BIS mark, purity and a 6-digit HUID. Also Shop Act or trade licence and GST. Confirm current BIS rules before you start.',
+      hi: 'ज्वेलरी: BIS हॉलमार्किंग के तहत सोने के गहने बेचने के लिए BIS में पंजीकरण (मुफ़्त, manakonline.in पर ऑनलाइन); सालाना ₹40 लाख तक टर्नओवर वाले ज्वेलर अनिवार्य नियम से बाहर हैं पर स्वेच्छा से पंजीकरण कर सकते हैं। हॉलमार्क वाले गहनों पर BIS मार्क, शुद्धता और 6 अंकों का HUID होता है। साथ में शॉप एक्ट या ट्रेड लाइसेंस और GST। शुरू करने से पहले BIS के मौजूदा नियम पक्का कर लें।',
+      mr: 'दागिने: BIS हॉलमार्किंगनुसार सोन्याचे दागिने विकण्यासाठी BIS कडे नोंदणी (मोफत, manakonline.in वर ऑनलाइन); वार्षिक ₹40 लाखांपर्यंत उलाढालीचे सराफ अनिवार्य नियमाबाहेर आहेत पण स्वेच्छेने नोंदणी करू शकतात. हॉलमार्क दागिन्यांवर BIS चिन्ह, शुद्धता आणि 6 अंकी HUID असतो. सोबत शॉप ॲक्ट किंवा ट्रेड लायसन्स आणि GST. सुरू करण्यापूर्वी BIS चे सध्याचे नियम तपासा.',
     },
     sectorHint: 'Trading / Retail',
     source: 'bis',
@@ -428,9 +428,11 @@ const has = (text: string, words: string[]) => words.some((w) => text.includes(w
 
 /** Latin-script keyword match on normalised text. Short words must stand alone. */
 const makeRoman = (...words: string[]) => words.map((w) => romanNormalize(w));
+/** Longer words that must still stand alone (they hide inside other words, e.g. "tempo" in "temporary"). */
+const STANDALONE_ONLY = new Set(['tempo', 'truck']);
 const hasRoman = (norm: string, words: string[]) =>
   words.some((w) => {
-    if (w.length <= 5) return new RegExp(`(^|[^a-z0-9])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z0-9]|$)`).test(norm);
+    if (w.length <= 4 || STANDALONE_ONLY.has(w)) return new RegExp(`(^|[^a-z0-9])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z0-9]|$)`).test(norm);
     return norm.includes(w);
   });
 
@@ -488,11 +490,11 @@ const ONLINE_ROM = makeRoman('online', 'e-commerce', 'ecommerce', 'e commerce', 
 const REPAIR_DEV = ['मोबाइल', 'मोबाईल', 'रिपेयर', 'रिपेअरिंग', 'मरम्मत', 'दुरुस्ती', 'इलेक्ट्रॉनिक', 'इलेक्ट्रिशियन', 'एसी', 'फ्रिज'];
 const REPAIR_ROM = makeRoman('mobile', 'repair', 'repairing', 'marammat', 'durusti', 'electronic', 'electrician', 'plumber', 'ac service', 'fridge', 'computer');
 const SOLAR_DEV = ['सोलर', 'सौर', 'सोलार'];
-const SOLAR_ROM = makeRoman('solar', 'saur urja', 'rooftop panel', 'solar panel');
+const SOLAR_ROM = makeRoman('solar', 'saur urja', 'surya urja', 'suryaurja', 'rooftop panel', 'solar panel');
 const PRINT_DEV = ['प्रिंटिंग', 'प्रिंट', 'छपाई', 'छापाखाना', 'प्रेस', 'फ्लेक्स', 'ज़ेरॉक्स', 'झेरॉक्स'];
 const PRINT_ROM = makeRoman('printing', 'print', 'press', 'flex', 'xerox', 'chhapai', 'chapai', 'offset');
 const BRICK_DEV = ['ईंट', 'वीट', 'भट्टा', 'भट्टी', 'इंट'];
-const BRICK_ROM = makeRoman('brick', 'eent', 'int bhatta', 'int bhatti', 'bhatta', 'bhatti', 'vit bhatti');
+const BRICK_ROM = makeRoman('brick', 'eent', 'int bhatta', 'int bhatti', 'bhatta', 'bhatti', 'vit bhatti', 'vitbhatti', 'vitbhatta');
 const LOCAL_SERVICE_DEV = ['कार वॉश', 'कारवॉश', 'वॉशिंग', 'फोटो', 'स्टुडियो', 'स्टुडिओ', 'स्टूडियो', 'लॉन्ड्री', 'धोबी', 'ड्राई क्लीन', 'ड्रायक्लीन'];
 const LOCAL_SERVICE_ROM = makeRoman('car wash', 'carwash', 'washing', 'photo', 'studio', 'laundry', 'dhobi', 'dry clean', 'drycleaning', 'event', 'decorat', 'tent house');
 const TRANSPORT_DEV = ['ट्रक', 'ट्रांसपोर्ट', 'ट्रान्सपोर्ट', 'वाहतूक', 'टैक्सी', 'कूरियर', 'टेम्पो', 'ऑटो रिक्शा', 'ई-रिक्शा', 'ट्रॅक्टर किराये', 'ढुलाई'];

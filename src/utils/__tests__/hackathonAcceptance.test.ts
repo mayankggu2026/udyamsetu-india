@@ -248,7 +248,13 @@ describe('Hackathon Acceptance Tests — Single Source of Truth, Rule-Based Math
       expect(c.speakIdeaLine.length).toBeGreaterThan(5);
       expect(c.stepOf(2, 5)).toContain('2');
       expect(c.stepOf(2, 5)).toContain('5');
-      expect(c.privacyNote).toContain(PRIVACY_NOTE_EN);
+      if (code === 'hi' || code === 'mr') {
+        // Fully localised: no English tail, but it still names Aadhaar and PAN in the user's language.
+        expect(c.privacyNote).toMatch(/आधार/);
+        expect(c.privacyNote).not.toMatch(/[A-Za-z]/);
+      } else {
+        expect(c.privacyNote).toContain(PRIVACY_NOTE_EN);
+      }
     }
 
     // Task 7: Kolhapur Marathi woman entrepreneur Flour & Spice Mill demo profile reconciles cleanly
