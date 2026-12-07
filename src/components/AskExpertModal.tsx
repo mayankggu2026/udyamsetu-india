@@ -365,7 +365,7 @@ export const AskExpertModal: React.FC<AskExpertModalProps> = ({
         })
       );
     } else {
-      fetch(`/api/expert/tickets/${encodeURIComponent(activeTicketId)}/messages`)
+      fetch(`/api/expert/tickets/${encodeURIComponent(activeTicketId)}/messages?ownerId=${encodeURIComponent(currentUid)}`)
         .then((r) => r.json())
         .then((d) => {
           if (Array.isArray(d?.messages)) setWsMessages(d.messages);

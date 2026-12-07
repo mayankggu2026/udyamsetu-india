@@ -44,3 +44,17 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npm test
+
+  typecheck-and-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run lint
+      - run: npx playwright install --with-deps chromium
+      - name: Phone-sized end-to-end checks (journey, demo, privacy)
+        run: npm run e2e

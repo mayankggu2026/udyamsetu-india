@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp, LayoutGrid, MicOff, X } from 'lucide-react';
 import { User } from 'firebase/auth';
 import { DEMO_PRESETS } from './data/demoPresets';
@@ -29,21 +29,31 @@ import { Header } from './components/Header';
 import { LanguageModal } from './components/LanguageModal';
 import { EnterpriseProfileBar } from './components/EnterpriseProfileBar';
 import { JourneyStepper, StepCompletionMap } from './components/JourneyStepper';
-import { Module0IdeaBlueprint } from './components/Module0IdeaBlueprint';
-import { Module1PolicyStacker } from './components/Module1PolicyStacker';
-import { Module2DprGenerator } from './components/Module2DprGenerator';
-import { Module3ComplianceAuditor } from './components/Module3ComplianceAuditor';
-import { Module4LegalShield } from './components/Module4LegalShield';
-import { Module5LiveRadar } from './components/Module5LiveRadar';
 import { MobileBottomNav } from './components/MobileBottomNav';
-import { CloudDossierDrawer } from './components/CloudDossierDrawer';
-import { DpiRoadmapModal } from './components/DpiRoadmapModal';
-import { LiveVoiceAdvisorModal } from './components/LiveVoiceAdvisorModal';
 import { VoiceAssistantFab } from './components/VoiceAssistantFab';
-import { VoiceOnlySimpleMode } from './components/VoiceOnlySimpleMode';
 import { VoiceHomeScreen } from './components/VoiceHomeScreen';
-import { AskExpertModal } from './components/AskExpertModal';
 import { AssumptionsPanel } from './components/AssumptionsPanel';
+
+// Heavy tools load only when opened, so the voice home screen starts fast on slow phones.
+const Module0IdeaBlueprint = lazy(() => import('./components/Module0IdeaBlueprint').then((m) => ({ default: m.Module0IdeaBlueprint })));
+const Module1PolicyStacker = lazy(() => import('./components/Module1PolicyStacker').then((m) => ({ default: m.Module1PolicyStacker })));
+const Module2DprGenerator = lazy(() => import('./components/Module2DprGenerator').then((m) => ({ default: m.Module2DprGenerator })));
+const Module3ComplianceAuditor = lazy(() => import('./components/Module3ComplianceAuditor').then((m) => ({ default: m.Module3ComplianceAuditor })));
+const Module4LegalShield = lazy(() => import('./components/Module4LegalShield').then((m) => ({ default: m.Module4LegalShield })));
+const Module5LiveRadar = lazy(() => import('./components/Module5LiveRadar').then((m) => ({ default: m.Module5LiveRadar })));
+const CloudDossierDrawer = lazy(() => import('./components/CloudDossierDrawer').then((m) => ({ default: m.CloudDossierDrawer })));
+const DpiRoadmapModal = lazy(() => import('./components/DpiRoadmapModal').then((m) => ({ default: m.DpiRoadmapModal })));
+const LiveVoiceAdvisorModal = lazy(() => import('./components/LiveVoiceAdvisorModal').then((m) => ({ default: m.LiveVoiceAdvisorModal })));
+const AskExpertModal = lazy(() => import('./components/AskExpertModal').then((m) => ({ default: m.AskExpertModal })));
+const VoiceOnlySimpleMode = lazy(() => import('./components/VoiceOnlySimpleMode').then((m) => ({ default: m.VoiceOnlySimpleMode })));
+
+function ToolLoading() {
+  return (
+    <div role="status" aria-live="polite" className="p-8 text-center text-sm text-slate-500">
+      Loading…
+    </div>
+  );
+}
 
 const STORAGE_KEY = 'udyamsetu_workspace_v1';
 
@@ -87,6 +97,11 @@ export default function App() {
     initialShared?.language ?? savedWorkspace?.language ?? 'en'
   );
   const [languageModalOpen, setLanguageModalOpen] = useState(false);
+
+  // Screen readers and search engines need the page language to match what is shown.
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
   const [cloudDrawerOpen, setCloudDrawerOpen] = useState(false);
   const [dpiModalOpen, setDpiModalOpen] = useState(false);
   const [liveVoiceOpen, setLiveVoiceOpen] = useState(false);
@@ -344,7 +359,8 @@ export default function App() {
     </div>
   ) : null;
 
-  const askExpertModalElement = (
+  const askExpertModalElement = askExpertOpen ? (
+    <Suspense fallback={null}>
     <AskExpertModal
       isOpen={askExpertOpen}
       onClose={() => setAskExpertOpen(false)}
@@ -360,11 +376,13 @@ export default function App() {
         setCloudDrawerOpen(true);
       }}
     />
-  );
+    </Suspense>
+  ) : null;
 
   if (simpleVoiceMode) {
     return (
       <>
+        <Suspense fallback={<ToolLoading />}>
         <VoiceOnlySimpleMode
           profile={profile}
           onChangeProfile={setProfile}
@@ -376,6 +394,7 @@ export default function App() {
           onShareConfiguration={handleShareConfiguration}
           onOpenAskExpert={() => setAskExpertOpen(true)}
         />
+        </Suspense>
         <LanguageModal
           isOpen={languageModalOpen}
           currentLanguage={language}
@@ -516,6 +535,7 @@ export default function App() {
             {/* Main Module Viewport */}
             <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 pb-24 lg:pb-8">
               {activeModule === 'idea' && (
+                <Suspense fallback={<ToolLoading />}>
                 <Module0IdeaBlueprint
                   profile={profile}
                   statePolicy={statePolicy}
@@ -528,9 +548,11 @@ export default function App() {
                   onOpenLiveVoice={() => void handleOpenLiveVoice()}
                   onIdeaGenerated={() => setIdeaReady(true)}
                 />
+                </Suspense>
               )}
 
         {activeModule === 'stacker' && (
+          <Suspense fallback={<ToolLoading />}>
           <Module1PolicyStacker
             profile={profile}
             statePolicy={statePolicy}
@@ -542,9 +564,11 @@ export default function App() {
             onOpenLiveVoice={() => void handleOpenLiveVoice()}
             onApplyProfilePatch={(patch) => setProfile((prev) => ({ ...prev, ...patch }))}
           />
+          </Suspense>
         )}
 
         {activeModule === 'dpr' && (
+          <Suspense fallback={<ToolLoading />}>
           <Module2DprGenerator
             profile={profile}
             onChangeProfile={setProfile}
@@ -558,9 +582,11 @@ export default function App() {
               setMilestones((prev) => (prev.auditedDpr ? prev : { ...prev, auditedDpr: true }))
             }
           />
+          </Suspense>
         )}
 
         {activeModule === 'compliance' && (
+          <Suspense fallback={<ToolLoading />}>
           <Module3ComplianceAuditor
             profile={profile}
             statePolicy={statePolicy}
@@ -576,9 +602,11 @@ export default function App() {
             }
             onOpenDpiRoadmap={() => setDpiModalOpen(true)}
           />
+          </Suspense>
         )}
 
         {activeModule === 'legal' && (
+          <Suspense fallback={<ToolLoading />}>
           <Module4LegalShield
             profile={profile}
             statePolicy={statePolicy}
@@ -588,9 +616,11 @@ export default function App() {
             onBackToCompliance={() => setActiveModule('compliance')}
             onGoToRadar={() => setActiveModule('radar')}
           />
+          </Suspense>
         )}
 
         {activeModule === 'radar' && (
+          <Suspense fallback={<ToolLoading />}>
           <Module5LiveRadar
             selectedStateCode={profile.stateCode}
             profile={profile}
@@ -599,6 +629,7 @@ export default function App() {
             onApplyStateToStacker={handleApplyStateFromRadar}
             onBackToLegal={() => setActiveModule('legal')}
           />
+          </Suspense>
         )}
             </main>
           </div>
@@ -643,6 +674,8 @@ export default function App() {
         onClose={() => setLanguageModalOpen(false)}
       />
 
+      {cloudDrawerOpen && (
+      <Suspense fallback={null}>
       <CloudDossierDrawer
         isOpen={cloudDrawerOpen}
         onClose={() => setCloudDrawerOpen(false)}
@@ -663,11 +696,17 @@ export default function App() {
         onDeleteDossier={handleDeleteDossier}
         syncError={cloudSyncError}
       />
+      </Suspense>
+      )}
 
+      <Suspense fallback={null}>
+      {dpiModalOpen && (
       <DpiRoadmapModal
         isOpen={dpiModalOpen}
         onClose={() => setDpiModalOpen(false)}
       />
+      )}
+      </Suspense>
 
       {advancedToolsOpen && (
         <VoiceAssistantFab
@@ -683,6 +722,8 @@ export default function App() {
 
       {askExpertModalElement}
 
+      {liveVoiceOpen && (
+      <Suspense fallback={null}>
       <LiveVoiceAdvisorModal
         isOpen={liveVoiceOpen}
         onClose={() => setLiveVoiceOpen(false)}
@@ -696,6 +737,8 @@ export default function App() {
         }}
         onApplyProfilePatch={(patch) => setProfile((prev) => ({ ...prev, ...patch }))}
       />
+      </Suspense>
+      )}
     </div>
   );
 }
