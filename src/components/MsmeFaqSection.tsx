@@ -1,3 +1,4 @@
+import { menuCopy } from '../data/menuCopy';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ChevronDown,
@@ -542,7 +543,7 @@ export const MsmeFaqSection: React.FC<MsmeFaqSectionProps> = ({
             onClick={() => setVoiceFeedback(null)}
             className="text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer"
           >
-            Dismiss
+            {menuCopy(language).dismiss}
           </button>
         </div>
       )}

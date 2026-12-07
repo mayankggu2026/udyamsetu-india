@@ -1,3 +1,4 @@
+import { menuCopy } from './data/menuCopy';
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp, LayoutGrid, MicOff, X } from 'lucide-react';
 import { User } from 'firebase/auth';
@@ -363,7 +364,7 @@ export default function App() {
             onClick={micPermission.dismissToast}
             className="min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:bg-stone-100 cursor-pointer"
           >
-            Dismiss
+            {menuCopy(language).dismiss}
           </button>
         </div>
       </div>
@@ -492,7 +493,7 @@ export default function App() {
       {/* Advanced Tools Section (All 6 existing tabs preserved intact below the clean home screen) */}
       <section
         id="advanced-tools"
-        aria-label="Advanced tools"
+        aria-label={menuCopy(language).advancedToolsAria}
         className="border-t border-stone-200 bg-[#F3F1EC]/70 mt-2"
       >
         <div className="no-print max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">

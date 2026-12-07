@@ -1,3 +1,4 @@
+import { menuCopy } from '../data/menuCopy';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   AudioLines,
@@ -75,6 +76,7 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   const langInfo = getLanguageInfo(language);
   const ui = getUiStrings(language);
+  const menu = menuCopy(language);
   const expertLabel = getHeaderExpertLabel(language);
   const ariaText = HEADER_ARIA[language === 'hi' || language === 'mr' ? language : 'en'];
   const [copied, setCopied] = useState(false);
@@ -185,7 +187,7 @@ export const Header: React.FC<HeaderProps> = ({
                     className="w-full min-h-[46px] px-4 py-2.5 text-left text-sm font-semibold text-[#0F2A4A] hover:bg-stone-50 flex items-center gap-3 cursor-pointer"
                   >
                     <Play className="w-4 h-4 text-[#0F2A4A] shrink-0" aria-hidden="true" />
-                    <span className="truncate">Demo for judges (Marathi, 60s)</span>
+                    <span className="truncate">{menu.demoForJudges}</span>
                   </button>
                 )}
 
@@ -200,7 +202,7 @@ export const Header: React.FC<HeaderProps> = ({
                     className="w-full min-h-[46px] px-4 py-2.5 text-left text-sm font-semibold text-[#0F2A4A] hover:bg-stone-50 flex items-center gap-3 border-t border-stone-100 mt-1 pt-2.5 cursor-pointer"
                   >
                     <LayoutGrid className="w-4 h-4 text-slate-600 shrink-0" aria-hidden="true" />
-                    <span className="truncate">Advanced tools (6 tabs)</span>
+                    <span className="truncate">{menu.advancedTools}</span>
                   </button>
                 )}
               </div>
