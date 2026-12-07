@@ -430,7 +430,7 @@ export function placeWordForMessage(text: string): string {
 // ---------------------------------------------------------------------------
 
 export type OwnerAnswer =
-  | { kind: 'matched'; category: EnterpriseProfile['category']; ownership?: EnterpriseProfile['ownership'] }
+  | { kind: 'matched'; category: EnterpriseProfile['category']; ownership?: EnterpriseProfile['ownership']; /** Said "SC/ST": both groups get the same special-category treatment; show both names. */ scstBoth?: boolean }
   | { kind: 'general' }
   | { kind: 'unsure' }
   | { kind: 'unknown' };
@@ -442,22 +442,34 @@ export const UNSURE_RE =
 export function parseOwnerAnswer(rawText: string): OwnerAnswer {
   const text = normalizeIndicDigits(rawText).toLowerCase();
   if (UNSURE_RE.test(text)) return { kind: 'unsure' };
-  if (/woman|women|female|lady|mahila|mahila|aurat|stri\b|bai\b|महिला|औरत|स्त्री|महिळ|স্ত্রী|মহিলা|নারী|மகளிர்|பெண்|మహిళ|મહિલા|ಮಹಿಳ|വനിത|സ്ത്രീ|ਮਹਿਲਾ|ਔਰਤ|ମହିଳା/i.test(text)) {
+  if (/woman|women|female|lady|ladies|ladki|mahila|mahill?a|aurat|stri\b|bai\b|biwi|bibi|patni|wife|bayko|baiko|mulgi|बीवी|पत्नी|बायको|महिला|औरत|स्त्री|महिळ|স্ত্রী|মহিলা|নারী|மகளிர்|பெண்|మహిళ|મહિલા|ಮಹಿಳ|വനിത|സ്ത്രീ|ਮਹਿਲਾ|ਔਰਤ|ମହିଳା/i.test(text)) {
     return { kind: 'matched', category: 'Women-Owned (>=51%)' };
   }
   if (/shg|fpo|group|samuh|samooh|bachat|sahkari|sahakari|coop|समूह|बचत|गट|सहकारी|सहकार/i.test(text)) {
     return { kind: 'matched', category: 'SHG / FPO / Cooperative', ownership: 'SHG / FPO / Cooperative' };
   }
-  if (/\bsc\b|scheduled\s*caste|अनुसूचित\s*जाती|अनुसूचित\s*जाति/.test(text)) return { kind: 'matched', category: 'SC' };
-  if (/\bst\b|tribal|adivasi|scheduled\s*tribe|आदिवासी|अनुसूचित\s*जमात/.test(text)) return { kind: 'matched', category: 'ST' };
+  const isSc = /\bsc\b|scheduled\s*caste|अनुसूचित\s*जाती|अनुसूचित\s*जाति/.test(text);
+  const isSt = /\bst\b|tribal|adivasi|scheduled\s*tribe|आदिवासी|अनुसूचित\s*जमात/.test(text);
+  if (isSc && isSt) return { kind: 'matched', category: 'SC', scstBoth: true };
+  if (isSc) return { kind: 'matched', category: 'SC' };
+  if (isSt) return { kind: 'matched', category: 'ST' };
   if (/\bobc\b|other\s*backward|backward\s*class|ओबीसी|इतर\s*मागास|पिछड़ा|पिछडा/.test(text)) return { kind: 'matched', category: 'OBC' };
   if (/minorit|अल्पसंख्यक|अल्पसंख्याक/.test(text)) return { kind: 'matched', category: 'Minorities' };
   if (/ex[\s-]?serviceman|ex[\s-]?servicemen|पूर्व\s*सैनिक|माजी\s*सैनिक/.test(text)) return { kind: 'matched', category: 'Ex-Servicemen' };
   if (/divyang|disabled|handicap|दिव्यांग|अपंग/.test(text)) return { kind: 'matched', category: 'Divyangjan (PwD)' };
-  if (/pvt|private\s*limited|company|\bllp\b/.test(text)) {
+  if (/\bllp\b|limited\s*liability\s*partnership|एलएलपी/.test(text)) {
+    return { kind: 'matched', category: 'General', ownership: 'LLP' };
+  }
+  if (/\bopc\b|one\s*person\s*company/.test(text)) {
+    return { kind: 'matched', category: 'General', ownership: 'One Person Company (OPC)' };
+  }
+  if (/partnership|saajhedari|sajhedari|bhagidari|साझेदारी|साझेदार|भागीदारी|भागीदार/.test(text)) {
+    return { kind: 'matched', category: 'General', ownership: 'Partnership Firm' };
+  }
+  if (/pvt|private\s*limited|company|प्रायव्हेट|प्राइवेट/.test(text)) {
     return { kind: 'matched', category: 'General', ownership: 'Private Limited Company' };
   }
-  if (/general|open\s*category|samanya|saamanya|sarvasadharan|individual|proprietor|myself|swayam|khud|सामान्य|सर्वसाधारण|जनरल|व्यक्तिगत|स्वतः|खुद|मैं|मी/.test(text)) {
+  if (/\bgen\b|jenral|jeneral|janral|khula|खुला|general|open\s*category|samanya|saamanya|sarvasadharan|individual|proprietor|myself|swayam|khud|सामान्य|सर्वसाधारण|जनरल|व्यक्तिगत|स्वतः|खुद|मैं|मी/.test(text)) {
     return { kind: 'general' };
   }
   return { kind: 'unknown' };

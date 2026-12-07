@@ -335,6 +335,16 @@ export const HOME_MSG = {
     hi: 'जजों के लिए डेमो (60 सेकंड)',
     mr: 'परीक्षकांसाठी डेमो (60 सेकंद)',
   } as Msg<string>,
+  demoBannerTitle: {
+    en: (stage: number, secs: number) => `Judge Demo (Marathi voice) · Stage ${stage} of 7 · ${secs}s`,
+    hi: (stage: number, secs: number) => `जज डेमो (मराठी आवाज़) · चरण ${stage} / 7 · ${secs} सेकंड`,
+    mr: (stage: number, secs: number) => `परीक्षक डेमो (मराठी आवाज) · टप्पा ${stage} / 7 · ${secs} सेकंद`,
+  },
+  demoBannerBody: {
+    en: 'Kolhapur woman entrepreneur: flour and spice mill (₹25 lakh) · Live voice, 5 cards and advisor questions ·',
+    hi: 'कोल्हापुर की महिला उद्यमी: आटा और मसाला चक्की (₹25 लाख) · लाइव आवाज़, 5 कार्ड और सलाहकार के सवाल ·',
+    mr: 'कोल्हापूरची महिला उद्योजिका: पिठाची आणि मसाला गिरणी (₹25 लाख) · थेट आवाज, 5 कार्ड आणि सल्लागाराचे प्रश्न ·',
+  },
   advisorRuleChecked: {
     en: 'Checked against scheme rules. Estimates, confirm with DIC or your bank.',
     hi: 'योजना के नियमों से जाँचा गया। अनुमान हैं, DIC या अपने बैंक से पुष्टि करें।',

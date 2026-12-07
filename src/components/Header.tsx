@@ -32,6 +32,33 @@ interface HeaderProps {
   onOpenAdvancedTools?: () => void;
 }
 
+const HEADER_ARIA = {
+  en: {
+    menu: 'Open menu: Ask Expert, Cloud Dossiers, Tools',
+    voice: 'Voice',
+    voiceTitle: 'Open Live Voice Advisor',
+    share: 'Share',
+    shareTitle: 'Share current roadmap link',
+    changeLanguage: 'Change language',
+  },
+  hi: {
+    menu: 'मेन्यू खोलें: विशेषज्ञ से पूछें, क्लाउड फ़ाइलें, टूल',
+    voice: 'आवाज़',
+    voiceTitle: 'लाइव आवाज़ सलाहकार खोलें',
+    share: 'शेयर करें',
+    shareTitle: 'मौजूदा रोडमैप का लिंक शेयर करें',
+    changeLanguage: 'भाषा बदलें',
+  },
+  mr: {
+    menu: 'मेनू उघडा: तज्ञांना विचारा, क्लाउड फाइल्स, साधने',
+    voice: 'आवाज',
+    voiceTitle: 'लाइव्ह आवाज सल्लागार उघडा',
+    share: 'शेअर करा',
+    shareTitle: 'सध्याच्या रोडमॅपची लिंक शेअर करा',
+    changeLanguage: 'भाषा बदला',
+  },
+} as const;
+
 export const Header: React.FC<HeaderProps> = ({
   onSelectModule,
   language,
@@ -49,6 +76,7 @@ export const Header: React.FC<HeaderProps> = ({
   const langInfo = getLanguageInfo(language);
   const ui = getUiStrings(language);
   const expertLabel = getHeaderExpertLabel(language);
+  const ariaText = HEADER_ARIA[language === 'hi' || language === 'mr' ? language : 'en'];
   const [copied, setCopied] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
@@ -90,8 +118,8 @@ export const Header: React.FC<HeaderProps> = ({
               onClick={() => setMenuOpen((prev) => !prev)}
               aria-expanded={menuOpen}
               aria-haspopup="menu"
-              aria-label="Open menu for Ask Expert, Cloud Dossiers, and Tools"
-              className="min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] rounded-lg border border-stone-200 bg-[#F8F7F4] hover:bg-stone-100 text-[#0F2A4A] flex items-center justify-center cursor-pointer transition-colors"
+              aria-label={ariaText.menu}
+              className="min-h-[44px] min-w-[44px] sm:min-w-[44px] rounded-lg border border-stone-200 bg-[#F8F7F4] hover:bg-stone-100 text-[#0F2A4A] flex items-center justify-center cursor-pointer transition-colors"
             >
               {menuOpen ? (
                 <X className="w-5 h-5" aria-hidden="true" />
@@ -201,9 +229,9 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={onOpenLiveVoice}
-            title="Open Live Voice Advisor"
-            aria-label="Voice"
-            className="min-h-[44px] sm:min-h-[38px] px-3 sm:px-3.5 py-1.5 rounded-lg bg-[#15803D] hover:bg-[#166534] text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            title={ariaText.voiceTitle}
+            aria-label={ariaText.voice}
+            className="min-h-[44px] px-3 sm:px-3.5 py-1.5 rounded-lg bg-[#15803D] hover:bg-[#166534] text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Mic className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span className="hidden min-[400px]:inline">Voice</span>
@@ -212,8 +240,9 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={handleShareClick}
-            title="Share current MSME roadmap link"
-            className={`min-h-[44px] sm:min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-lg border text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            title={ariaText.shareTitle}
+            aria-label={ariaText.share}
+            className={`min-h-[44px] px-2.5 sm:px-3 py-1.5 rounded-lg border text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               copied
                 ? 'border-emerald-300 bg-emerald-50 text-[#15803D]'
                 : 'border-stone-200 bg-[#F8F7F4] text-slate-700 hover:bg-stone-100 hover:text-slate-900'
@@ -230,8 +259,8 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={onOpenLanguageModal}
-            aria-label={`Change language (${langInfo.englishName})`}
-            className="min-h-[44px] sm:min-h-[38px] px-3 sm:px-3.5 py-1.5 rounded-lg bg-[#0F2A4A] text-white text-xs sm:text-sm font-medium flex items-center gap-1.5 hover:bg-[#163A63] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            aria-label={`${ariaText.changeLanguage} (${langInfo.englishName})`}
+            className="min-h-[44px] px-3 sm:px-3.5 py-1.5 rounded-lg bg-[#0F2A4A] text-white text-xs sm:text-sm font-medium flex items-center gap-1.5 hover:bg-[#163A63] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Globe className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span className="max-w-[78px] sm:max-w-[100px] truncate">{langInfo.nativeName}</span>

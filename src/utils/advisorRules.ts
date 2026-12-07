@@ -118,6 +118,12 @@ function extractSalesLakhsFromQuestion(question: string): number | null {
  * so the advisor never contradicts UdyamSetu's rules or calculations.
  */
 export function evaluateAdvisorRuleOverride(ctx: AdvisorRuleContext): AdvisorRuleMatch {
+  const match = evaluateAdvisorRuleOverrideInner(ctx);
+  // One numeral style: Latin digits everywhere, never a mix of 5 and ५ in one answer (R2-18).
+  return match.answer ? { ...match, answer: normalizeIndicDigits(match.answer) } : match;
+}
+
+function evaluateAdvisorRuleOverrideInner(ctx: AdvisorRuleContext): AdvisorRuleMatch {
   const q = (ctx.question || '').trim();
   if (!q) return { matched: false };
 

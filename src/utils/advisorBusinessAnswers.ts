@@ -394,6 +394,19 @@ export function faqAnswer(l: AdvLang, question: string): BusinessAnswer | null {
       'Yes'
     );
   }
+  // "how much is the fee" with no scheme named: the two registrations every business starts with are free.
+  const bareFee = /^\W*(?:how\s+much\s+(?:is\s+)?(?:the\s+)?(?:fee|fees|charge|charges)|what\s+(?:is|are)\s+the\s+(?:fee|fees|charges)|(?:fee|fees)\s+kitni|fees?\s+kitna|फीस\s+कितनी|शुल्क\s+(?:कितना|कितनी)|किती\s+(?:फी|फीस|शुल्क))[\s?.!]*$/i.test(q);
+  if (bareFee) {
+    return faq(
+      T(
+        l,
+        'Udyam registration and GST registration have no government fee (₹0), so never pay an agent for them. Other fees, such as a Shop Act, trade licence, FSSAI or a Drug Licence, depend on your state and business; the card for licences shows what applies, and your District Industries Centre can confirm the fee.',
+        'उद्यम रजिस्ट्रेशन और GST रजिस्ट्रेशन पर कोई सरकारी शुल्क नहीं है (₹0), इसलिए इनके लिए किसी एजेंट को पैसे न दें। बाकी शुल्क, जैसे शॉप एक्ट, ट्रेड लाइसेंस, FSSAI या ड्रग लाइसेंस, आपके राज्य और व्यवसाय पर निर्भर हैं; लाइसेंस वाले कार्ड में दिखता है क्या लागू है, और जिला उद्योग केंद्र शुल्क बता सकता है।',
+        'उद्यम नोंदणी आणि GST नोंदणीसाठी सरकारी शुल्क नाही (₹0), म्हणून त्यासाठी कोणत्याही एजंटला पैसे देऊ नका. इतर शुल्क, जसे शॉप ॲक्ट, ट्रेड लायसन्स, FSSAI किंवा ड्रग लायसन्स, तुमच्या राज्यावर आणि व्यवसायावर अवलंबून आहेत; परवान्यांच्या कार्डात काय लागू आहे ते दिसते, आणि जिल्हा उद्योग केंद्र शुल्क सांगू शकते.'
+      ),
+      'Depends'
+    );
+  }
   const shopAct = /shop\s*(?:act|and\s*establishment|&\s*establishment)|शॉप\s*(?:एक्ट|ॲक्ट|अॅक्ट)|gumasta|गुमास्ता/.test(raw);
   if (shopAct) {
     return faq(

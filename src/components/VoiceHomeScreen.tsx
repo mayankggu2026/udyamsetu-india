@@ -191,6 +191,8 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
   const [placeAnswered, setPlaceAnswered] = useState<boolean>(false);
   const [budgetAnswered, setBudgetAnswered] = useState<boolean>(false);
   const [ownerAssumed, setOwnerAssumed] = useState<boolean>(false);
+  // "SC / ST" was said or tapped: the subsidy rules treat both the same, so we show both names.
+  const [scstBoth, setScstBoth] = useState<boolean>(false);
   const [pickedKind, setPickedKind] = useState<BusinessKindId | null>(null);
   // A bare number like "100" is ambiguous (1 lakh or 1 crore?): we ask and never choose for the person.
   const [budgetChoices, setBudgetChoices] = useState<{ said: number; options: number[] } | null>(null);
@@ -463,6 +465,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
         setPlaceAnswered(false);
         setBudgetAnswered(false);
         setOwnerAssumed(false);
+        setScstBoth(false);
         setPickedKind(null);
         setSpokenIdea(text);
         // Use the business the person named to pick the sector (drives subsidies and licences).
@@ -591,6 +594,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
           nextProfile.category = owner.category;
           if (owner.ownership) nextProfile.ownership = owner.ownership;
           setOwnerAssumed(false);
+          setScstBoth(Boolean(owner.scstBoth));
         } else if (owner.kind === 'general') {
           nextProfile.category = 'General';
           setOwnerAssumed(false);
@@ -873,10 +877,10 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="min-w-0">
               <div className="text-sm sm:text-base font-bold">
-                Judge Demo (Marathi) · Stage {demoStage + 1} of 7 · {demoSecondsLeft}s
+                {HOME_MSG.demoBannerTitle[lang3](demoStage + 1, demoSecondsLeft)}
               </div>
               <p className="text-xs text-emerald-200 mt-0.5">
-                Kolhapur woman entrepreneur — Flour &amp; Spice Mill (₹25L) · Live voice, 5 cards &amp; advisor Q&amp;A · {INDICATIVE_VERIFY_NOTICE}
+                {HOME_MSG.demoBannerBody[lang3]} {lang3 === 'en' ? INDICATIVE_VERIFY_NOTICE : HOME_MSG.listenNote[lang3]}
               </p>
             </div>
             <div className="flex items-center gap-2 shrink-0">
@@ -1293,6 +1297,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
                       ownership: owner.ownership,
                     });
                     setOwnerAssumed(false);
+                    setScstBoth(owner.key === 'scst');
                     setVoiceError(null);
                     advanceTo(5);
                   }}
@@ -1401,24 +1406,17 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
                 <span className="tabular-nums font-semibold">
                   {HOME_MSG.budgetWord[lang3]} {fmtLakhs(totalBudgetLakhs, language).replace(/\.00(?=\s|$)/, '')}
                 </span>{' '}
-                · {localCategory(profile.category, language)}
+                · {scstBoth && profile.category === 'SC' ? 'SC / ST' : localCategory(profile.category, language)}
                 {ownerAssumed && (
-                  <span className="ml-1 text-xs font-bold text-[#B45309]">({HOME_MSG.assumedTag[lang3]})</span>
+                  <>
+                    {' '}
+                    <span className="text-xs font-bold text-[#B45309]">({HOME_MSG.assumedTag[lang3]})</span>
+                  </>
                 )}{' '}
                 ({localOwnership(profile.ownership || 'Proprietorship', language)})
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2 shrink-0">
-              {!demoActive && (
-                <button
-                  type="button"
-                  onClick={startJudgeDemo}
-                  className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[#0F2A4A] bg-white hover:bg-stone-50 text-[#0F2A4A] text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer"
-                >
-                  <Play className="w-3.5 h-3.5 text-[#15803D] fill-current" aria-hidden="true" />
-                  <span>{HOME_MSG.demoLink[lang3]}</span>
-                </button>
-              )}
               <button
                 type="button"
                 onClick={() => setStep(1)}
