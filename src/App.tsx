@@ -1,5 +1,5 @@
 import { menuCopy } from './data/menuCopy';
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, ChevronUp, LayoutGrid, MicOff, X } from 'lucide-react';
 import { User } from 'firebase/auth';
 import { DEMO_PRESETS } from './data/demoPresets';
@@ -334,11 +334,21 @@ export default function App() {
     }
   };
 
+  // R7-8: the microphone notice sits at the top (never over an advisor answer) and goes away by itself after a few seconds.
+  const dismissMicToastRef = useRef(micPermission.dismissToast);
+  dismissMicToastRef.current = micPermission.dismissToast;
+  const micToastVisible = Boolean(micPermission.toast?.visible);
+  useEffect(() => {
+    if (!micToastVisible) return;
+    const id = window.setTimeout(() => dismissMicToastRef.current(), 9000);
+    return () => window.clearTimeout(id);
+  }, [micToastVisible]);
+
   const micToastElement = micPermission.toast?.visible ? (
     <div
       role="status"
       aria-live="polite"
-      className="no-print fixed bottom-20 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-24 z-50 sm:max-w-sm rounded-xl bg-white border-2 border-[#B45309]/40 shadow-lg p-3.5 flex items-start gap-3"
+      className="no-print fixed top-2 left-2 right-2 sm:left-auto sm:right-6 sm:top-4 z-50 sm:max-w-sm rounded-xl bg-white border-2 border-[#B45309]/40 shadow-lg p-3 flex items-start gap-2.5"
     >
       <div className="w-9 h-9 rounded-lg bg-amber-100 text-[#B45309] flex items-center justify-center shrink-0 mt-0.5">
         <MicOff className="w-4 h-4" aria-hidden="true" />
@@ -355,14 +365,14 @@ export default function App() {
             type="button"
             disabled={micPermission.requesting}
             onClick={() => void micPermission.requestMicPermission()}
-            className="min-h-[36px] px-3 py-1 rounded-lg bg-[#15803D] hover:bg-[#166534] text-white text-xs font-bold cursor-pointer disabled:opacity-60"
+            className="min-h-[44px] px-3.5 py-1.5 rounded-lg bg-[#15803D] hover:bg-[#166534] text-white text-xs font-bold cursor-pointer disabled:opacity-60"
           >
             {micPermission.toast.actionLabel}
           </button>
           <button
             type="button"
             onClick={micPermission.dismissToast}
-            className="min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:bg-stone-100 cursor-pointer"
+            className="min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-stone-100 cursor-pointer"
           >
             {menuCopy(language).dismiss}
           </button>
@@ -371,8 +381,8 @@ export default function App() {
       <button
         type="button"
         onClick={micPermission.dismissToast}
-        aria-label="Close microphone notice"
-        className="min-h-[32px] min-w-[32px] flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-700 hover:bg-stone-100 cursor-pointer shrink-0"
+        aria-label={menuCopy(language).dismiss}
+        className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-700 hover:bg-stone-100 cursor-pointer shrink-0"
       >
         <X className="w-4 h-4" />
       </button>

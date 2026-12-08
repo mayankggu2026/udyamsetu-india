@@ -861,7 +861,7 @@ async function startServer() {
 
   // Abuse limits. Public AI routes can cost money when a Gemini key is set. Limits are per caller
   // and generous enough for a whole venue sharing one Wi-Fi address.
-  app.use("/api/ai", rateLimit({ windowMs: 60_000, max: 90, name: "ai" }));
+  app.use("/api/ai", rateLimit({ windowMs: 60_000, max: 240, name: "ai" }));
   app.use("/api/location", rateLimit({ windowMs: 60_000, max: 60, name: "loc" }));
   app.post("/api/expert/tickets", rateLimit({ windowMs: 60_000, max: 10, name: "ticket" }));
 

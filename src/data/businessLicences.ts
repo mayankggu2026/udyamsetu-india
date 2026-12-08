@@ -163,7 +163,7 @@ export const BUSINESS_KINDS: Record<BusinessKindId, BusinessKind> = {
     licences: {
       en: 'Tailoring or garments: Shop Act registration and a trade licence from your local body. No special licence is needed for stitching; a factory unit with many workers may need Factory Act and pollution-board checks.',
       hi: 'सिलाई या कपड़े: शॉप एक्ट रजिस्ट्रेशन और स्थानीय निकाय से ट्रेड लाइसेंस। सिलाई के लिए कोई विशेष लाइसेंस नहीं; ज़्यादा कामगारों वाली फैक्ट्री इकाई पर फैक्ट्री एक्ट व प्रदूषण बोर्ड की जाँच लग सकती है।',
-      mr: 'शिलाई किंवा कपडे: शॉप ॲक्ट नोंदणी आणि स्थानिक संस्थेकडून ट्रेड लायसन्स. शिलाईसाठी विशेष लायसन्स नाही; जास्त कामगारांच्या कारखाना युनिटला फॅक्टरी ॲक्ट व प्रदूषण मंडळ तपासणी लागू शकते.',
+      mr: 'शिवणकाम किंवा कपडे: शॉप ॲक्ट नोंदणी आणि स्थानिक संस्थेकडून ट्रेड लायसन्स. शिवणकामासाठी विशेष लायसन्स नाही; जास्त कामगारांच्या कारखाना युनिटला फॅक्टरी ॲक्ट व प्रदूषण मंडळ तपासणी लागू शकते.',
     },
     sectorHint: 'Textiles & Apparel',
     source: 'udyam',

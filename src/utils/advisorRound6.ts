@@ -54,7 +54,7 @@ const HOWMUCH_GIVE = frx(
   /how\s+much\s+(?:will\s+(?:i|we)\s+have\s+to\s+|do\s+(?:i|we)\s+(?:have\s+to\s+|need\s+to\s+)?)?(?:give|pay)|\bkitna\s+(?:dena|de)\b|\bkitna\s+dena\s+pad|कितना\s*(?:देना|दे\s*देना|देने)|कितने\s*(?:देने|देना)|\bkiti\s+(?:dyav|dyaych|dyave)|किती\s*(?:द्यावे|द्यावा|द्यायचे|द्यावं|देऊ|दिले)|\bkitna\s+lagega|कितना\s*लगेगा|किती\s*लागेल|किती\s*लागतील|कितना\s*लगता/,
 );
 const PROGRESS = frx(/\bkaam\s*(?:ho|hota|ho\s*jat|hoga|karwa)|काम\s*(?:हो|होता|हो\s*जाता|हो\s*जाएगा|हो\s*जाएगी|होईल|होण्यासाठी|होतं|करवा|करवाना|कराया|करून\s*घे)|work\s+(?:gets\s+done|done|will\s+be\s+done)|get\s+(?:the\s+)?(?:work|file|it)\s+done|\bpass\s+karwa|पास\s*करवा|पास\s*होण्यासाठी|मंजूर\s*होण्यासाठी|मंजूर\s*करवा|speed|jaldi|जल्दी|लवकर/);
-const NOT_EMI_ASK = frx(/\bemi\b|ईएमआई|ईएमआय|किस्त|हप्ता|ब्याज|व्याज|interest|margin|own\s+(?:share|contribution|money)|स्वतःचा\s*वाटा|अपना\s*हिस्सा|processing\s+fee|official/);
+const NOT_EMI_ASK = frx(/\bsalary|\bwages?\b|पगार|वेतन|तनख्वाह|तनख़्वाह|मजदूरी|मजुरी|\bemi\b|ईएमआई|ईएमआय|किस्त|हप्ता|ब्याज|व्याज|interest|margin|own\s+(?:share|contribution|money)|स्वतःचा\s*वाटा|अपना\s*हिस्सा|processing\s+fee|official/);
 const REPORT_OR_DEFINE = frx(/complain|report\s+(?:a|the|him|bribe)|where\s+(?:do|can)\s+i\s+report|शिकायत|तक्रार|what\s+is\s+(?:a\s+)?bribe|bribe\s+(?:meaning|definition)|रिश्वत\s*(?:क्या|किसे)|लाच\s*(?:म्हणजे|काय)/);
 /** a private person charges a fee to get a loan / subsidy passed and promises it: paying for an approval */
 const FEEWORD = frx(/\bfees?\b|\bcharges?\b|\bcharging\b|फीस|फी\b|शुल्क|चार्ज|\bcommission|कमीशन|\bpercent|प्रतिशत|टक्के|\bpaise|\bmoney\b|पैसे|पैसा|रक्कम|रकम/);
@@ -407,6 +407,12 @@ const FAQS: Faq[] = [
       ),
   },
 ];
+
+/** a vetted Round 6 FAQ answer by id (used by Round 7 for spelling variants the Round 6 test missed) */
+export function r6Faq(id: string, l: R6Lang): R6Answer | null {
+  const f = FAQS.find((x) => x.id === id);
+  return f ? f.make(l) : null;
+}
 
 function bankAccountAnswer(l: R6Lang): R6Answer {
   return R(

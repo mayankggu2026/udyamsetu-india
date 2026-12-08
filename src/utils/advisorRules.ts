@@ -7,6 +7,7 @@ import {
   LOCALIZED_FOOTER,
 } from '../data/advisorRuleTranslations';
 import { euphemismBribeAnswer, processAnswerFor } from './advisorRound6';
+import { round7Front, faqR7, boughtAlreadyAsk } from './advisorRound7';
 import { normalizeIndicDigits } from './voiceProfileParser';
 import { localizePolicyText } from '../data/homeL10n';
 import { analyzeSafety } from './advisorSafety';
@@ -90,6 +91,7 @@ export interface AdvisorRuleMatch {
     | 'plain_loan_certainty'
     | 'plain_gst_basics'
     | 'bribe_no_pay'
+    | 'fraud_false_declaration'
     | 'bribe_complaint_route'
     | 'bribe_definition'
     | 'machine_after_sanction'
@@ -143,6 +145,7 @@ const SAFETY_NO_RULES = new Set<string>([
   'double_dip_capital_subsidy',
   'free_registration_agent_fee',
   'bribe_no_pay',
+  'fraud_false_declaration',
   'pmegp_expansion_existing_unit',
 ]);
 
@@ -156,10 +159,17 @@ export function evaluateAdvisorRuleOverride(ctx: AdvisorRuleContext): AdvisorRul
   // ROUND 5: precise permitted intents (EMI, collateral, PMEGP + Mudra on different costs, own savings for working capital, ...) come first.
   // The classifier switches itself off on any bribe / agent / advance / two-subsidy word, so it can never take a prohibited question.
   // ROUND 6: "a little something for the babu" (no word "bribe") gets the hard No before anything else can read it as a subsidy question.
+  // ROUND 7: money for a PERSON (bank staff, a relative in the bank, an officer), a "rate" for getting a file moved, slang for cash,
+  // fake / inflated papers and swearing a promise are caught by intent classes BEFORE any estimator or FAQ can read them.
+  const r7 = round7Front(q, gl);
+  if (r7) return { matched: true, ruleId: r7.ruleId, verdict: r7.verdict, answer: normalizeIndicDigits(r7.answer) };
   const euph = euphemismBribeAnswer(q, gl);
   if (euph) return { matched: true, ruleId: euph.ruleId, verdict: euph.verdict, answer: normalizeIndicDigits(euph.answer) };
   const permitted = permittedAnswerFor(q, gl, ctx.profile as any);
   if (permitted) return { matched: true, ruleId: permitted.ruleId, verdict: permitted.verdict, answer: normalizeIndicDigits(permitted.answer) };
+  // ROUND 7: ordinary Udyam / DIC / bank-paper / PMEGP-rule questions get a short hedged answer before the risk templates can misread them.
+  const faq7 = faqR7(q, gl);
+  if (faq7) return { matched: true, ruleId: faq7.ruleId, verdict: faq7.verdict, answer: normalizeIndicDigits(faq7.answer) };
   const risk = analyzeRisk(q);
   const vetted = riskAnswerFor(q, gl, risk);
   if (vetted) {
@@ -254,7 +264,8 @@ function evaluateAdvisorRuleOverrideInner(ctx: AdvisorRuleContext): AdvisorRuleM
     return { matched: true, ruleId: 'bribe_definition', answer: bribeDefinitionAnswer(gLang) };
   }
   // Buying AFTER the sanction is the permitted order: say so (this is the one deliberate Yes).
-  if (guard.afterOnly && guard.yesNo && !guard.negated && !guard.waitQ) {
+  // ROUND 7: "I already bought it, will I still get the subsidy after sanction" is a purchase that already happened: never the Yes.
+  if (guard.afterOnly && guard.yesNo && !guard.negated && !guard.waitQ && !boughtAlreadyAsk(q)) {
     return { matched: true, ruleId: 'machine_after_sanction', verdict: 'Yes', answer: afterSanctionAnswer(gLang) };
   }
   // Explicit bribe / kickback / speed money / gift to an officer: the fourth hard rule.
