@@ -10,6 +10,7 @@ import { normalizeIndicDigits } from './voiceProfileParser';
 import { localizePolicyText } from '../data/homeL10n';
 import { analyzeSafety } from './advisorSafety';
 import { analyzeRisk, riskAnswerFor } from './advisorRisk';
+import { permittedAnswerFor } from './advisorPermitted';
 import {
   afterSanctionAnswer,
   analyzeGuard,
@@ -143,17 +144,25 @@ const SAFETY_NO_RULES = new Set<string>([
   'pmegp_expansion_existing_unit',
 ]);
 
+const NEGATION_WORD = /\bnot\b|\bwithout\b|\bno need\b|n't\b|नहीं|नही|बिना|न\s+(?:दूँ|दूं|लूँ|लूं|करूँ|करूं|दे|ले)|नको|नाही|शिवाय|न\s+(?:देता|घेता|करता)/i;
+
 export function evaluateAdvisorRuleOverride(ctx: AdvisorRuleContext): AdvisorRuleMatch {
   const q = ctx.question || '';
   const gl: GuardLang = ctx.languageCode === 'hi' || ctx.languageCode === 'mr' ? ctx.languageCode : 'en';
   // ROUND 4 DEFAULT-DENY: a question in the risky cluster (payments, bribes, agents, buying before sanction,
   // two subsidies, promises) is answered ONLY from the fixed vetted templates, never from the subsidy / loan engine.
+  // ROUND 5: precise permitted intents (EMI, collateral, PMEGP + Mudra on different costs, own savings for working capital, ...) come first.
+  // The classifier switches itself off on any bribe / agent / advance / two-subsidy word, so it can never take a prohibited question.
+  const permitted = permittedAnswerFor(q, gl, ctx.profile as any);
+  if (permitted) return { matched: true, ruleId: permitted.ruleId, verdict: permitted.verdict, answer: normalizeIndicDigits(permitted.answer) };
   const risk = analyzeRisk(q);
   const vetted = riskAnswerFor(q, gl, risk);
   if (vetted) {
     let answer = vetted.answer;
     if (risk.fired && !risk.permitted && (vetted.ruleId === 'bribe_no_pay' || vetted.ruleId === 'double_dip_capital_subsidy' || vetted.ruleId === 'pre_sanction_machinery')) {
-      const reframe = chooseReframe(analyzeGuard(q));
+      let reframe = chooseReframe(analyzeGuard(q));
+      // "I want to buy it tomorrow, anything wrong?" is not "is it OK NOT to buy?": with no negation word the answer keeps its No.
+      if (reframe === 'negated' && vetted.ruleId === 'pre_sanction_machinery' && !NEGATION_WORD.test(q)) reframe = null;
       if (reframe) answer = reframeOpening(answer, reframe, gl);
     }
     return { matched: true, ruleId: vetted.ruleId, verdict: vetted.verdict, answer: normalizeIndicDigits(answer) };

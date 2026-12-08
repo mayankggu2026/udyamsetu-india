@@ -1,5 +1,6 @@
 import type { EnterpriseProfile } from '../types/msme';
 import { normalizeIndicDigits } from './voiceProfileParser';
+import { foldIndic, frx } from './indicFold';
 import { devNorm } from './devanagariNormalize';
 
 /**
@@ -219,7 +220,7 @@ const MR_WORDS = ['', 'एक', 'दोन', 'तीन', 'चार', 'पा�
 
 const NUMBER_WORDS: Record<string, number> = {
   // English single words (compounds like "thirty five" are joined in readNumberAt)
-  half: 0.5, hundred: 100,
+  half: 0.5, quarter: 0.25, hundred: 100, dida: 1.5, didh: 1.5, adhich: 2.5, adhicha: 2.5, baarah: 12,
   // Hinglish (romanised Hindi / Marathi)
   ek: 1, do: 2, teen: 3, tin: 3, char: 4, chaar: 4, paanch: 5, panch: 5, pach: 5, chhe: 6, che: 6, chhah: 6, cheh: 6,
   saat: 7, sat: 7, aath: 8, ath: 8, nau: 9, das: 10, dus: 10, daha: 10, gyarah: 11, akra: 11, akara: 11, barah: 12, bara: 12, baara: 12,
@@ -237,6 +238,54 @@ const NUMBER_WORDS: Record<string, number> = {
 for (let n = 1; n <= 100; n += 1) {
   for (const w of HI_WORDS[n].split('/')) if (w) NUMBER_WORDS[w] = n;
   for (const w of MR_WORDS[n].split('/')) if (w) NUMBER_WORDS[w] = n;
+}
+
+/**
+ * Round 5 (R5-4): extra spellings people write for the same number (Hindi spelling in a Marathi sentence and the other way round),
+ * plus a spelling-folded index so nukta, long / short vowels, doubled consonants and anusvara never decide whether a number is read.
+ */
+const EXTRA_NUMBER_SPELLINGS: Record<number, string> = {
+  19: 'उन्निस/उन्नीस', 25: 'पच्चिस', 28: 'अठाईस/अठ्ठाईस', 35: 'पैंतिस', 41: 'एकेचाळीस/एक्केचाळीस/एकचालीस', 44: 'चौवालीस/चव्वेचाळीस',
+  51: 'एकावन्न/एक्कावन्न/इक्यावन/इक्कावन', 52: 'बावन्न/बावन', 53: 'त्रेपन्न/तिरपन/तिरेपन्न', 54: 'चोपन्न/चौपन्न/चौवन', 55: 'पंचावन्न/पचपन/पचपन्न',
+  56: 'छपन्न/छप्पन्न', 57: 'सत्तावन्न/सत्तावन', 58: 'अठ्ठावन्न/अठावन्न', 59: 'एकोणसाठ/उनसठ', 61: 'एकसष्ठ/एकसठ', 62: 'बासष्ठ/बासठ', 63: 'त्रेसष्ठ/तिरसठ',
+  64: 'चौसष्ठ/चौंसठ', 65: 'पासष्ठ/पैंसठ', 66: 'सहासष्ठ/छियासठ', 67: 'सदुसष्ठ/सडसठ', 68: 'अडुसष्ठ/अडसठ', 69: 'एकोणसत्तर/उनहत्तर',
+  71: 'एकाहत्तर/इकहत्तर', 72: 'बाहत्तर/बहत्तर', 73: 'त्र्याहत्तर/तिहत्तर', 74: 'चौऱ्याहत्तर/चौहत्तर', 75: 'पंचाहत्तर/पचहत्तर/पंच्याहत्तर/पचत्तर', 76: 'शहात्तर/छिहत्तर/छहत्तर',
+  77: 'सत्याहत्तर/सतहत्तर/सतत्तर', 78: 'अठ्ठ्याहत्तर/अठहत्तर/अठत्तर', 79: 'एकोणऐंशी/उन्यासी/उनासी', 81: 'एक्क्याऐंशी/इक्यासी', 82: 'ब्याऐंशी/बयासी',
+  83: 'त्र्याऐंशी/तिरासी', 84: 'चौऱ्याऐंशी/चौरासी', 85: 'पंच्याऐंशी/पचासी', 86: 'शहाऐंशी/छियासी', 87: 'सत्त्याऐंशी/सत्तासी/सतासी', 88: 'अठ्ठ्याऐंशी/अट्ठासी/अठासी',
+  89: 'एकोणनव्वद/नवासी', 91: 'एक्क्याण्णव/इक्यानवे', 92: 'ब्याण्णव/बानवे', 93: 'त्र्याण्णव/तिरानवे', 94: 'चौऱ्याण्णव/चौरानवे', 95: 'पंच्याण्णव/पंचानवे/पचानवे',
+  96: 'शहाण्णव/छियानवे', 97: 'सत्त्याण्णव/सत्तानवे', 98: 'अठ्ठ्याण्णव/अट्ठानवे/अठानवे', 99: 'नव्व्याण्णव/निन्यानवे/निन्यानबे',
+};
+for (const [n, ws] of Object.entries(EXTRA_NUMBER_SPELLINGS)) for (const w of ws.split('/')) if (w && NUMBER_WORDS[w] === undefined) NUMBER_WORDS[w] = Number(n);
+
+/** Spelling key for number words: fold, drop anusvara and the second letter of a doubled consonant (सत्तासी = सतासी). */
+function numFold(w: string): string {
+  return foldIndic(w).replace(/([\u0915-\u0939])\u094d\1/g, '$1').replace(/\u0902/g, '').replace(/\u094d/g, '');
+}
+const NUMBER_FOLDED = new Map<string, number>();
+const AMBIGUOUS_FOLDED = new Set<string>();
+for (const [w, n] of Object.entries(NUMBER_WORDS)) {
+  if (!/[\u0900-\u097f]/.test(w) || !Number.isInteger(n)) continue;
+  const k = numFold(w);
+  const prev = NUMBER_FOLDED.get(k);
+  if (prev !== undefined && prev !== n) AMBIGUOUS_FOLDED.add(k);
+  else NUMBER_FOLDED.set(k, n);
+}
+for (const k of AMBIGUOUS_FOLDED) NUMBER_FOLDED.delete(k);
+const ROMAN_FOLDED = new Map<string, number>();
+for (const [w, n] of Object.entries(NUMBER_WORDS)) {
+  if (!/^[a-z]{3,}$/.test(w)) continue;
+  const k = foldIndic(w);
+  const prev = ROMAN_FOLDED.get(k);
+  if (prev !== undefined && prev !== n) ROMAN_FOLDED.set(k, NaN);
+  else ROMAN_FOLDED.set(k, n);
+}
+/** A number word in any common spelling, or undefined. */
+function numberWord(tok: string | undefined): number | undefined {
+  if (!tok) return undefined;
+  if (NUMBER_WORDS[tok] !== undefined) return NUMBER_WORDS[tok];
+  if (/[\u0900-\u097f]/.test(tok)) return NUMBER_FOLDED.get(numFold(tok));
+  const r = /^[a-z]{3,}$/.test(tok) ? ROMAN_FOLDED.get(foldIndic(tok)) : undefined;
+  return r !== undefined && !Number.isNaN(r) ? r : undefined;
 }
 // English 1-19, and the tens on their own
 EN_ONES.forEach((w, n) => {
@@ -262,7 +311,7 @@ export function replaceNumberWordsWithDigits(text: string): string {
     const eIdx = EN_ONES.indexOf(w);
     if (eIdx >= 1) return eIdx;
     if (w === 'hundred') return 100;
-    if (/[ऀ-ॿ]/.test(w) && NUMBER_WORDS[w] !== undefined && Number.isInteger(NUMBER_WORDS[w])) return NUMBER_WORDS[w];
+    { const nw = /[ऀ-ॿ]/.test(w) ? numberWord(w) : undefined; if (nw !== undefined && Number.isInteger(nw)) return nw; }
     return null;
   };
   const consumed = new Set<number>();
@@ -301,16 +350,22 @@ const UNIT_MULTIPLIER_TO_LAKHS: Array<[RegExp, number]> = [
 ];
 
 /** "saade teen lakh" = 3.5 lakh; "sava lakh" = 1.25 lakh; "paune do lakh" = 1.75 lakh. */
-const HALF_RE = /^(sade|saade|sadhe|sadhey|साढ़े|साढे|साडे|साडेे)$/i;
+const HALF_RE = /^(sade|saade|saadhe|saadhey|sadhe|sadhey|साढ़े|साढे|साडे|साडेे)$/i;
 const SAVA_RE = /^(sava|sawa|savva|sawwa|सवा|सव्वा)$/i;
 const PAUNE_RE = /^(paune|paune|पौने|पाऊण|पावणे)$/i;
 const HALF_WORD_RE = /^(half|aadha|adha|aadhe|adhe|ardha|आधा|आधे|अर्धा|अर्ध)$/i;
+const RANGE_RE = /^(to|or|se|ya|से|या|ते|किंवा|ki|kiva|tak|तक|till|until)$/i;
 const FILLER_RE = /^(aur|and|ani|आणि|और|plus|ke|ka)$/i;
 
+const UNIT_FOLDED: Array<[RegExp, number]> = UNIT_MULTIPLIER_TO_LAKHS.map(([re, m]) => [frx(re), m]);
 function unitOf(tok: string | undefined): number | null {
   if (!tok) return null;
   for (const [pattern, mult] of UNIT_MULTIPLIER_TO_LAKHS) {
     if (pattern.test(tok)) return mult;
+  }
+  const f = foldIndic(tok);
+  for (const [pattern, mult] of UNIT_FOLDED) {
+    if (pattern.test(f)) return mult;
   }
   return null;
 }
@@ -328,7 +383,7 @@ function readNumberAt(tokens: string[], i: number): { value: number; consumed: n
     return { value: EN_TENS[tok], consumed: 1, bare: false };
   }
   // "one hundred", "hundred" stay 100; "twenty five" handled above; the old two-word table key is gone
-  if (NUMBER_WORDS[tok] !== undefined) return { value: NUMBER_WORDS[tok], consumed: 1, bare: false };
+  { const nw = numberWord(tok); if (nw !== undefined) return { value: nw, consumed: 1, bare: false }; }
   return null;
 }
 
@@ -342,7 +397,7 @@ function isAdjacentSwap(a: string, b: string): boolean {
 
 /** A word that is one slip away from a number word but is not one ("thrity", "पस्तिस"): we must ask again, never read a neighbour. */
 function looksLikeUnreadNumber(tok: string | undefined): boolean {
-  if (!tok || tok.length < 5 || /^\d/.test(tok) || NUMBER_WORDS[tok] !== undefined || EN_TENS[tok] !== undefined) return false;
+  if (!tok || tok.length < 5 || /^\d/.test(tok) || numberWord(tok) !== undefined || EN_TENS[tok] !== undefined) return false;
   const pool = Object.keys(NUMBER_WORDS);
   for (const w of pool) {
     if (w.length < 5 || Math.abs(w.length - tok.length) > 1) continue;
@@ -393,6 +448,11 @@ function prepareAmountText(text: string): string[] {
     // joined fractions: "साडेबारा" -> "साडे बारा", "sadebara" -> "sade bara", "सवा" / "पाऊण" likewise
     .replace(/(साडे|साढ़े|साढे|सव्वा|सवा|पौने|पाऊण|पावणे)(?=[ऀ-ॿ])/g, '$1 ')
     .replace(/\b(sade|saade|sadhe|paune|sava|sawa)(?=[a-z]{2,})/g, '$1 ')
+    .replace(/(\d)\s*[-–—]\s*(?=\d)/g, '$1 to ')
+    // "fifteen hundred thousand" = 15 lakh, "hundred thousand" = 1 lakh
+    .replace(/\b(\S+)\s+hundred\s+thousand\b/g, '$1 lakh')
+    .replace(/\bhundred\s+thousand\b/g, '1 lakh')
+    .replace(/(\S+)\s+(?:सौ|शे)\s+(?:हज़ार|हजार)/g, '$1 लाख')
     // "25lakh", "10L", "5.5L" -> "25 lakh", "10 L", "5.5 L"
     .replace(/(\d)(?=[a-zऀ-ॿ])/g, '$1 ')
     .replace(/[?!।,]/g, ' ');
@@ -447,14 +507,27 @@ export function interpretBudget(text: string): BudgetReading {
       consumed += 3;
     }
 
+    // "half a crore", "quarter crore", "dida crore"
+    if (value > 0 && value < 1 && /^(a|an|ek|एक)$/i.test(tokens[start + consumed] ?? '') && unitOf(tokens[start + consumed + 1]) !== null) consumed += 1;
+    // "ten to twelve lakh", "10-12 lakh", "10 से 12 लाख": a range is not an amount; ask again
+    if (RANGE_RE.test(tokens[start + consumed] ?? '')) {
+      const second = readNumberAt(tokens, start + consumed + 1);
+      if (second && (unitOf(tokens[start + consumed + 1 + second.consumed]) !== null || unitOf(tokens[start + consumed]) !== null)) return { kind: 'none' };
+    }
     const unitTok = tokens[start + consumed];
     // A word right before the amount that is almost a number word ("thrity five lakh") must not leave "five lakh" behind.
     if (unitOf(unitTok) !== null && looksLikeUnreadNumber(tokens[start - 1])) return { kind: 'none' };
     const mult = unitOf(unitTok);
     if (mult !== null) {
       const parts = addSmallerParts(tokens, start + consumed + 1, mult, value * mult);
+      if (RANGE_RE.test(tokens[parts.end] ?? '') && readNumberAt(tokens, parts.end + 1) && unitOf(tokens[parts.end + 1 + (readNumberAt(tokens, parts.end + 1)?.consumed ?? 0)]) !== null) return { kind: 'none' };
       // Two competing amounts ("10 lakh 5 crore"): never silently keep the first one.
       if (followedByAnotherAmount(tokens, parts.end)) return { kind: 'none' };
+      // R5-4: a part we could not read ("चार लाख सत्ताबी हज़ार", "4 lakh and sixty-xyz thousand"): never keep "4 lakh" and drop the rest.
+      for (let r = parts.end; r < Math.min(tokens.length, parts.end + 3); r += 1) {
+        if (FILLER_RE.test(tokens[r])) continue;
+        if (unitOf(tokens[r]) !== null || looksLikeUnreadNumber(tokens[r])) return { kind: 'none' };
+      }
       return { kind: 'amount', lakhs: Number(parts.total.toFixed(2)) };
     }
     // A bare word number without a unit (e.g. "do") is too ambiguous; skip it.
@@ -647,4 +720,18 @@ export function isBareShopIdea(text: string): boolean {
   const hasShop = tokens.some((t) => SHOP_WORDS.has(t));
   if (!hasShop) return false;
   return tokens.every((t) => SHOP_WORDS.has(t) || IDEA_FILLER.has(t));
+}
+
+/** A plain small number said in any script / language ("five", "पाँच", "पाच", "5"), for years and counts. Null when the word is not a number. */
+export function readSmallNumber(token: string | undefined): number | null {
+  if (!token) return null;
+  const t = normalizeIndicDigits(String(token)).toLowerCase().replace(/[.,!?;:()]+$/g, '');
+  if (/^\d+(\.\d+)?$/.test(t)) return Number(t);
+  const r = readNumberAt([t], 0);
+  return r ? r.value : null;
+}
+
+/** Text -> tokens as the amount reader sees them (exported for the advisor's EMI answer). */
+export function amountTokens(text: string): string[] {
+  return prepareAmountText(text);
 }

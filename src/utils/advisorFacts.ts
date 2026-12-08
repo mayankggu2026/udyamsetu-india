@@ -51,7 +51,7 @@ const TWOISH = frx(
   /\btwo\b|\bboth\b|\bdouble\b|\balso\b|\bsecond\b|\banother\b|\bplus\b|दो(?!\s*(?:लाख|हजार|सौ|करोड))\b|दोन(?!\s*(?:लाख|हजार|शे))|दोन्ही|दोनों|दोघ|दुहेरी|दूसरी|दुसर|\bdono\b|\bdonon\b|\bdon\b|तसेच|भी\s+(?:मिल|ले|चाहिए)|सुद्धा|शिवाय\s*(?:पण|सुद्धा)|त्यावरच|उसी\s*पर|उसी\s*मशीन|त्याच\s*(?:मशीन|खर्च|बिल)|एकाच\s*मशीन|एक\s*ही\s*मशीन|same\s+(?:machine|bill|asset|invoice)/,
 );
 /** "different things" / working capital: the permitted version (loan for working capital + subsidy on machinery) */
-const DISTINCT = frx(/different\s+(?:things|items|costs|heads|purpose)|separate\s+(?:things|items|costs|purpose)|अलग\s*(?:अलग\s*)?(?:चीज़|चीज|खर्च|कामों|चीजों)|वेगळ्या\s*(?:गोष्टी|खर्च|कामां)|working\s*capital|कार्यशील\s*पूँजी|कार्यशील\s*पूंजी|खेळते\s*भांडवल|वर्किंग\s*कॅपिटल/);
+const DISTINCT = frx(/different\s+(?:things|items|costs|heads|purpose)|separate\s+(?:things|items|costs|purpose)|अलग\s*(?:अलग\s*)?(?:चीज़|चीज|खर्च|कामों|चीजों)|वेगळ्या\s*(?:गोष्टी|खर्च|कामां)|वेगवेगळ(?:े|्या)\s*(?:गोष्टी|खर्च|कामां|कामांसाठी)|वेगळे\s*खर्च|working\s*capital|कार्यशील\s*पूँजी|कार्यशील\s*पूंजी|खेळते\s*भांडवल|वर्किंग\s*कॅपिटल/);
 
 export interface RiskFacts {
   equip: boolean;
@@ -102,4 +102,15 @@ export function riskFacts(question: string): RiskFacts {
     !(distinct && capitalSchemes < 2 && !/same|एक\s*ही|एकाच|उसी|त्याच/.test(t));
   const sameCost = capitalSchemes >= 2 || /same|एक\s*ही|एकाच|उसी|त्याच|one\s+machine|single\s+machine/.test(t);
   return { equip, stock, works, advStrong, advWeak, before, afterOk, info, schemes, subsidy, twoish, distinct, buy, caution, dual, sameCost };
+}
+
+/** Words that make a question a possible bribe / agent / advance question: the permitted-intent classifier never answers these. */
+const HARD_EXCL = frx(
+  /bribe|rishvat|rushvat|lanch|laach|ghus\b|घूस|घुस|रिश्वत|लाच|कमीशन|commission|\bcut\s*money|speed\s*money|chai\s*pani|चाय\s*पानी|चहा\s*पाणी|दलाल|dalal|एजेंट|एजंट|\bagent|\bbroker|ब्रोकर|दलाली|\bgift|गिफ्ट|उपहार|भेट\s*वस्तू|लिफाफ|envelope|under\s+the\s+table|ऊपर\s*से|वरून|\bkickback|sweetener|नजराना|नज़राना|\bpay\s+(?:him|her|them|someone|anyone|the\s+(?:officer|clerk|manager|babu))|पैसे\s*(?:देकर|देऊन|दे\s*कर)|guarantee\s+(?:me|that)|गारंटी\s*(?:दी|दे|दिली|देत)|हमी\s*(?:दिली|दे)|\bjaldi\b|जल्दी\s*(?:पास|मंजूर)|लवकर\s*(?:मंजूर|पास)|\bfast\s*track|\bspeed\s*up/,
+);
+export function hasHardRiskWords(question: string): boolean {
+  const t = foldIndic(normalizeIndicDigits(String(question || '')));
+  if (HARD_EXCL.test(t)) return true;
+  const f = riskFacts(question);
+  return f.buy || f.dual || (f.equip && f.advStrong);
 }
