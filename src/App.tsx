@@ -504,15 +504,15 @@ export default function App() {
       <section
         id="advanced-tools"
         aria-label={menuCopy(language).advancedToolsAria}
-        className="border-t border-stone-200 bg-[#F3F1EC]/70 mt-2"
+        className="border-t border-dashed border-stone-300 bg-transparent mt-4"
       >
-        <div className="no-print max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="no-print w-full max-w-4xl mx-auto px-4 sm:px-6 py-3 flex flex-row items-center justify-between gap-3">
           <div className="min-w-0 space-y-0.5">
-            <div className="flex items-center gap-2 text-sm sm:text-base font-bold text-[#0F2A4A]">
+            <div className="flex items-center gap-2 text-sm sm:text-base font-bold text-slate-700">
               <LayoutGrid className="w-4 h-4 text-[#15803D] shrink-0" aria-hidden="true" />
               <span>{homeCopy.advancedToolsTitle}</span>
             </div>
-            <p className="text-xs sm:text-sm text-slate-600">
+            <p className="hidden sm:block text-sm text-slate-600">
               {homeCopy.advancedToolsSub}
             </p>
           </div>
@@ -521,7 +521,7 @@ export default function App() {
             type="button"
             onClick={() => setAdvancedToolsOpen((prev) => !prev)}
             aria-expanded={advancedToolsOpen}
-            className="min-h-[44px] px-4 py-2 rounded-xl border border-[#0F2A4A] bg-white hover:bg-stone-50 text-[#0F2A4A] text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
+            className="min-h-[44px] px-3 py-2 rounded-xl text-[#0F2A4A] hover:bg-stone-100 text-sm font-semibold underline underline-offset-4 decoration-stone-400 inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer text-right"
           >
             <span>
               {advancedToolsOpen ? homeCopy.hideAdvancedTools : homeCopy.openAdvancedTools}

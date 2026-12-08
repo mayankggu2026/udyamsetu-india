@@ -126,6 +126,15 @@ const QUICK_PLACES: Array<{ label: string; district: string; stateCode: string }
 
 const QUICK_BUDGETS = [10, 20, 25, 40, 50];
 
+// Icon-tile colours for the five result cards (navy, green, gold and teal from the brand palette).
+const CARD_TONES = [
+  'bg-emerald-50 text-emerald-800',
+  'bg-sky-50 text-[#0F2A4A]',
+  'bg-amber-50 text-amber-800',
+  'bg-teal-50 text-teal-800',
+  'bg-stone-100 text-[#0F2A4A]',
+];
+
 /** Taps closer together than this are one tap (milliseconds). */
 const STEP_DEBOUNCE_MS = 600;
 
@@ -976,7 +985,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
   return (
     <section
       aria-label="Voice-first MSME Home"
-      className="no-print max-w-4xl mx-auto px-4 sm:px-6 pt-5 pb-6 space-y-5"
+      className="no-print w-full max-w-4xl mx-auto px-4 sm:px-6 pt-5 pb-6 space-y-5"
     >
       {/* Active 60-second Judge Demo Banner */}
       {demoActive && (
@@ -989,15 +998,15 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
               <div className="text-sm sm:text-base font-bold">
                 {HOME_MSG.demoBannerTitle[lang3](demoStage + 1, demoSecondsLeft)}
               </div>
-              <p className="text-xs text-emerald-200 mt-0.5">
+              <p className="text-sm text-emerald-100 mt-0.5">
                 {HOME_MSG.demoBannerBody[lang3]} {lang3 === 'en' ? INDICATIVE_VERIFY_NOTICE : HOME_MSG.listenNote[lang3]}
               </p>
             </div>
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => setDemoPaused((p) => !p)}
-                className="min-h-[40px] px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[44px] px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
               >
                 {demoPaused ? (
                   <>
@@ -1015,7 +1024,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
                 <button
                   type="button"
                   onClick={() => executeDemoStage(demoStage + 1)}
-                  className="min-h-[40px] px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                  className="min-h-[44px] px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <SkipForward className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{copy.nextDemoStep}</span>
@@ -1024,7 +1033,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
               <button
                 type="button"
                 onClick={stopJudgeDemo}
-                className="min-h-[40px] px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[44px] px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Square className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{copy.stopDemo}</span>
@@ -1042,9 +1051,12 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
 
       {/* Progress Bar & Step Counter ("Step X of 5") */}
       <div className="space-y-2">
-        <div className="flex items-center justify-between text-xs sm:text-sm font-semibold text-[#0F2A4A]">
-          <span>{copy.stepOf(step, 5)}</span>
-          {step > 1 && (
+        <div className="flex items-center justify-between text-sm font-bold text-[#0F2A4A]">
+          <span className="inline-flex items-center gap-2">
+            <span className="inline-flex h-7 min-w-7 items-center justify-center rounded-full bg-[#0F2A4A] px-2 text-xs font-extrabold text-white tabular-nums">{step}</span>
+            <span>{copy.stepOf(step, 5)}</span>
+          </span>
+          {step > 1 && step < 5 && (
             <button
               type="button"
               onClick={() => {
@@ -1061,23 +1073,29 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
           )}
         </div>
         <div
-          className="w-full h-2.5 bg-stone-200 rounded-full overflow-hidden"
+          className="flex items-center gap-1.5"
           role="progressbar"
           aria-valuenow={step}
           aria-valuemin={1}
           aria-valuemax={5}
           aria-label={copy.stepOf(step, 5)}
+          data-progress={progressPercent}
         >
-          <div
-            className="h-full bg-[#15803D] rounded-full transition-all duration-300"
-            style={{ width: `${progressPercent}%` }}
-          />
+          {[1, 2, 3, 4, 5].map((n) => (
+            <div
+              key={n}
+              className={`h-2.5 flex-1 rounded-full transition-colors duration-300 ${
+                n < step ? 'bg-[#15803D]' : n === step ? 'bg-[#15803D] ring-4 ring-emerald-100' : 'bg-stone-300'
+              }`}
+            />
+          ))}
         </div>
       </div>
 
       {/* STEP 1 OF 5: CLEAN MOBILE-FIRST VOICE HOME SCREEN */}
       {step === 1 && (
-        <div className="bg-white border border-stone-200 rounded-3xl px-5 py-7 sm:px-8 sm:py-10 text-center space-y-6">
+        <div className="rise-in relative overflow-hidden bg-white border border-stone-200 rounded-3xl px-5 py-7 sm:px-8 sm:py-10 text-center space-y-6 shadow-[0_8px_30px_-12px_rgba(15,42,74,0.18)]">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-[radial-gradient(ellipse_at_top,rgba(21,128,61,0.10),transparent_70%)]" />
           {/* Logo + Tagline + Working Voice Languages */}
           <div className="space-y-2">
             <div className="inline-flex items-center justify-center gap-2 text-[#0F2A4A]">
@@ -1096,14 +1114,18 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
           </div>
 
           {/* ONE Large Microphone Primary Action */}
-          <div className="flex flex-col items-center space-y-4 pt-1">
+          <div className="relative flex flex-col items-center space-y-4 pt-1">
+            <span className="relative inline-flex">
+              {!isListening && !isProcessing && (
+                <span aria-hidden="true" className="mic-pulse absolute inset-0 rounded-full bg-[#15803D]/30" />
+              )}
             <button
               type="button"
               onClick={() => handleMicToggle('step')}
               disabled={isProcessing}
               aria-pressed={isListening}
               aria-label={isListening ? copy.tapToStop : copy.speakIdeaLine}
-              className={`w-28 h-28 sm:w-32 sm:h-32 rounded-full flex items-center justify-center text-white shadow-lg transition-transform active:scale-95 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#0F2A4A] cursor-pointer disabled:opacity-70 ${
+              className={`relative w-32 h-32 sm:w-36 sm:h-36 rounded-full flex items-center justify-center text-white shadow-xl shadow-emerald-900/25 transition-transform active:scale-95 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#0F2A4A] cursor-pointer disabled:opacity-70 ${
                 isListening
                   ? 'bg-[#B91C1C] ring-8 ring-red-100'
                   : 'bg-[#15803D] hover:bg-[#166534] ring-8 ring-emerald-100'
@@ -1117,12 +1139,13 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
                 <Mic className="w-12 h-12" aria-hidden="true" />
               )}
             </button>
+            </span>
 
             <div className="space-y-1">
-              <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#0F2A4A] tracking-tight text-balance">
+              <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-[#0F2A4A] text-balance leading-snug">
                 {copy.speakIdeaLine}
               </h1>
-              <p className="text-sm sm:text-base text-slate-600">
+              <p className="text-base sm:text-lg text-slate-600">
                 {isProcessing
                   ? copy.processingVoice
                   : isListening
@@ -1150,11 +1173,11 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
           )}
 
           {/* Language Chips: Marathi, Hindi, English first, then other 8 working languages */}
-          <div className="space-y-2 pt-1">
+          <div className="relative space-y-2 pt-1">
             <div
               role="group"
               aria-label="Working voice languages"
-              className="flex flex-wrap items-center justify-center gap-2"
+              className="no-scrollbar flex flex-nowrap items-center gap-2 overflow-x-auto snap-x snap-proximity -mx-5 px-5 pb-1 sm:mx-0 sm:px-0 sm:flex-wrap sm:justify-center sm:overflow-visible"
             >
               {orderedLanguages.map((lang) => {
                 const active = langSupport.effective.code === lang.code;
@@ -1167,15 +1190,15 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
                       onSelectLanguage(lang.code);
                     }}
                     aria-pressed={active}
-                    className={`min-h-[44px] px-3.5 py-2 rounded-xl text-sm font-semibold border transition-colors whitespace-nowrap cursor-pointer ${
+                    className={`snap-start shrink-0 min-h-[44px] px-4 py-2 rounded-full text-sm font-semibold border transition-colors whitespace-nowrap cursor-pointer ${
                       active
-                        ? 'bg-[#0F2A4A] text-white border-[#0F2A4A]'
-                        : 'bg-[#F8F7F4] text-[#0F2A4A] border-stone-300 hover:bg-stone-100'
+                        ? 'bg-[#0F2A4A] text-white border-[#0F2A4A] shadow-sm'
+                        : 'bg-white text-[#0F2A4A] border-stone-300 hover:bg-stone-100'
                     }`}
                   >
                     {lang.nativeName}
                     {lang.code !== 'en' && (
-                      <span className={`ml-1 text-xs ${active ? 'text-slate-200' : 'text-slate-500'}`}>
+                      <span className={`ml-1 text-xs ${active ? 'text-slate-200' : 'text-slate-600'}`}>
                         ({lang.englishName})
                       </span>
                     )}
@@ -1183,18 +1206,19 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
                 );
               })}
             </div>
+            <div aria-hidden="true" className="pointer-events-none absolute right-[-1.25rem] top-1 bottom-2 w-10 bg-gradient-to-l from-white to-transparent sm:hidden" />
           </div>
 
           {/* Typing box (always visible, labelled) and a quiet judge-demo link */}
-          <div className="pt-2 border-t border-stone-200 flex flex-col items-center gap-3">
+          <div className="pt-5 border-t border-stone-200 flex flex-col items-center gap-3">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
                 handleStepInput(textInput, 1);
               }}
-              className="w-full max-w-lg space-y-1.5 text-left"
+              className="w-full max-w-lg space-y-2 text-left rounded-2xl bg-[#F8F7F4] border border-stone-200 p-4"
             >
-              <label htmlFor="idea-text" className="block text-sm font-semibold text-slate-700">
+              <label htmlFor="idea-text" className="block text-sm font-bold text-[#0F2A4A]">
                 {HOME_MSG.typeHereLabel[lang3]}
               </label>
               <div className="flex flex-col sm:flex-row gap-2">
@@ -1204,11 +1228,11 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
                   value={textInput}
                   onChange={(e) => setTextInput(e.target.value)}
                   placeholder={IDEA_PLACEHOLDER[language] ?? IDEA_PLACEHOLDER.en}
-                  className="flex-1 min-h-[48px] px-4 rounded-xl border border-stone-300 bg-white text-base text-[#0F172A] focus:outline-2 focus:outline-[#0F2A4A]"
+                  className="flex-1 min-h-[52px] px-4 rounded-xl border border-stone-300 bg-white text-base text-[#0F172A] placeholder:text-slate-500 focus:border-[#0F2A4A]"
                 />
                 <button
                   type="submit"
-                  className="min-h-[48px] px-5 rounded-xl bg-[#0F2A4A] hover:bg-[#163A63] text-white text-sm font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="min-h-[52px] px-6 rounded-xl bg-[#0F2A4A] hover:bg-[#163A63] text-white text-base font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <span>{copy.nextBtn}</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -1219,15 +1243,16 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
             <button
               type="button"
               onClick={startJudgeDemo}
-              className="min-h-[44px] px-3 py-2 text-sm text-slate-600 hover:text-[#0F2A4A] font-medium underline underline-offset-4 inline-flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[44px] px-3 py-2 text-sm text-slate-700 hover:text-[#0F2A4A] font-semibold underline underline-offset-4 decoration-stone-400 inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Play className="w-3.5 h-3.5 text-[#15803D] fill-current" aria-hidden="true" />
               <span>{HOME_MSG.demoLink[lang3]}</span>
             </button>
 
             {/* One-line privacy note */}
-            <p className="text-xs sm:text-sm text-slate-600 font-medium">
-              {copy.privacyNote}
+            <p className="inline-flex items-center gap-1.5 text-sm text-slate-700 font-medium">
+              <ShieldCheck className="w-4 h-4 text-[#15803D] shrink-0" aria-hidden="true" />
+              <span>{copy.privacyNote}</span>
             </p>
 
             {!deviceCanSpeak && (
@@ -1248,17 +1273,17 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
 
       {/* STEPS 2, 3, 4 OF 5: MAX 3 SHORT SPOKEN FOLLOW-UP QUESTIONS */}
       {(step === 2 || step === 3 || step === 4) && (
-        <div className="bg-white border border-stone-200 rounded-3xl px-5 py-6 sm:px-8 sm:py-8 space-y-6">
+        <div className="rise-in bg-white border border-stone-200 rounded-3xl px-5 py-6 sm:px-8 sm:py-8 space-y-6 shadow-[0_8px_30px_-12px_rgba(15,42,74,0.18)]">
           <div className="flex items-start justify-between gap-3">
             <div className="space-y-1">
-              <h2 className="font-display text-xl sm:text-2xl font-extrabold text-[#0F2A4A] text-balance">
+              <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#0F2A4A] text-balance leading-snug">
                 {step === 2
                   ? copy.qPlaceTitle
                   : step === 3
                   ? copy.qBudgetTitle
                   : copy.qOwnerTitle}
               </h2>
-              <p className="text-sm sm:text-base text-slate-600">
+              <p className="text-base text-slate-600">
                 {step === 2
                   ? copy.qPlaceHint
                   : step === 3
@@ -1293,7 +1318,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
               onClick={() => handleMicToggle('step')}
               disabled={isProcessing}
               aria-pressed={isListening}
-              className={`min-h-[56px] w-full sm:w-auto sm:min-w-[260px] px-6 py-3.5 rounded-2xl text-white text-base font-bold inline-flex items-center justify-center gap-3 shadow-sm cursor-pointer transition-colors ${
+              className={`min-h-[60px] w-full sm:w-auto sm:min-w-[300px] px-6 py-3.5 rounded-2xl text-white text-lg font-bold inline-flex items-center justify-center gap-3 shadow-lg shadow-emerald-900/20 cursor-pointer transition-colors ${
                 isListening
                   ? 'bg-[#B91C1C]'
                   : 'bg-[#15803D] hover:bg-[#166534]'
@@ -1345,7 +1370,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
                     advanceTo(3);
                     speakText(copy.qBudgetTitle, langSupport.requested.speechLang);
                   }}
-                  className="min-h-[44px] px-3 py-2 rounded-xl border border-stone-300 bg-[#F8F7F4] hover:bg-stone-100 text-left text-sm sm:text-base font-semibold text-[#0F2A4A] flex items-center justify-between cursor-pointer"
+                  className="min-h-[44px] px-3 py-2 rounded-xl border border-stone-300 bg-white hover:border-[#15803D] hover:bg-emerald-50 text-left text-base font-semibold text-[#0F2A4A] flex items-center justify-between cursor-pointer transition-colors"
                 >
                   <span>{(PLACE_CHIP_LABELS[place.district] ?? { en: place.label, hi: place.label, mr: place.label })[lang3]}</span>
                   <ChevronRight className="w-4 h-4 text-slate-400" aria-hidden="true" />
@@ -1386,7 +1411,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
                     if (!gateOpen()) return;
                     applyBudgetChoice(lakhs);
                   }}
-                  className="min-h-[44px] px-2 py-2 rounded-xl border border-stone-300 bg-[#F8F7F4] hover:bg-stone-100 text-sm sm:text-base font-bold text-[#0F2A4A] tabular-nums cursor-pointer"
+                  className="min-h-[48px] px-2 py-2 rounded-xl border border-stone-300 bg-white hover:border-[#15803D] hover:bg-emerald-50 text-base font-bold text-[#0F2A4A] tabular-nums cursor-pointer transition-colors"
                 >
                   {fmtLakhs(lakhs, language).replace(/\.00(?=\s|$)/, '')}
                 </button>
@@ -1413,7 +1438,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
                     setVoiceError(null);
                     advanceTo(5);
                   }}
-                  className="min-h-[44px] px-3 py-2 rounded-xl border border-stone-300 bg-[#F8F7F4] hover:bg-stone-100 text-left text-sm sm:text-base font-semibold text-[#0F2A4A] flex items-center justify-between cursor-pointer"
+                  className="min-h-[44px] px-3 py-2 rounded-xl border border-stone-300 bg-white hover:border-[#15803D] hover:bg-emerald-50 text-left text-base font-semibold text-[#0F2A4A] flex items-center justify-between cursor-pointer transition-colors"
                 >
                   <span>{OWNER_CHIP_LABELS[owner.key][lang3]}</span>
                   <ChevronRight className="w-4 h-4 text-slate-400" aria-hidden="true" />
@@ -1435,11 +1460,11 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
               value={textInput}
               onChange={(e) => setTextInput(e.target.value)}
               placeholder={copy.typeInstead}
-              className="flex-1 min-h-[48px] px-4 rounded-xl border border-stone-300 bg-white text-base text-[#0F172A]"
+              className="flex-1 min-h-[52px] px-4 rounded-xl border border-stone-300 bg-white text-base text-[#0F172A] placeholder:text-slate-500"
             />
             <button
               type="submit"
-              className="min-h-[48px] px-5 rounded-xl bg-[#0F2A4A] hover:bg-[#163A63] text-white text-sm font-bold cursor-pointer"
+              className="min-h-[52px] px-6 rounded-xl bg-[#0F2A4A] hover:bg-[#163A63] text-white text-base font-bold cursor-pointer"
             >
               {copy.nextBtn}
             </button>
@@ -1464,7 +1489,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
                 );
                 advanceTo(prevStep);
               }}
-              className="min-h-[44px] px-3 py-2 text-sm font-semibold text-slate-600 hover:text-[#0F2A4A] inline-flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[44px] px-3 py-2 text-sm font-semibold text-slate-700 hover:text-[#0F2A4A] inline-flex items-center gap-1.5 cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
               <span>{copy.backBtn}</span>
@@ -1503,37 +1528,43 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
       {/* STEP 5 OF 5: SIMPLE 5-CARD RESULT + LIVE ADVISOR QUESTION */}
       {step === 5 && (
         <div className="space-y-4">
-          {/* Clean Active Business Summary Header */}
-          <div className="bg-white border border-stone-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div className="space-y-1 min-w-0">
-              <h2 className="font-display text-xl sm:text-2xl font-extrabold text-[#0F2A4A]">
-                {copy.resultsHeading}
+          {/* Roadmap header: business name, then place / budget / owner chips */}
+          <div className="rise-in rounded-3xl bg-gradient-to-br from-[#0F2A4A] to-[#17406E] text-white p-5 sm:p-7 shadow-[0_10px_30px_-12px_rgba(15,42,74,0.55)] flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+            <div className="space-y-3 min-w-0">
+              <h2 className="inline-flex items-center gap-2 text-sm sm:text-base font-bold text-emerald-200">
+                <CheckCircle2 className="w-5 h-5 shrink-0" aria-hidden="true" />
+                <span>{copy.resultsHeading}</span>
               </h2>
-              <p className="text-sm sm:text-base text-slate-700">
-                <strong className="text-[#0F2A4A]">
-                  {cleanBusinessName(spokenIdea || profile.enterpriseName, businessKindId, language)}
-                </strong>{' '}
-                · {placeLine(profile.district ? localDistrict(profile.district, language) : '', localState(statePolicy.code, statePolicy.name, language))} ·{' '}
-                <span className="tabular-nums font-semibold">
+              <p className="font-display text-2xl sm:text-3xl font-extrabold leading-snug text-balance">
+                {cleanBusinessName(spokenIdea || profile.enterpriseName, businessKindId, language)}
+              </p>
+              <p className="flex flex-wrap items-center gap-2 text-sm sm:text-base">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 border border-white/25 px-3 py-1.5 font-semibold">
+                  <MapPin className="w-4 h-4 shrink-0 text-amber-300" aria-hidden="true" />
+                  {placeLine(profile.district ? localDistrict(profile.district, language) : '', localState(statePolicy.code, statePolicy.name, language))}
+                </span>
+                <span className="inline-flex items-center rounded-full bg-white/12 border border-white/25 px-3 py-1.5 font-semibold tabular-nums">
                   {HOME_MSG.budgetWord[lang3]} {fmtLakhs(totalBudgetLakhs, language).replace(/\.00(?=\s|$)/, '')}
-                </span>{' '}
-                · {scstBoth && profile.category === 'SC' ? 'SC / ST' : localCategory(profile.category, language)}
-                {alsoCategory && alsoCategory !== profile.category ? ` + ${localCategory(alsoCategory, language)}` : ''}
-                {ownerAssumed && (
-                  <>
-                    {' '}
-                    <span className="text-xs font-bold text-[#B45309]">({HOME_MSG.assumedTag[lang3]})</span>
-                  </>
-                )}{' '}
-                ({localOwnership(profile.ownership || 'Proprietorship', language)})
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-white/12 border border-white/25 px-3 py-1.5 font-semibold">
+                  {scstBoth && profile.category === 'SC' ? 'SC / ST' : localCategory(profile.category, language)}
+                  {alsoCategory && alsoCategory !== profile.category ? ` + ${localCategory(alsoCategory, language)}` : ''}
+                  {ownerAssumed && (
+                    <span className="ml-1 text-xs font-bold text-amber-300">({HOME_MSG.assumedTag[lang3]})</span>
+                  )}
+                </span>
+                <span className="inline-flex items-center rounded-full bg-white/12 border border-white/25 px-3 py-1.5 font-semibold">
+                  {localOwnership(profile.ownership || 'Proprietorship', language)}
+                </span>
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => setStep(1)}
-                className="min-h-[44px] px-3.5 py-2 rounded-xl border border-stone-300 bg-[#F8F7F4] hover:bg-stone-100 text-[#0F2A4A] text-xs sm:text-sm font-semibold cursor-pointer"
+                className="min-h-[44px] px-4 py-2 rounded-xl border border-white/40 bg-white/10 hover:bg-white/20 text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors"
               >
+                <RotateCcw className="w-4 h-4" aria-hidden="true" />
                 {copy.startOver}
               </button>
             </div>
@@ -1555,66 +1586,66 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
             </div>
           )}
 
-          {/* 5 High-Contrast, Jargon-Free Cards */}
+          {/* 5 High-Contrast, Jargon-Free Cards: icon, title, one-line metric, summary, then actions and sources */}
           <div className="grid grid-cols-1 gap-4">
             {fiveCards.map((card, idx) => {
               const Icon = card.icon;
               const isSpeaking = speakingCardId === card.id;
               const isDemoHighlighted = demoActive && demoStage === idx + 1;
+              const tone = CARD_TONES[idx % CARD_TONES.length];
 
               return (
                 <article
                   key={card.id}
-                  className={`bg-white rounded-2xl p-5 sm:p-6 border transition-all space-y-3.5 ${
+                  style={{ animationDelay: `${Math.min(idx, 5) * 60}ms` }}
+                  className={`rise-in bg-white rounded-2xl p-5 sm:p-6 border transition-shadow space-y-4 shadow-[0_6px_20px_-14px_rgba(15,42,74,0.35)] ${
                     isDemoHighlighted
                       ? 'border-[#15803D] ring-2 ring-[#15803D]/30 shadow-md'
                       : 'border-stone-200'
                   }`}
                 >
-                  <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
-                    <div className="flex items-start gap-3 min-w-0">
-                      <div className="w-11 h-11 rounded-xl bg-[#F8F7F4] border border-stone-200 text-[#0F2A4A] flex items-center justify-center shrink-0 mt-0.5">
-                        <Icon className="w-5 h-5" aria-hidden="true" />
-                      </div>
-                      <div className="min-w-0 space-y-1">
-                        <h3 className="font-display text-lg sm:text-xl font-bold text-[#0F2A4A]">
-                          {card.title}
-                        </h3>
-                        <p className="text-sm sm:text-base font-bold text-[#15803D] tabular-nums">
-                          {card.highlightMetric}
-                        </p>
-                      </div>
+                  <div className="flex items-start gap-3.5 min-w-0">
+                    <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${tone}`}>
+                      <Icon className="w-6 h-6" aria-hidden="true" />
                     </div>
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        speakCardAloud(
-                          card.id,
-                          `${card.title}. ${card.summary}${card.indicative ? ` ${HOME_MSG.listenNote[lang3]}` : ''}`
-                        )
-                      }
-                      className={`min-h-[48px] px-4 py-2.5 rounded-xl font-bold text-sm inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer transition-colors ${
-                        isSpeaking
-                          ? 'bg-[#B91C1C] text-white'
-                          : 'bg-[#0F2A4A] hover:bg-[#163A63] text-white'
-                      }`}
-                    >
-                      {isSpeaking ? (
-                        <>
-                          <VolumeX className="w-4 h-4 shrink-0" aria-hidden="true" />
-                          <span>{copy.stopAudio}</span>
-                        </>
-                      ) : (
-                        <>
-                          <Volume2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                          <span>{copy.listenCard}</span>
-                        </>
-                      )}
-                    </button>
+                    <div className="min-w-0 space-y-1">
+                      <h3 className="font-display text-xl sm:text-2xl font-bold text-[#0F2A4A] leading-snug">
+                        {card.title}
+                      </h3>
+                      <p className="text-base font-bold text-[#15803D] tabular-nums leading-snug">
+                        {card.highlightMetric}
+                      </p>
+                    </div>
                   </div>
 
-                  <p className="text-base text-[#0F172A] leading-relaxed">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      speakCardAloud(
+                        card.id,
+                        `${card.title}. ${card.summary}${card.indicative ? ` ${HOME_MSG.listenNote[lang3]}` : ''}`
+                      )
+                    }
+                    className={`min-h-[48px] px-5 py-2.5 rounded-full font-bold text-base inline-flex items-center justify-center gap-2 cursor-pointer transition-colors border ${
+                      isSpeaking
+                        ? 'bg-[#B91C1C] border-[#B91C1C] text-white'
+                        : 'bg-emerald-50 border-emerald-300 text-[#14532D] hover:bg-emerald-100'
+                    }`}
+                  >
+                    {isSpeaking ? (
+                      <>
+                        <VolumeX className="w-5 h-5 shrink-0" aria-hidden="true" />
+                        <span>{copy.stopAudio}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Volume2 className="w-5 h-5 shrink-0" aria-hidden="true" />
+                        <span>{copy.listenCard}</span>
+                      </>
+                    )}
+                  </button>
+
+                  <p className="text-base sm:text-lg text-[#0F172A] leading-7">
                     {card.summary}
                   </p>
 
@@ -1640,18 +1671,19 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
                     </div>
                   )}
                   {card.id === 'licences' && pickedKind && (
-                    <p className="text-xs sm:text-sm font-semibold text-slate-600">{HOME_MSG.closestChosen[lang3]}</p>
+                    <p className="text-sm font-semibold text-slate-700">{HOME_MSG.closestChosen[lang3]}</p>
                   )}
 
                   {card.indicative && (
-                    <p className="text-xs sm:text-sm font-semibold text-[#B45309]">
-                      {copy.indicativeNote}
+                    <p className="inline-flex items-start gap-2 rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-sm font-semibold text-amber-900">
+                      <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#B45309]" aria-hidden="true" />
+                      <span>{copy.indicativeNote}</span>
                     </p>
                   )}
 
                   {/* Sources line + More detail link */}
-                  <div className="pt-3 border-t border-stone-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs sm:text-sm">
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-slate-600">
+                  <div className="pt-3 border-t border-stone-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-sm">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-slate-700">
                       <span className="font-semibold text-slate-700">{copy.sourcesLabel}:</span>
                       {card.sources.map((src, sIdx) => (
                         <React.Fragment key={src.url}>
@@ -1663,7 +1695,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
                             className="text-[#0F2A4A] font-semibold underline underline-offset-2 hover:text-[#15803D] inline-flex items-center gap-1 min-h-[44px] px-1"
                           >
                             <span>{src.label}</span>
-                            <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
+                            <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                           </a>
                         </React.Fragment>
                       ))}
@@ -1672,7 +1704,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
                     <button
                       type="button"
                       onClick={() => onOpenDetailModule(card.detailModule)}
-                      className="min-h-[44px] px-2 text-sm font-bold text-[#0F2A4A] hover:text-[#15803D] inline-flex items-center gap-1 self-start sm:self-auto cursor-pointer"
+                      className="min-h-[44px] px-3 rounded-lg text-sm font-bold text-[#0F2A4A] hover:bg-stone-100 inline-flex items-center gap-1 self-start sm:self-auto cursor-pointer transition-colors"
                     >
                       <span>{copy.moreDetail}</span>
                       <ChevronRight className="w-4 h-4" aria-hidden="true" />
@@ -1696,17 +1728,17 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
           {/* Live Advisor Question Box (Interactive + Used Live in 60s Judge Demo Stage 7) */}
           <div
             ref={advisorBoxRef}
-            className={`bg-white rounded-2xl p-5 sm:p-6 border space-y-4 ${
+            className={`rise-in bg-white rounded-2xl p-5 sm:p-6 border space-y-4 shadow-[0_6px_20px_-14px_rgba(15,42,74,0.35)] ${
               demoActive && demoStage >= 5
                 ? 'border-[#15803D] ring-2 ring-[#15803D]/30 shadow-md'
                 : 'border-stone-200'
             }`}
           >
             <div className="space-y-1">
-              <h3 className="font-display text-lg font-bold text-[#0F2A4A]">
+              <h3 className="font-display text-xl font-bold text-[#0F2A4A]">
                 {copy.askQuestionHeading}
               </h3>
-              <p className="text-xs sm:text-sm text-slate-600">
+              <p className="text-sm text-slate-700">
                 {copy.indicativeNote}
               </p>
             </div>
@@ -1723,7 +1755,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
                 value={advisorQuestion}
                 onChange={(e) => setAdvisorQuestion(e.target.value)}
                 placeholder={copy.askQuestionPlaceholder}
-                className="flex-1 min-h-[48px] px-4 rounded-xl border border-stone-300 bg-white text-base text-[#0F172A]"
+                className="flex-1 min-h-[52px] px-4 rounded-xl border border-stone-300 bg-white text-base text-[#0F172A] placeholder:text-slate-500"
               />
               <div className="flex gap-2">
                 <button
@@ -1764,7 +1796,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
             )}
 
             {advisorNotice && (
-              <div className="rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs sm:text-sm text-amber-950">
+              <div className="rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-sm text-amber-950">
                 {advisorNotice}
               </div>
             )}
@@ -1800,8 +1832,9 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
             )}
 
             {/* One-line privacy note */}
-            <p className="text-xs sm:text-sm text-slate-600 font-medium pt-1">
-              {copy.privacyNote}
+            <p className="inline-flex items-center gap-1.5 text-sm text-slate-700 font-medium pt-1">
+              <ShieldCheck className="w-4 h-4 text-[#15803D] shrink-0" aria-hidden="true" />
+              <span>{copy.privacyNote}</span>
             </p>
           </div>
         </div>

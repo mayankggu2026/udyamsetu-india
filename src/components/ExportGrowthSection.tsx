@@ -30,7 +30,7 @@ function SchemeList({ title, lines, language }: { title: string; lines: SchemeLi
     f === 'yes' ? t3(EXPORT_GUIDE_COPY.fitYes, language) : f === 'maybe' ? t3(EXPORT_GUIDE_COPY.fitMaybe, language) : '';
   return (
     <div className="space-y-2">
-      <h4 className="text-sm font-bold text-[#0F2A4A]">{title}</h4>
+      <h4 className="text-base font-bold text-[#0F2A4A]">{title}</h4>
       <ul className="space-y-2.5">
         {lines.map((s) => (
           <li key={s.id} className="rounded-xl border border-stone-200 bg-[#F8F7F4] px-3.5 py-3 space-y-1" data-scheme-id={s.id}>
@@ -75,8 +75,8 @@ function ListenButton({
     <button
       type="button"
       onClick={() => onSpeak(cardId, text)}
-      className={`min-h-[48px] px-4 py-2.5 rounded-xl font-bold text-sm inline-flex items-center justify-center gap-2 cursor-pointer transition-colors ${
-        isSpeaking ? 'bg-[#B91C1C] text-white' : 'bg-[#0F2A4A] hover:bg-[#163A63] text-white'
+      className={`min-h-[48px] px-5 py-2.5 rounded-full border font-bold text-base inline-flex items-center justify-center gap-2 cursor-pointer transition-colors ${
+        isSpeaking ? 'bg-[#B91C1C] border-[#B91C1C] text-white' : 'bg-emerald-50 border-emerald-300 text-[#14532D] hover:bg-emerald-100'
       }`}
     >
       {isSpeaking ? <VolumeX className="w-4 h-4 shrink-0" aria-hidden="true" /> : <Volume2 className="w-4 h-4 shrink-0" aria-hidden="true" />}
@@ -97,24 +97,24 @@ export default function ExportGrowthSection({ kind, language, speakingCardId, on
   return (
     <div className="space-y-4" data-testid="export-growth-section">
       {card && (
-        <details className="group bg-white rounded-2xl border border-stone-200" data-testid="export-card">
+        <details className="group bg-white rounded-2xl border border-stone-200 shadow-[0_6px_20px_-14px_rgba(15,42,74,0.35)] open:border-[#15803D]/50" data-testid="export-card">
           <summary className={summaryClass}>
             <span className="flex items-center gap-3 min-w-0">
-              <span className="w-11 h-11 rounded-xl bg-[#F8F7F4] border border-stone-200 text-[#0F2A4A] flex items-center justify-center shrink-0">
+              <span className="w-11 h-11 rounded-xl bg-teal-50 text-teal-800 flex items-center justify-center shrink-0">
                 <Globe2 className="w-5 h-5" aria-hidden="true" />
               </span>
               <span className="min-w-0">
                 <span className="block font-display text-lg sm:text-xl font-bold text-[#0F2A4A]">{EXPORT_GUIDE_COPY.exportTitle[l]}</span>
-                <span className="block text-sm font-bold text-[#15803D]">{EXPORT_GUIDE_COPY.exportBadge[l]}</span>
+                <span className="block text-base font-bold text-[#15803D]">{EXPORT_GUIDE_COPY.exportBadge[l]}</span>
               </span>
             </span>
-            <ChevronDown className="w-5 h-5 text-[#0F2A4A] shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
+            <span className="w-9 h-9 rounded-full bg-stone-100 flex items-center justify-center shrink-0"><ChevronDown className="w-5 h-5 text-[#0F2A4A] transition-transform group-open:rotate-180" aria-hidden="true" /></span>
           </summary>
           <div className="px-5 pb-5 space-y-4">
             <ListenButton cardId="export-growth" text={card.speech} speakingCardId={speakingCardId} onSpeak={onSpeak} listenLabel={listenLabel} stopLabel={stopLabel} />
             <p className="text-base text-[#0F172A] leading-relaxed">{card.notes}</p>
             <div className="space-y-2">
-              <h4 className="text-sm font-bold text-[#0F2A4A]">{EXPORT_GUIDE_COPY.firstSteps[l]}</h4>
+              <h4 className="text-base font-bold text-[#0F2A4A]">{EXPORT_GUIDE_COPY.firstSteps[l]}</h4>
               <ul className="list-disc pl-5 space-y-1.5 text-sm sm:text-base text-[#0F172A] leading-relaxed">
                 {card.firstSteps.map((s, i) => (
                   <li key={i}>{s}</li>
@@ -122,23 +122,23 @@ export default function ExportGrowthSection({ kind, language, speakingCardId, on
               </ul>
             </div>
             <SchemeList title={EXPORT_GUIDE_COPY.exportSchemes[l]} lines={card.schemes} language={language} />
-            <p className="text-xs sm:text-sm font-semibold text-[#B45309]">{indicative}</p>
+            <p className="text-sm font-semibold text-amber-900">{indicative}</p>
           </div>
         </details>
       )}
 
-      <details className="group bg-white rounded-2xl border border-stone-200" data-testid="start-guide">
+      <details className="group bg-white rounded-2xl border border-stone-200 shadow-[0_6px_20px_-14px_rgba(15,42,74,0.35)] open:border-[#15803D]/50" data-testid="start-guide">
         <summary className={summaryClass}>
           <span className="flex items-center gap-3 min-w-0">
-            <span className="w-11 h-11 rounded-xl bg-[#F8F7F4] border border-stone-200 text-[#0F2A4A] flex items-center justify-center shrink-0">
+            <span className="w-11 h-11 rounded-xl bg-teal-50 text-teal-800 flex items-center justify-center shrink-0">
               <ListChecks className="w-5 h-5" aria-hidden="true" />
             </span>
             <span className="min-w-0">
               <span className="block font-display text-lg sm:text-xl font-bold text-[#0F2A4A]">{EXPORT_GUIDE_COPY.guideTitle[l]}</span>
-              <span className="block text-sm font-bold text-[#15803D]">{EXPORT_GUIDE_COPY.guideBadge[l]}</span>
+              <span className="block text-base font-bold text-[#15803D]">{EXPORT_GUIDE_COPY.guideBadge[l]}</span>
             </span>
           </span>
-          <ChevronDown className="w-5 h-5 text-[#0F2A4A] shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
+          <span className="w-9 h-9 rounded-full bg-stone-100 flex items-center justify-center shrink-0"><ChevronDown className="w-5 h-5 text-[#0F2A4A] transition-transform group-open:rotate-180" aria-hidden="true" /></span>
         </summary>
         <div className="px-5 pb-5 space-y-4">
           <ListenButton cardId="start-guide" text={guide.speech} speakingCardId={speakingCardId} onSpeak={onSpeak} listenLabel={listenLabel} stopLabel={stopLabel} />
@@ -148,7 +148,7 @@ export default function ExportGrowthSection({ kind, language, speakingCardId, on
             ))}
           </ol>
           <SchemeList title={EXPORT_GUIDE_COPY.otherSchemes[l]} lines={guide.schemes} language={language} />
-          <p className="text-xs sm:text-sm font-semibold text-[#B45309]">{indicative}</p>
+          <p className="text-sm font-semibold text-amber-900">{indicative}</p>
         </div>
       </details>
     </div>
