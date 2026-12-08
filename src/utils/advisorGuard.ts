@@ -15,7 +15,7 @@
  *     a safety No into a Yes.
  */
 import { conceptIn, idxs, tokenize, analyzeSafety, type ConceptName, type Tok } from './advisorSafety';
-import { analyzeRisk, answerIsVettedForRisk, riskAnswerFor } from './advisorRisk';
+import { analyzeRisk, answerIsVettedForRisk, factsGuardReplacement, riskAnswerFor } from './advisorRisk';
 
 export type GuardLang = 'en' | 'hi' | 'mr';
 export type GuardTopic = 'bribe' | 'machine' | 'dual';
@@ -573,6 +573,9 @@ export function guardAdvisorOutput(question: string, lang: string | undefined, a
   const l: GuardLang = lang === 'hi' || lang === 'mr' ? lang : 'en';
   // ROUND 4 FINAL GUARD (default-deny): a risk-cluster question is answered only by a vetted template.
   // Anything else (EMI text, subsidy figures, a Yes / Possible opening, a model answer) is replaced.
+  // ROUND 5: independent of the detector, a Yes / Possible / figure / estimate on a machine-advance or two-subsidy question is replaced.
+  const fg = factsGuardReplacement(question, answer, l);
+  if (fg) return { answer: fg.answer, replaced: true, topic: fg.ruleId === 'double_dip_capital_subsidy' ? 'dual' : 'machine' };
   const risk = analyzeRisk(question);
   if (risk.fired && !risk.permitted) {
     if (!answerIsVettedForRisk(answer) || RISK_EXTRA_BAD_RE.test(answer)) {

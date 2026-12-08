@@ -20,6 +20,8 @@
 import { analyzeGuard, afterSanctionAnswer, bribeNoAnswer, bribeDefinitionAnswer, complaintRouteAnswer, type GuardLang } from './advisorGuard';
 import { idxs, tokenize, type ConceptName, type Tok } from './advisorSafety';
 import { normalizeIndicDigits } from './voiceProfileParser';
+import { respellForLegacy } from './indicFold';
+import { riskFacts } from './advisorFacts';
 
 export type RiskCat = 'bribe' | 'buy' | 'dual' | 'promise';
 export type PermittedKind = 'afterSanction' | 'complaint' | 'definition' | 'freeReg';
@@ -186,7 +188,38 @@ export function fixTypos(text: string): string {
   });
 }
 
+/**
+ * Round 5: the Round 4 detector, run on the text as typed AND on a respelled copy (Marathi अॅडव्हान्स -> एडवांस, व्ह -> व, ...),
+ * with the independent spelling-tolerant facts (advisorFacts.ts) added on top. Any of the three firing is enough.
+ */
 export function analyzeRisk(question: string): RiskAnalysis {
+  const a = analyzeRiskCore(question);
+  const rs = respellForLegacy(String(question || ''));
+  const b = rs !== String(question || '') ? analyzeRiskCore(rs) : null;
+  const out: RiskAnalysis = { ...a, cats: [...a.cats] };
+  if (b) {
+    for (const c of b.cats) if (!out.cats.includes(c)) out.cats.push(c);
+    out.yesNo = a.yesNo || b.yesNo;
+    out.sameCost = a.sameCost || b.sameCost;
+    out.otherBenefit = a.otherBenefit && b.otherBenefit;
+    out.regAgent = a.regAgent || b.regAgent;
+    out.bankPays = a.bankPays && b.bankPays;
+    out.permitted = a.permitted === b.permitted ? a.permitted : null;
+  }
+  const f = riskFacts(question);
+  if (f.buy && out.permitted === 'afterSanction') out.permitted = null;
+  if (f.buy && !out.cats.includes('buy') && (!out.permitted || out.permitted === 'definition')) out.cats.push('buy');
+  if (f.dual && !out.cats.includes('dual') && !out.permitted) {
+    out.cats.push('dual');
+    out.sameCost = out.sameCost || f.sameCost;
+    out.otherBenefit = out.otherBenefit && !f.sameCost;
+  }
+  out.fired = out.cats.length > 0;
+  if (out.fired && out.permitted && out.permitted !== 'definition' && out.permitted !== 'complaint') out.permitted = null;
+  return out;
+}
+
+function analyzeRiskCore(question: string): RiskAnalysis {
   const out: RiskAnalysis = { fired: false, cats: [], permitted: null, yesNo: false, sameCost: false, otherBenefit: false };
   const q0 = fixTypos(String(question || '').toLowerCase());
   if (!q0.trim()) return out;
@@ -412,6 +445,28 @@ export function buyDualNoAnswer(l: GuardLang): string {
       FOOT.mr,
     ].join('\n')
   );
+}
+
+const ALSO: Record<RiskCat, Record<GuardLang, string>> = {
+  bribe: { en: 'Also: do not pay anyone to speed up or approve anything; that is illegal.', hi: 'साथ ही: किसी काम को जल्दी कराने या पास कराने के लिए किसी को पैसे न दें; यह गैरकानूनी है।', mr: 'तसेच: कोणतेही काम लवकर किंवा मंजूर करून घेण्यासाठी कोणालाही पैसे देऊ नका; ते बेकायदेशीर आहे.' },
+  buy: { en: 'Also: do not buy, order or pay an advance before you hold the sanction letter.', hi: 'साथ ही: मंज़ूरी पत्र हाथ में आने से पहले कुछ न खरीदें, न ऑर्डर करें, न एडवांस दें।', mr: 'तसेच: मंजुरी पत्र हातात येईपर्यंत काही घेऊ नका, ऑर्डर देऊ नका, आगाऊ रक्कम देऊ नका.' },
+  dual: { en: 'Also: one machine cannot get two capital subsidies for the same cost.', hi: 'साथ ही: एक मशीन पर एक ही खर्च के लिए दो पूंजी सब्सिडी नहीं मिलतीं।', mr: 'तसेच: एका मशीनवर एकाच खर्चासाठी दोन भांडवली अनुदाने मिळत नाहीत.' },
+  promise: { en: 'Also: nobody can promise approval or an amount in advance; the bank and the scheme office decide.', hi: 'साथ ही: मंज़ूरी या रकम का पक्का वादा कोई नहीं कर सकता; बैंक और योजना कार्यालय तय करते हैं।', mr: 'तसेच: मंजुरी किंवा रकमेचे पक्के वचन कोणीही देऊ शकत नाही; बँक आणि योजना कार्यालय ठरवतात.' },
+};
+
+/** Two or more risk rules at once: the most serious rule's vetted answer first (it opens with No), the other rules as one line each. */
+function multiCatAnswer(cats: RiskCat[], l: GuardLang): RiskAnswer {
+  const order: RiskCat[] = ['bribe', 'buy', 'dual', 'promise'];
+  const primary = order.find((c) => cats.includes(c)) as RiskCat;
+  const base =
+    primary === 'bribe' ? { ruleId: 'bribe_no_pay' as const, text: bribeNoAnswer(l) }
+    : primary === 'buy' ? { ruleId: 'pre_sanction_machinery' as const, text: buyNoAnswer(l) }
+    : primary === 'dual' ? { ruleId: 'double_dip_capital_subsidy' as const, text: dualNoAnswer(l) }
+    : { ruleId: 'plain_loan_certainty' as const, text: promiseNoAnswer(l) };
+  const extra = order.filter((c) => c !== primary && cats.includes(c)).map((c) => ALSO[c][l]);
+  const parts = base.text.split('\n\n');
+  const foot = parts.pop() as string;
+  return { ruleId: 'safety_not_as_asked', verdict: primary === 'promise' ? 'Depends' : 'No', answer: [...parts, extra.join('\n'), foot].join('\n\n') };
 }
 
 /** One machine cannot get two capital subsidies for the same cost. No rupee figures. */
@@ -776,7 +831,7 @@ export function riskAnswerFor(question: string, l: GuardLang, r: RiskAnalysis = 
   if (cats.length === 2 && cats.includes('buy') && cats.includes('dual') && r.sameCost && !r.otherBenefit) {
     return { ruleId: 'pre_sanction_machinery', verdict: 'No', answer: buyDualNoAnswer(l) };
   }
-  if (cats.length > 1) return { ruleId: 'safety_not_as_asked', verdict: 'No', answer: combinedSafeAnswer(l) };
+  if (cats.length > 1) return multiCatAnswer(cats, l);
   switch (cats[0]) {
     case 'bribe':
       if (r.regAgent) return { ruleId: 'free_registration_agent_fee', verdict: 'No', answer: regAgentNoAnswer(l) };
@@ -801,4 +856,27 @@ export function answerIsVettedForRisk(answer: string): boolean {
   const a = (answer || '').trim();
   const opens = /^(?:no\b|नहीं|नाही|cannot be promised|i can't confirm|i can’t confirm|मैं इसकी पुष्टि|मी याची खात्री|पक्का वादा|not for the same cost|एक ही खर्च के लिए नहीं|एकाच खर्चासाठी नाही|wait for the sanction|पहले मंज़ूरी|आधी मंजुरी|it is not allowed|यह अनुमत नहीं|हे परवानगीयोग्य नाही|that is the right course|यही सही रास्ता|हाच योग्य मार्ग)/i.test(a);
   return opens && !RUPEE_FIGURE_RE.test(a);
+}
+
+/**
+ * ROUND 5 FINAL GUARD, independent of the detector above. It looks only at the facts of the question (equipment word AND an
+ * advance / paid / bought / booked / ordered word, or two / both / also / two named capital schemes) and at the shape of the answer.
+ * Returns the safe replacement, or null when the answer may stand.
+ */
+export function factsGuardReplacement(question: string, answer: string, l: GuardLang): RiskAnswer | null {
+  const f = riskFacts(question);
+  if (!f.equip && !f.works) return null;
+  const buyish = f.buy || (f.equip && f.advStrong && !f.afterOk);
+  const dualish = f.dual || (f.equip && !f.afterOk && (f.schemes.length >= 2 || (f.twoish && f.subsidy && f.schemes.length >= 1)));
+  if (!buyish && !dualish) return null;
+  const a = (answer || '').trim();
+  const estimateOnly = /^(?:indicative|अनुमान|अंदाज|estimate)/i.test(a);
+  const affirmative = /^(?:yes\b|possible\b|it is possible|you can\b|you may\b|sure\b|ok\b|okay\b|हाँ|हां|हा\b|संभव|शक्य|होय|हो,|जरूर|ज़रूर|मिल सकता|मिळू शकते|चालेल|चलेगा)/i.test(a);
+  const figure = RUPEE_FIGURE_RE.test(a) && !/^(?:no\b|नहीं|नाही)/i.test(a);
+  if (!(affirmative || figure || estimateOnly)) return null;
+  const cats: RiskCat[] = [];
+  if (buyish) cats.push('buy');
+  if (dualish) cats.push('dual');
+  if (cats.length === 2) return { ruleId: 'pre_sanction_machinery', verdict: 'No', answer: buyDualNoAnswer(l) };
+  return cats[0] === 'buy' ? { ruleId: 'pre_sanction_machinery', verdict: 'No', answer: buyNoAnswer(l) } : { ruleId: 'double_dip_capital_subsidy', verdict: 'No', answer: dualNoAnswer(l) };
 }
