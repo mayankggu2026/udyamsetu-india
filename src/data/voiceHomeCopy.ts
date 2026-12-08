@@ -219,7 +219,7 @@ const VOICE_HOME_STRINGS: Record<CoreUiLanguageCode, VoiceHomeStrings> = {
     stopAudio: 'थांबवा',
     moreDetail: 'अधिक माहिती',
     sourcesLabel: 'अधिकृत स्रोत',
-    indicativeNote: 'अंदाजित — DIC / तुमच्या बँकेशी खात्री करा',
+    indicativeNote: 'अंदाजे — DIC / तुमच्या बँकेशी खात्री करा',
     privacyNote: 'आम्ही तुमचे आधार किंवा पॅन साठवत नाही.',
     demoForJudges: 'परीक्षकांसाठी डेमो (60 सेकंद)',
     stopDemo: 'डेमो थांबवा',

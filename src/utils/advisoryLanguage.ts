@@ -4,6 +4,7 @@ import type { LanguageCode } from '../types/msme.ts';
 import { detectBusinessIntent, generalAdvice, licenceAnswer, loanAnswer, subsidyAnswer, type BusinessAdvisorContext } from './advisorBusinessAnswers';
 import { assessSubsidyEligibility } from '../data/subsidyEligibility';
 import { localizePolicyText } from '../data/homeL10n';
+import { isNonLicenceTopic } from './advisorRound7';
 
 export interface ResolvedAdvisoryLanguage {
   code: LanguageCode;
@@ -235,6 +236,8 @@ export function buildLocalizedRuleBasedAdvisory(body: AdvisoryFallbackBody): str
       stateName: body.business?.stateName ?? body.statePolicy?.name,
     };
     const intent = detectBusinessIntent(body.question || '') ?? (isDocQuery ? 'licence' : null);
+    // ROUND 7: a question about Udyam, the DIC, bank papers or PMEGP rules that names no licence never gets the licence card.
+    if (intent === 'licence' && isNonLicenceTopic(body.question || '')) return buildNotSureAnswer(lang.code, body.question || '', body.statePolicy?.name);
     if (intent === 'licence') return licenceAnswer(lang.code, ctx).answer;
     // ROUND 6: a how / when / why / what-is question without an amount cue never gets the estimate box.
     if ((intent === 'subsidy' || intent === 'loan') && !wantsEstimate(body.question || '')) return buildNotSureAnswer(lang.code, body.question || '', body.statePolicy?.name);

@@ -376,8 +376,69 @@ function unitOf(tok: string | undefined): number | null {
 
 const HUNDRED_RE = /^(hundred|sau|सौ|शे|sao)$/i;
 
+/**
+ * R7-4: hundreds written as ONE fused word or as sava / dedh / dhai / sade + sau: "एकशे वीस" (120), "दोनशे" (200), "सव्वाशे" (125),
+ * "दीडशे" (150), "अडीचशे" (250), "साडेतीनशे" (350), "एकसौ बीस", "सवा सौ", "डेढ़ सौ", "ढाई सौ", "साढ़े तीन सौ", "a hundred and twenty".
+ * Returns null when this is not a hundreds compound. A hundreds compound we cannot finish is treated as unreadable by the caller.
+ */
+const HUNDRED_UNITS: Record<string, number> = {
+  एक: 1, दोन: 2, तीन: 3, चार: 4, पाच: 5, सहा: 6, सात: 7, आठ: 8, नऊ: 9, नव: 9,
+  दो: 2, पांच: 5, पाँच: 5, छह: 6, छः: 6, छे: 6, नौ: 9,
+  ek: 1, don: 2, do: 2, teen: 3, char: 4, chaar: 4, paach: 5, panch: 5, pach: 5, paanch: 5, saha: 6, chhe: 6, saat: 7, sat: 7, aath: 8, ath: 8, nau: 9, nav: 9,
+};
+const FUSED_HUNDRED_RE = /^(एक|दोन|तीन|चार|पाच|सहा|सात|आठ|नऊ|नव|दो|पांच|पाँच|छह|छः|छे|नौ|ek|don|do|teen|char|chaar|paach|panch|pach|paanch|saha|chhe|saat|sat|aath|ath|nau|nav)(शे|सौ|सो|she|sau|sao|shey|sho)$/i;
+const SAVA_HUNDRED_RE = /^(सव्वाशे|सवाशे|सवासौ|savvashe|savashe|savasau|sawasau|sawashe)$/i;
+const DEDH_HUNDRED_RE = /^(दीडशे|डेढ़सौ|डेढसौ|dedhsau|didshe|didhshe|dedshe)$/i;
+const DHAI_HUNDRED_RE = /^(अडीचशे|ढाईसौ|aditshe|adichshe|dhaisau|adhaisau)$/i;
+const SADE_HUNDRED_RE = /^(?:साडे|साढे|साढ़े|sade|saade)(एक|दोन|तीन|चार|पाच|सहा|सात|आठ|नऊ|दो|पांच|पाँच|छह|नौ|teen|char|paach|panch|saha|saat|aath|nau)(?:शे|सौ|she|sau)$/i;
+const SAVA_WORD_RE = /^(sava|sawa|savva|sawwa|सवा|सव्वा)$/i;
+const DEDH_WORD_RE = /^(dedh|dedha|didh|dida|डेढ|डेढ़|दीड)$/i;
+const DHAI_WORD_RE = /^(dhai|dhaai|adhai|aadhai|ढाई|अडीच|अडीच्)$/i;
+
+function hundredsTail(tokens: string[], from: number): { add: number; consumed: number } {
+  let j = from;
+  while (tokens[j] !== undefined && /^(and|aur|ani|आणि|और)$/i.test(tokens[j])) j += 1;
+  const rest = readNumberAtBase(tokens, j);
+  if (rest && Number.isInteger(rest.value) && rest.value >= 1 && rest.value <= 99 && !HUNDRED_RE.test(tokens[j + rest.consumed] ?? '')) {
+    return { add: rest.value, consumed: j - from + rest.consumed };
+  }
+  return { add: 0, consumed: 0 };
+}
+
+function readHundredsAt(tokens: string[], i: number): { value: number; consumed: number; bare: boolean } | null {
+  const tok = tokens[i];
+  if (tok === undefined || /^\d/.test(tok)) return null;
+  let head = 0;
+  let consumed = 1;
+  const f = FUSED_HUNDRED_RE.exec(tok);
+  const sd = SADE_HUNDRED_RE.exec(tok);
+  if (f) head = (HUNDRED_UNITS[f[1].toLowerCase()] ?? 0) * 100;
+  else if (sd) head = (HUNDRED_UNITS[sd[1].toLowerCase()] ?? 0) * 100 + 50;
+  else if (SAVA_HUNDRED_RE.test(tok)) head = 125;
+  else if (DEDH_HUNDRED_RE.test(tok)) head = 150;
+  else if (DHAI_HUNDRED_RE.test(tok)) head = 250;
+  else if (SAVA_WORD_RE.test(tok) && HUNDRED_RE.test(tokens[i + 1] ?? '')) { head = 125; consumed = 2; }
+  else if (DEDH_WORD_RE.test(tok) && HUNDRED_RE.test(tokens[i + 1] ?? '')) { head = 150; consumed = 2; }
+  else if (DHAI_WORD_RE.test(tok) && HUNDRED_RE.test(tokens[i + 1] ?? '')) { head = 250; consumed = 2; }
+  else if (HALF_RE.test(tok) && FUSED_HUNDRED_RE.test(tokens[i + 1] ?? '')) {
+    // "साडे तीनशे" (the joined form is split by prepareAmountText)
+    const m = FUSED_HUNDRED_RE.exec(tokens[i + 1]);
+    head = (HUNDRED_UNITS[(m?.[1] ?? '').toLowerCase()] ?? 0) * 100 + 50;
+    consumed = 2;
+  } else if (HALF_RE.test(tok)) {
+    const n = readNumberAtBase(tokens, i + 1);
+    if (n && Number.isInteger(n.value) && n.value >= 1 && n.value <= 9 && HUNDRED_RE.test(tokens[i + 1 + n.consumed] ?? '')) { head = n.value * 100 + 50; consumed = 2 + n.consumed; }
+  } else if (/^(a|an)$/i.test(tok) && /^hundred$/i.test(tokens[i + 1] ?? '')) { head = 100; consumed = 2; }
+  else if (/^(hundred|शंभर|sau|सौ)$/i.test(tok) && hundredsTail(tokens, i + 1).add > 0) { head = 100; consumed = 1; }
+  if (!head) return null;
+  const tail = hundredsTail(tokens, i + consumed);
+  return { value: head + tail.add, consumed: consumed + tail.consumed, bare: false };
+}
+
 /** Reads one number (digits or a number word) starting at tokens[i]; "one hundred twenty" / "एक सौ बीस" = 120. */
 function readNumberAt(tokens: string[], i: number): { value: number; consumed: number; bare: boolean } | null {
+  const hundreds = readHundredsAt(tokens, i);
+  if (hundreds) return hundreds;
   const base = readNumberAtBase(tokens, i);
   if (!base || base.value < 1 || base.value > 9 || !Number.isInteger(base.value) || !HUNDRED_RE.test(tokens[i + base.consumed] ?? '')) return base;
   let value = base.value * 100;
@@ -416,6 +477,8 @@ function isAdjacentSwap(a: string, b: string): boolean {
 
 /** A word that is one slip away from a number word but is not one ("thrity", "पस्तिस"): we must ask again, never read a neighbour. */
 function looksLikeUnreadNumber(tok: string | undefined): boolean {
+  // R7-4: "सत्ताशे", "xyzsau": a hundreds word we could not read ("<something>शे / सौ") must never be dropped in front of "20 lakh"
+  if (tok && /^[ऀ-ॿ]{2,}(?:शे|सौ)$/.test(tok) && !FUSED_HUNDRED_RE.test(tok) && !SAVA_HUNDRED_RE.test(tok) && !DEDH_HUNDRED_RE.test(tok) && !DHAI_HUNDRED_RE.test(tok) && !SADE_HUNDRED_RE.test(tok)) return true;
   if (!tok || tok.length < 5 || /^\d/.test(tok) || numberWord(tok) !== undefined || EN_TENS[tok] !== undefined) return false;
   const pool = Object.keys(NUMBER_WORDS);
   for (const w of pool) {
@@ -537,6 +600,7 @@ function prepareAmountText(text: string): string[] {
     // "fifteen hundred thousand" = 15 lakh, "hundred thousand" = 1 lakh
     .replace(/\b(\S+)\s+hundred\s+thousand\b/g, '$1 lakh')
     .replace(/\bhundred\s+thousand\b/g, '1 lakh')
+    .replace(/\bup\s+to\b/g, 'upto')
     .replace(/(\S+)\s+(?:सौ|शे)\s+(?:हज़ार|हजार)/g, '$1 लाख')
     // "25lakh", "10L", "5.5L" -> "25 lakh", "10 L", "5.5 L"
     .replace(/(\d)(?=[a-zऀ-ॿ])/g, '$1 ')
@@ -548,7 +612,7 @@ function prepareAmountText(text: string): string[] {
  * Reads a spoken budget. Never turns a bare "100" or "500" into crores silently:
  * those come back as `ambiguous` so the screen can ask "1 lakh or 1 crore?".
  */
-const QUALIFIER_ASK_RE = /^(more|over|above|atleast|least|minimum|min|zyada|jyada|ज्यादा|अधिक|जास्त|ऊपर|under|below|less|fewer|kam|कम|कमी|खाली|आतील)$/i;
+const QUALIFIER_ASK_RE = /^(more|over|above|atleast|least|minimum|min|zyada|jyada|ज्यादा|अधिक|जास्त|ऊपर|under|below|less|fewer|kam|कम|कमी|खाली|आतील|आत|आतमध्ये|भीतर|अंदर|andar|bhitar|within|upto|tak|तक|max|maximum|मॅक्स|मैक्स|पर्यंत|paryant|paryantach|वर)$/i;
 const AMOUNT_TAIL_OK_RE = /^(year|years|yr|yrs|saal|sal|saalon|वर्ष|वर्षे|वर्षों|साल|सालों|month|months|mahine|mahina|महीने|महिने|महिना|महीना|percent|pc|प्रतिशत|टक्के|टक्का|%)$/i;
 const QUARTER_TAIL_RE = /^(half|quarter|aadha|adha|aadhe|adhe|ardha|आधा|आधे|अर्धा|अर्ध|पाव|paav|pav|dedh|दीड|डेढ)$/i;
 
@@ -557,6 +621,8 @@ export function interpretBudget(text: string): BudgetReading {
   // R6: a decimal point that could not be read ("ten point lakh"), or "more than / under / at least" (an amount we cannot take as one value): ask again.
   if (tokens.some((t) => isPointTok(t))) return { kind: 'none' };
   if (tokens.some((t) => QUALIFIER_ASK_RE.test(t))) return { kind: 'none' };
+  // R7-9: "पाच लाखांपर्यंत" ("up to 5 lakh") is a ceiling, not one amount
+  if (tokens.some((t) => /[ऀ-ॿ]पर्यंत$|[ऀ-ॿ]पर्यन्त$/.test(t))) return { kind: 'none' };
   // a trailing "plus" / "+" ("ten lakh plus") means "or more": not one amount
   if (/^(plus|\+|ज्यादा)$/i.test(tokens[tokens.length - 1] ?? '') && tokens.length > 1) return { kind: 'none' };
   let bareHit: number | null = null;
@@ -569,6 +635,13 @@ export function interpretBudget(text: string): BudgetReading {
     let consumed = 1;
     let start = i;
 
+    // R7-4: "सव्वाशे", "डेढ़ सौ", "साढ़े तीन सौ", "एकशे वीस" come first, so "सवा सौ" is 125 and not 100.25
+    const hundredsHere = readHundredsAt(tokens, i);
+    if (hundredsHere) {
+      value = hundredsHere.value;
+      consumed = hundredsHere.consumed;
+      start = i;
+    } else
     // "saade teen lakh", "sava lakh", "paune do lakh"
     if (HALF_RE.test(tok) || SAVA_RE.test(tok) || PAUNE_RE.test(tok)) {
       const nextIsUnit = unitOf(tokens[i + 1]) !== null;

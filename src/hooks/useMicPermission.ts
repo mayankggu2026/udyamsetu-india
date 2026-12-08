@@ -47,7 +47,7 @@ const TOAST_COPY_BY_LANG: Record<string, Record<MicToastVariant, MicToastCopy>> 
     denied: {
       title: 'माइक्रोफ़ोन की अनुमति बंद है',
       message:
-        'ब्राउज़र के एड्रेस बार में ताला (Lock) या माइक आइकन दबाकर "Allow" चुनें, फिर नीचे "फिर कोशिश करें" दबाएं।',
+        'ब्राउज़र के एड्रेस बार में ताले या माइक के आइकन को दबाकर माइक की "अनुमति दें" चुनें, फिर "फिर कोशिश करें" दबाएं।',
       actionLabel: 'फिर कोशिश करें',
     },
     'no-microphone': {
@@ -85,7 +85,7 @@ const TOAST_COPY_BY_LANG: Record<string, Record<MicToastVariant, MicToastCopy>> 
     denied: {
       title: 'मायक्रोफोन परवानगी बंद आहे',
       message:
-        'ब्राउझरच्या अ‍ॅड्रेस बारमधील Lock किंवा Mic आयकॉनवर क्लिक करून "Allow" निवडा आणि पुन्हा प्रयत्न करा.',
+        'ब्राउझरच्या अ‍ॅड्रेस बारमधील कुलूप किंवा माइकच्या आयकॉनवर क्लिक करून "परवानगी द्या" निवडा आणि पुन्हा प्रयत्न करा.',
       actionLabel: 'पुन्हा प्रयत्न करा',
     },
     'no-microphone': {

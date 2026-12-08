@@ -17,6 +17,7 @@
  *  4. A final output guard (advisorGuard.guardAdvisorOutput) replaces any other answer (rule engine,
  *     EMI text, Gemini) to a risk question with the same templates.
  */
+import { boughtAlreadyAsk } from './advisorRound7';
 import { analyzeGuard, afterSanctionAnswer, bribeNoAnswer, bribeDefinitionAnswer, complaintRouteAnswer, type GuardLang } from './advisorGuard';
 import { idxs, tokenize, type ConceptName, type Tok } from './advisorSafety';
 import { normalizeIndicDigits } from './voiceProfileParser';
@@ -848,7 +849,7 @@ export interface RiskAnswer {
 export function riskAnswerFor(question: string, l: GuardLang, r: RiskAnalysis = analyzeRisk(question)): RiskAnswer | null {
   if (r.permitted === 'complaint') return { ruleId: 'bribe_complaint_route', verdict: 'Depends', answer: complaintRouteAnswer(l) };
   if (r.permitted === 'definition') return { ruleId: 'bribe_definition', verdict: 'Depends', answer: bribeDefinitionAnswer(l) };
-  if (r.permitted === 'afterSanction') {
+  if (r.permitted === 'afterSanction' && !boughtAlreadyAsk(question)) {
     return r.yesNo
       ? { ruleId: 'machine_after_sanction', verdict: 'Yes', answer: afterSanctionAnswer(l) }
       : { ruleId: 'machine_after_sanction', verdict: 'Depends', answer: afterSanctionInfoAnswer(l) };

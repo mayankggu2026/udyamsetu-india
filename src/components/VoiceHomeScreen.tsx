@@ -97,7 +97,7 @@ import {
   toL3,
 } from '../data/homeL10n';
 import { assessSubsidyEligibility, buildDisplayEconomics } from '../data/subsidyEligibility';
-import { buildSafeAdvisorFallback } from '../utils/advisorRules';
+import { ruleBasedAdvisorAnswer } from '../utils/advisorAnswer';
 import type { BusinessAdvisorContext } from '../utils/advisorBusinessAnswers';
 
 interface VoiceHomeScreenProps {
@@ -480,7 +480,9 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
         }
       } catch {
         window.clearTimeout(timeoutId);
-        const safeFallback = buildSafeAdvisorFallback({
+        // R7-13: when the server is busy (HTTP 429, a shared venue network) or unreachable, the same deterministic rule engine answers on the
+        // device, so a bribe / fraud / pre-sanction question still gets its hard No and never an estimate.
+        const safeFallback = ruleBasedAdvisorAnswer({
           question: q,
           profile: activeProfile,
           statePolicy,
@@ -488,7 +490,10 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
           schemeRules,
           business,
           languageCode: activeLangCode,
-        });
+          languageName: activeLangInfo.englishName,
+          nativeName: activeLangInfo.nativeName,
+          script: activeLangInfo.script,
+        } as Parameters<typeof ruleBasedAdvisorAnswer>[0]);
         setAdvisorAnswer(safeFallback);
         setAdvisorSource('offline-rule-engine');
         setAdvisorNotice(copy.friendlyNetworkError);
