@@ -1132,7 +1132,8 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
             </div>
           </div>
 
-          {spokenIdea && (
+          {/* Step 1 asks for the idea: show an earlier idea there only while the judge demo runs, never a stale one (wrong-language sentence after switching language). */}
+          {spokenIdea && (step > 1 || demoActive) && (
             <div className="max-w-lg mx-auto rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-[#0F2A4A] font-medium">
               “{spokenIdea}”
             </div>
