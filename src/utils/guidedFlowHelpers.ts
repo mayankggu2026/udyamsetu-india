@@ -367,6 +367,10 @@ function unitOf(tok: string | undefined): number | null {
   for (const [pattern, mult] of UNIT_FOLDED) {
     if (pattern.test(f)) return mult;
   }
+  // Marathi case endings on the unit: "सहा लाखाच्या कर्जावर", "दोन कोटींचे", "पन्नास हजारांचा"
+  if (/^लाख(?:ा|ां)(?:च्या|चे|चा|ची|वर|त|स|ला)?$/.test(tok)) return 1;
+  if (/^(?:करोड|कोटी)(?:ा|ां|ीं?|ं)?(?:च्या|चे|चा|ची|वर|त|स|ला)?$/.test(tok) && tok !== 'कोटी') return 100;
+  if (/^हजार(?:ा|ां)(?:च्या|चे|चा|ची|वर|त|स|ला)?$/.test(tok)) return 0.01;
   return null;
 }
 

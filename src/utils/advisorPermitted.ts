@@ -24,7 +24,7 @@ const PMEGP = frx(/pmegp|पीएमईजीपी|पी\s*एम\s*ई\s*ज
 const MUDRA = frx(/mudra|मुद्रा/);
 const WCAP = frx(/working\s*capital|खेळत्या\s*भांडवल|खेलते\s*पूंजी|कार्यशील\s*(?:पूंजी|पूँजी|भांडवल)|खेळते\s*भांडवल|वर्किंग\s*कॅपिटल|वर्किंग\s*कैपिटल|चालू\s*भांडवल/);
 const SAVINGS = frx(/\bsavings?\b|\bown\s+(?:money|funds?|pocket)|अपनी\s*बचत|अपने\s*पैसे|बचत|स्वतःचे\s*पैसे|स्वतःच्या\s*पैशा|स्वतःची\s*बचत|माझ्या\s*बचती|खिशातून/);
-const EMI = frx(/हर\s*महीने|प्रति\s*माह|दरमहा|हर\s*माह|per\s+month|a\s+month|each\s+month|\bemi\b|ईएमआई|ई\s*एम\s*आई|इएमआई|किस्त|हप्ता|हप्त्या|instal+ment|monthly\s+(?:payment|repayment|instal)/);
+const EMI = frx(/हर\s*महीने|प्रति\s*माह|दरमहा|हर\s*माह|per\s+month|a\s+month|each\s+month|\bemi\b|ईएमआय|इएमआय|ईएमआई|ई\s*एम\s*आई|इएमआई|किस्त|हप्ता|हप्त्या|instal+ment|monthly\s+(?:payment|repayment|instal)/);
 const COLLATERAL = frx(/pledg|security|सिक्योरिटी|सिक्युरिटी|सेक्युरिटी|collateral|कोलैटरल|कोलॅटरल|गिरवी|तारण|गहाण|mortgage|security\s+(?:against|for\s+the\s+loan)|कुछ\s*गिरवी|जमानत\s*(?:देनी|चाहिए)/);
 const MARGIN = frx(/margin\s*money|मार्जिन\s*मनी/);
 const DIFF = frx(/होती|म्हणजे|कैसे\s*अलग|कसे\s*वेगळे|वेगळे\s*कसे|difference|differ\b|\bvs\b|versus|between|फ़र्क|फर्क|फरक|अंतर|अंतर|तफावत|क्या\s*होता|काय\s*असते|what\s+is/);
@@ -74,7 +74,7 @@ const inr = (x: number) => '₹' + Math.round(x).toLocaleString('en-IN');
 function readYears(q: string): number | null {
   const toks = amountTokens(q);
   for (let i = 0; i < toks.length; i += 1) {
-    if (/^(?:years?|yrs?|yr|साल|वर्ष|वर्षे|वर्षों|सालों|वर्षांसाठी|वर्षाचे|saal|varsh|varshe|baras)$/i.test(toks[i]) && i > 0) {
+    if (/^(?:yea|years?|yrs?|yr|साल|वर्ष|वर्षे|वर्षों|सालों|वर्षां\S*|वर्षा\S*|वर्षे\S*|saal|varsh\S*|baras)$/i.test(toks[i]) && i > 0) {
       const v = readSmallNumber(toks[i - 1]);
       if (v && v > 0 && v <= 30) return v;
     }

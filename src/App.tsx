@@ -660,7 +660,7 @@ export default function App() {
       <footer className="no-print mt-auto border-t border-stone-200 bg-white py-5 px-4 sm:px-6">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-600">
           <div>
-            UdyamSetu India (उद्यमसेतु) · {FOOTER_TEXT.privacy[toL3(language)]}
+            UdyamSetu India{language === 'en' ? '' : ' (उद्यमसेतु)'} · {FOOTER_TEXT.privacy[toL3(language)]}
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <button

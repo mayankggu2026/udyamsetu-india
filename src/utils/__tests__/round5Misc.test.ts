@@ -98,3 +98,11 @@ describe('R5-16: same-language chips and an OBC chip', () => {
   });
   it('an OBC chip exists', () => expect(OWNER_CHIP_LABELS.obc).toBeTruthy());
 });
+
+describe('R5-5: EMI answers use the amount and the years the person said', () => {
+  it('en 6 lakh / 4 years', () => expect(ask('en', 'what would be the monthly installment on a 6 lakh loan for 4 years')).toMatch(/₹6 lakh over 4 years[\s\S]*₹15,290/));
+  it('hi 6 lakh / 4 saal', () => expect(ask('hi', 'छह लाख के लोन पर चार साल की मासिक किस्त कितनी बनेगी')).toMatch(/₹6 लाख[\s\S]*4 साल[\s\S]*₹15,290/));
+  it('mr 6 lakh / 4 varshe (case endings on lakh / years)', () => expect(ask('mr', 'सहा लाखाच्या कर्जावर चार वर्षांचा मासिक हप्ता किती येईल')).toMatch(/₹6 लाखाच्या[\s\S]*4 वर्षे[\s\S]*₹15,290/));
+  it('mr 12 lakh / 7 years with the "EMI" spelling ईएमआय', () => expect(ask('mr', 'बारा लाखांचे कर्ज सात वर्षांसाठी असेल तर ईएमआय किती होईल')).toMatch(/₹12 लाखाच्या[\s\S]*7 वर्षे/));
+  it('mr "दोन कोटींचे" reads as 2 crore', () => expect(interpretBudget('दोन कोटींचे कर्ज')).toEqual({ kind: 'amount', lakhs: 200 }));
+});
