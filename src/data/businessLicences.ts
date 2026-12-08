@@ -858,7 +858,9 @@ export function detectBusinessKind(rawText: string, sector?: MsmeSector): Busine
   // Animal-side businesses before generic food/retail ("poultry feed" is feed, "dairy" may be farm or processing).
   if (any(CATTLEFEED_DEV, CATTLEFEED_ROM)) return 'cattleFeed';
   if (any(ORGANIC_DEV, ORGANIC_ROM)) return 'organic';
-  if (any(DAIRY_PROCESSING_DEV, DAIRY_PROCESSING_ROM)) return 'food';
+  // R6-17: "dairy farm, selling milk and paneer" is a dairy (the dairy card already carries the FSSAI line for processing); sweets and mawa stay food.
+  const sweetish = any(['मावा', 'खवा', 'श्रीखंड', 'मिठाई', 'आइसक्रीम', 'आईस्क्रीम'], makeRoman('sweets', 'mithai', 'mava', 'khoa', 'shrikhand', 'ice cream', 'icecream'));
+  if (any(DAIRY_PROCESSING_DEV, DAIRY_PROCESSING_ROM) && (sweetish || !any(DAIRY_DEV, DAIRY_ROM))) return 'food';
   if (any(ANIMAL_DEV, ANIMAL_ROM)) return 'animalFarm';
   if (any(DAIRY_DEV, DAIRY_ROM)) return 'dairy';
 

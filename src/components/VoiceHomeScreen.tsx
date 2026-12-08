@@ -1766,7 +1766,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
                   <button
                     type="button"
                     onClick={() => speakCardAloud('advisor-answer', advisorAnswer)}
-                    className="min-h-[36px] px-2.5 rounded-lg border border-stone-300 bg-white text-[#0F2A4A] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                    className="min-h-[44px] min-w-[44px] px-3 rounded-lg border border-stone-300 bg-white text-[#0F2A4A] font-semibold inline-flex items-center justify-center gap-1 cursor-pointer"
                   >
                     {speakingCardId === 'advisor-answer' ? (
                       <VolumeX className="w-3.5 h-3.5 text-[#B91C1C]" aria-hidden="true" />

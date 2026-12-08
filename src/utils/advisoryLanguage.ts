@@ -1,4 +1,5 @@
 import { buildNotSureAnswer, isOnTopicForRuleEngine } from './advisorPlainAnswers';
+import { wantsEstimate } from './advisorRound6';
 import type { LanguageCode } from '../types/msme.ts';
 import { detectBusinessIntent, generalAdvice, licenceAnswer, loanAnswer, subsidyAnswer, type BusinessAdvisorContext } from './advisorBusinessAnswers';
 import { assessSubsidyEligibility } from '../data/subsidyEligibility';
@@ -235,6 +236,8 @@ export function buildLocalizedRuleBasedAdvisory(body: AdvisoryFallbackBody): str
     };
     const intent = detectBusinessIntent(body.question || '') ?? (isDocQuery ? 'licence' : null);
     if (intent === 'licence') return licenceAnswer(lang.code, ctx).answer;
+    // ROUND 6: a how / when / why / what-is question without an amount cue never gets the estimate box.
+    if ((intent === 'subsidy' || intent === 'loan') && !wantsEstimate(body.question || '')) return buildNotSureAnswer(lang.code, body.question || '', body.statePolicy?.name);
     if (intent === 'subsidy') return subsidyAnswer(lang.code, ctx).answer;
     if (intent === 'loan') return loanAnswer(lang.code, ctx).answer;
     return generalAdvice(lang.code, ctx);

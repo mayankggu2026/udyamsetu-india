@@ -231,7 +231,7 @@ const NUMBER_WORDS: Record<string, number> = {
   pachas: 50, pachaas: 50, pannas: 50, pachpan: 55, pachpann: 55, panchavan: 55, saath: 60, sath: 60, sathh: 60, painsath: 65, paisath: 65, pasasht: 65,
   sattar: 70, satar: 70, pachhattar: 75, pachattar: 75, panchattar: 75, pachahattar: 75, assi: 80, eshi: 80, aishi: 80, pachasi: 85, pachyashi: 85, panchyaishi: 85,
   nabbe: 90, navvad: 90, nabbay: 90, panchanve: 95, pachanve: 95, panchyanna: 95, sau: 100, shambhar: 100,
-  dedh: 1.5, dhai: 2.5, adhai: 2.5, deed: 1.5, deedh: 1.5, adich: 2.5, adeech: 2.5, aadha: 0.5, adha: 0.5, ardha: 0.5,
+  dedh: 1.5, deadh: 1.5, dhai: 2.5, paav: 0.25, pav: 0.25, 'पाव': 0.25, don: 2, adhai: 2.5, deed: 1.5, deedh: 1.5, adich: 2.5, adeech: 2.5, aadha: 0.5, adha: 0.5, ardha: 0.5,
   // Marathi / Hindi extras kept from before
   'दीड': 1.5, 'डेढ़': 1.5, 'डेढ': 1.5, 'ढाई': 2.5, 'अडीच': 2.5, 'आधा': 0.5, 'अर्धा': 0.5, 'आधे': 0.5,
 };
@@ -344,17 +344,17 @@ export const SPOKEN_NUMBER_TABLE = { hi: HI_WORDS, mr: MR_WORDS };
 const UNIT_MULTIPLIER_TO_LAKHS: Array<[RegExp, number]> = [
   // 1 arab = 100 crore = 10,000 lakh: far above any project this app can plan, so it is refused later (never read as 1 lakh).
   [/^(arab|arabs|arb|अरब|अब्ज)$/i, 10000],
-  [/^(crore|crores|cr|karod|karor|करोड़|करोड|कोटी|কোটি|கோடி|కోట్లు|కోటి|કરોડ|ಕೋಟಿ|കോടി|ਕਰੋੜ|କୋଟି)$/i, 100],
+  [/^(crore|crores|cr|karod|karor|koti|kote|kotee|करोड़|करोड|कोटी|কোটি|கோடி|కోట్లు|కోటి|કરોડ|ಕೋಟಿ|കോടി|ਕਰੋੜ|କୋଟି)$/i, 100],
   [/^(lakh|lakhs|lac|lacs|laakh|lakh\.|lk|l|लाख|লাখ|লক্ষ|லட்சம்|లక్షలు|లక్ష|લાખ|ಲಕ್ಷ|ലക്ഷം|ਲੱਖ|ଲକ୍ଷ)$/i, 1],
   [/^(thousand|hazar|hazaar|hajar|k|हज़ार|हजार|হাজার|ஆயிரம்|వేలు|હજાર|ಸಾವಿರ|ആയിരം|ਹਜ਼ਾਰ|ହଜାର)$/i, 0.01],
 ];
 
 /** "saade teen lakh" = 3.5 lakh; "sava lakh" = 1.25 lakh; "paune do lakh" = 1.75 lakh. */
-const HALF_RE = /^(sade|saade|saadhe|saadhey|sadhe|sadhey|साढ़े|साढे|साडे|साडेे)$/i;
+const HALF_RE = /^(sade|saade|saadhe|saadhey|sadhe|sadhey|saarhe|sarhe|saade|साढ़े|साढे|साडे|साडेे|साड्ढे|साडढे|साढ्ढे|साड़ढे)$/i;
 const SAVA_RE = /^(sava|sawa|savva|sawwa|सवा|सव्वा)$/i;
-const PAUNE_RE = /^(paune|paune|पौने|पाऊण|पावणे)$/i;
+const PAUNE_RE = /^(paune|poune|pone|paun|pauna|पौने|पोने|पाऊण|पावणे|पावने)$/i;
 const HALF_WORD_RE = /^(half|aadha|adha|aadhe|adhe|ardha|आधा|आधे|अर्धा|अर्ध)$/i;
-const RANGE_RE = /^(to|or|se|ya|से|या|ते|किंवा|ki|kiva|tak|तक|till|until)$/i;
+const RANGE_RE = /^(to|or|se|ya|से|या|ते|किंवा|ki|की|kiva|tak|तक|till|until|maybe|perhaps|shayad|शायद|kadachit|कदाचित|अथवा|वा)$/i;
 const FILLER_RE = /^(aur|and|ani|आणि|और|plus|ke|ka)$/i;
 
 const UNIT_FOLDED: Array<[RegExp, number]> = UNIT_MULTIPLIER_TO_LAKHS.map(([re, m]) => [frx(re), m]);
@@ -368,14 +368,29 @@ function unitOf(tok: string | undefined): number | null {
     if (pattern.test(f)) return mult;
   }
   // Marathi case endings on the unit: "सहा लाखाच्या कर्जावर", "दोन कोटींचे", "पन्नास हजारांचा"
-  if (/^लाख(?:ा|ां)(?:च्या|चे|चा|ची|वर|त|स|ला)?$/.test(tok)) return 1;
-  if (/^(?:करोड|कोटी)(?:ा|ां|ीं?|ं)?(?:च्या|चे|चा|ची|वर|त|स|ला)?$/.test(tok) && tok !== 'कोटी') return 100;
-  if (/^हजार(?:ा|ां)(?:च्या|चे|चा|ची|वर|त|स|ला)?$/.test(tok)) return 0.01;
+  if (/^लाख(?:ा|ां)(?:च्या|चे|चा|ची|वर|त|स|ला|पर्यंत)?$/.test(tok)) return 1;
+  if (/^(?:करोड|कोटी)(?:ा|ां|ीं?|ं)?(?:च्या|चे|चा|ची|वर|त|स|ला|पर्यंत)?$/.test(tok) && tok !== 'कोटी') return 100;
+  if (/^हजार(?:ा|ां)(?:च्या|चे|चा|ची|वर|त|स|ला|पर्यंत)?$/.test(tok)) return 0.01;
   return null;
 }
 
-/** Reads one number (digits or a number word) starting at tokens[i]. */
+const HUNDRED_RE = /^(hundred|sau|सौ|शे|sao)$/i;
+
+/** Reads one number (digits or a number word) starting at tokens[i]; "one hundred twenty" / "एक सौ बीस" = 120. */
 function readNumberAt(tokens: string[], i: number): { value: number; consumed: number; bare: boolean } | null {
+  const base = readNumberAtBase(tokens, i);
+  if (!base || base.value < 1 || base.value > 9 || !Number.isInteger(base.value) || !HUNDRED_RE.test(tokens[i + base.consumed] ?? '')) return base;
+  let value = base.value * 100;
+  let consumed = base.consumed + 1;
+  const rest = readNumberAtBase(tokens, i + consumed);
+  if (rest && Number.isInteger(rest.value) && rest.value >= 1 && rest.value <= 99) {
+    value += rest.value;
+    consumed += rest.consumed;
+  }
+  return { value, consumed, bare: false };
+}
+
+function readNumberAtBase(tokens: string[], i: number): { value: number; consumed: number; bare: boolean } | null {
   const tok = tokens[i];
   if (tok === undefined) return null;
   if (/^\d+(\.\d+)?$/.test(tok)) return { value: Number(tok), consumed: 1, bare: true };
@@ -442,9 +457,75 @@ export type BudgetReading =
   | { kind: 'ambiguous'; said: number; options: number[] }
   | { kind: 'none' };
 
+/** R6: nukta is spelling noise in a number ("साड़े" / "साढ़े" / "साडे", "करोड़" / "करोड"): remove it before reading. */
+function stripNukta(text: string): string {
+  return text
+    .replace(/\u095c/g, '\u0921').replace(/\u095d/g, '\u0922').replace(/\u095b/g, '\u091c').replace(/\u0958/g, '\u0915')
+    .replace(/\u0959/g, '\u0916').replace(/\u095a/g, '\u0917').replace(/\u095e/g, '\u092b').replace(/\u095f/g, '\u092f')
+    .replace(/\u093c/g, '');
+}
+
+const POINT_RE = /^(point|pointt|poin|dot|decimal|दशमलव|दशमलब|पूर्णांक|पॉइंट|पॉईंट|पॉइन्ट|पॉईन्ट|पाइंट|पोइंट|पॉइंट्|poiint|dashamlav|dashmlav|dashmalav)$/i;
+const ZERO_RE = /^(zero|jero|ziro|zeero|शून्य|जीरो|ज़ीरो|जिरो|shunya|shoonya|sifar|सिफर)$/i;
+const isPointTok = (t: string | undefined) => !!t && POINT_RE.test(t);
+
+/** One digit (or a short digit run like "25") spoken after "point": 5, "five", "पाँच", "zero". Null when the token is not a digit. */
+function readDecimalDigits(tok: string | undefined): string | null {
+  if (!tok) return null;
+  if (/^\d{1,3}$/.test(tok)) return tok;
+  if (ZERO_RE.test(tok)) return '0';
+  const v = readSmallNumber(tok);
+  return v !== null && Number.isInteger(v) && v >= 1 && v <= 9 ? String(v) : null;
+}
+
+/** "ten point five" -> "10.5", "point five" -> "0.5", "zero point five" -> "0.5". A "point" that cannot be read stays in the list (the caller asks again). */
+function mergeDecimalPoints(tokens: string[]): string[] {
+  const out = tokens.slice();
+  for (let i = 0; i < out.length; i += 1) {
+    if (!isPointTok(out[i])) continue;
+    // a second point after an amount already merged ("ten point five point two") is never read: the caller asks again
+    if (/^\d+\.\d+$/.test(out[i - 1] ?? '')) continue;
+    let from = i;
+    let intPart: string | null = null;
+    const prev = out[i - 1];
+    const prev2 = out[i - 2];
+    if (prev !== undefined && ZERO_RE.test(prev)) {
+      intPart = '0';
+      from = i - 1;
+    } else if (prev2 !== undefined && EN_TENS[prev2] !== undefined && EN_ONES.indexOf(prev ?? '') >= 1 && EN_ONES.indexOf(prev ?? '') <= 9) {
+      intPart = String(EN_TENS[prev2] + EN_ONES.indexOf(prev ?? ''));
+      from = i - 2;
+    } else if (prev !== undefined && /^\d+$/.test(prev)) {
+      intPart = prev;
+      from = i - 1;
+    } else if (prev !== undefined && (EN_TENS[prev] !== undefined || (numberWord(prev) !== undefined && Number.isInteger(numberWord(prev) as number) && unitOf(prev) === null && !POINT_RE.test(prev)))) {
+      intPart = String(EN_TENS[prev] ?? numberWord(prev));
+      from = i - 1;
+    } else {
+      intPart = '0';
+    }
+    let digits = '';
+    let j = i + 1;
+    while (j < out.length && digits.length < 3) {
+      const d = readDecimalDigits(out[j]);
+      if (d === null) break;
+      digits += d;
+      j += 1;
+    }
+    if (!digits) continue;
+    // "सात पूर्णांक पाच दशांश": the closing tenths word carries no number
+    if (/^(दशांश|दशमांश|tenths?)$/i.test(out[j] ?? '')) j += 1;
+    out.splice(from, j - from, `${intPart}.${digits}`);
+    i = from;
+  }
+  return out;
+}
+
 function prepareAmountText(text: string): string[] {
-  const cleaned = normalizeIndicDigits(text)
+  const cleaned = stripNukta(normalizeIndicDigits(text))
     .toLowerCase()
+    .replace(/\/-/g, ' ')
+    .replace(/(^|\s)\.(\d)/g, (_m, a: string, d: string) => `${a}0.${d}`)
     .replace(/₹|rs\.?|rupees?|rupaye|रुपये|रुपए|रुपया/g, ' ')
     .replace(/(\d),(?=\d)/g, '$1')
     // "thirty-five" -> "thirty five"
@@ -460,15 +541,24 @@ function prepareAmountText(text: string): string[] {
     // "25lakh", "10L", "5.5L" -> "25 lakh", "10 L", "5.5 L"
     .replace(/(\d)(?=[a-zऀ-ॿ])/g, '$1 ')
     .replace(/[?!।,]/g, ' ');
-  return cleaned.split(/\s+/).filter(Boolean);
+  return mergeDecimalPoints(cleaned.split(/\s+/).filter(Boolean));
 }
 
 /**
  * Reads a spoken budget. Never turns a bare "100" or "500" into crores silently:
  * those come back as `ambiguous` so the screen can ask "1 lakh or 1 crore?".
  */
+const QUALIFIER_ASK_RE = /^(more|over|above|atleast|least|minimum|min|zyada|jyada|ज्यादा|अधिक|जास्त|ऊपर|under|below|less|fewer|kam|कम|कमी|खाली|आतील)$/i;
+const AMOUNT_TAIL_OK_RE = /^(year|years|yr|yrs|saal|sal|saalon|वर्ष|वर्षे|वर्षों|साल|सालों|month|months|mahine|mahina|महीने|महिने|महिना|महीना|percent|pc|प्रतिशत|टक्के|टक्का|%)$/i;
+const QUARTER_TAIL_RE = /^(half|quarter|aadha|adha|aadhe|adhe|ardha|आधा|आधे|अर्धा|अर्ध|पाव|paav|pav|dedh|दीड|डेढ)$/i;
+
 export function interpretBudget(text: string): BudgetReading {
   const tokens = prepareAmountText(text);
+  // R6: a decimal point that could not be read ("ten point lakh"), or "more than / under / at least" (an amount we cannot take as one value): ask again.
+  if (tokens.some((t) => isPointTok(t))) return { kind: 'none' };
+  if (tokens.some((t) => QUALIFIER_ASK_RE.test(t))) return { kind: 'none' };
+  // a trailing "plus" / "+" ("ten lakh plus") means "or more": not one amount
+  if (/^(plus|\+|ज्यादा)$/i.test(tokens[tokens.length - 1] ?? '') && tokens.length > 1) return { kind: 'none' };
   let bareHit: number | null = null;
   let bareClear: number | null = null;
   let bareSmallRupees = false;
@@ -524,7 +614,16 @@ export function interpretBudget(text: string): BudgetReading {
     const mult = unitOf(unitTok);
     if (mult !== null) {
       const parts = addSmallerParts(tokens, start + consumed + 1, mult, value * mult);
-      if (RANGE_RE.test(tokens[parts.end] ?? '') && readNumberAt(tokens, parts.end + 1) && unitOf(tokens[parts.end + 1 + (readNumberAt(tokens, parts.end + 1)?.consumed ?? 0)]) !== null) return { kind: 'none' };
+      if (RANGE_RE.test(tokens[parts.end] ?? '') && readNumberAt(tokens, parts.end + 1)) return { kind: 'none' };
+      // R6: "15 lakh 50", "5 lakh and a quarter", "5 lakh maybe 6": a loose number or fraction after the amount is never dropped silently.
+      {
+        let t = parts.end;
+        while (tokens[t] !== undefined && FILLER_RE.test(tokens[t])) t += 1;
+        while (tokens[t] !== undefined && /^(a|an|ek|एक)$/i.test(tokens[t]) && QUARTER_TAIL_RE.test(tokens[t + 1] ?? '')) t += 1;
+        if (QUARTER_TAIL_RE.test(tokens[t] ?? '')) return { kind: 'none' };
+        const loose = readNumberAt(tokens, t);
+        if (loose && !AMOUNT_TAIL_OK_RE.test(tokens[t + loose.consumed] ?? '') && !/^\d+%$/.test(tokens[t] ?? '')) return { kind: 'none' };
+      }
       // Two competing amounts ("10 lakh 5 crore"): never silently keep the first one.
       if (followedByAnotherAmount(tokens, parts.end)) return { kind: 'none' };
       // R5-4: a part we could not read ("चार लाख सत्ताबी हज़ार", "4 lakh and sixty-xyz thousand"): never keep "4 lakh" and drop the rest.

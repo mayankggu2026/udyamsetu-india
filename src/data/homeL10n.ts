@@ -321,14 +321,14 @@ type Msg<T> = Record<L3, T>;
 export const HOME_MSG = {
   skip: { en: 'Skip', hi: 'छोड़ें', mr: 'वगळा' } as Msg<string>,
   skipPlace: {
-    en: 'We need your town or district to show your state’s schemes. Please tap a town below or type the nearest town.',
-    hi: 'आपके राज्य की योजनाएँ दिखाने के लिए हमें आपका शहर या जिला चाहिए। नीचे से शहर चुनें या नज़दीकी शहर लिखें।',
-    mr: 'तुमच्या राज्याच्या योजना दाखवण्यासाठी आम्हाला तुमचे शहर किंवा जिल्हा हवा. खालील शहर निवडा किंवा जवळचे शहर लिहा.',
+    en: 'This step cannot be skipped. We need your town or district to show your state’s schemes. Please tap a town below or type the nearest town.',
+    hi: 'यह चरण छोड़ा नहीं जा सकता। आपके राज्य की योजनाएँ दिखाने के लिए हमें आपका शहर या जिला चाहिए। नीचे से शहर चुनें या नज़दीकी शहर लिखें।',
+    mr: 'ही पायरी वगळता येत नाही. तुमच्या राज्याच्या योजना दाखवण्यासाठी आम्हाला तुमचे शहर किंवा जिल्हा हवा. खालील शहर निवडा किंवा जवळचे शहर लिहा.',
   } as Msg<string>,
   skipBudget: {
-    en: 'We need your budget to work out the loan. Please tap an amount below or type how much you can invest.',
-    hi: 'लोन का अंदाज़ा लगाने के लिए हमें आपका बजट चाहिए। नीचे से रकम चुनें या लिखें कि आप कितना लगा सकते हैं।',
-    mr: 'कर्जाचा अंदाज काढण्यासाठी आम्हाला तुमचे बजेट हवे. खालील रक्कम निवडा किंवा किती गुंतवू शकता ते लिहा.',
+    en: 'This step cannot be skipped. We need your budget to work out the loan. Please tap an amount below or type how much you can invest.',
+    hi: 'यह चरण छोड़ा नहीं जा सकता। लोन का अंदाज़ा लगाने के लिए हमें आपका बजट चाहिए। नीचे से रकम चुनें या लिखें कि आप कितना लगा सकते हैं।',
+    mr: 'ही पायरी वगळता येत नाही. कर्जाचा अंदाज काढण्यासाठी आम्हाला तुमचे बजेट हवे. खालील रक्कम निवडा किंवा किती गुंतवू शकता ते लिहा.',
   } as Msg<string>,
   placeNotFound: {
     en: (x: string) => `We did not find “${x}”. Please say or type the nearest town or district.`,

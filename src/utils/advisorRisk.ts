@@ -192,7 +192,33 @@ export function fixTypos(text: string): string {
  * Round 5: the Round 4 detector, run on the text as typed AND on a respelled copy (Marathi अॅडव्हान्स -> एडवांस, व्ह -> व, ...),
  * with the independent spelling-tolerant facts (advisorFacts.ts) added on top. Any of the three firing is enough.
  */
+/**
+ * R6-8: "गारंटी दो" / "वादा दो" / "शब्द द्या" mean "give me a guarantee": दो is the verb "give" there, never the number two, and
+ * "pay the full amount" at a dealer is a purchase, not a bribe. Rewrites only those fragments so the detector reads the right facts.
+ */
+export function precleanQuestion(question: string): string {
+  return String(question || '').replace(/(गारंटी|गॅरंटी|गारण्टी|ग्यारंटी|वादा|वचन|हमी|खात्री|शब्द|पक्का\s*वादा)\s+(?:दे\s*)?(?:दो|दीजिए|दीजिये|दें|दे)(?![ऀ-ॿ])/g, '$1 मांग');
+}
+
 export function analyzeRisk(question: string): RiskAnalysis {
+  const q0raw = precleanQuestion(question);
+  const out0 = analyzeRiskInner(q0raw);
+  // A payment word and an amount with no person to pay (no officer, agent, gift, commission or speed word) is a purchase or a promise question, not a bribe.
+  const sg = out0.signals || {};
+  if (out0.cats.includes('bribe') && out0.cats.length > 1 && !sg.bribeW && !sg.agentW && !sg.officialW && !sg.giftW && !sg.commissionW && !sg.speedW) {
+    out0.cats = out0.cats.filter((c) => c !== 'bribe');
+  }
+  // R6-8: "I paid the dealer 40 percent advance": the percent is a deposit to a seller, not a commission. With no officer, agent, gift or
+  // commission word the bribe category is dropped and the purchase rule leads.
+  const dealerOnly = /\b(?:dealer|supplier|vendor|seller|shopkeeper|showroom|manufacturer)\b|डीलर|विक्रेत|वेंडर|सप्लायर|पुरवठादार|दुकानदार|शोरूम/i.test(String(question || '')) && !/commission|कमीशन|\bcut\b|दलाली|dalali/i.test(String(question || ''));
+  if (dealerOnly && out0.cats.includes('bribe') && out0.cats.length > 1 && !sg.bribeW && !sg.agentW && !sg.officialW && !sg.giftW && !sg.speedW) {
+    out0.cats = out0.cats.filter((c) => c !== 'bribe');
+  }
+  out0.fired = out0.cats.length > 0;
+  return out0;
+}
+
+function analyzeRiskInner(question: string): RiskAnalysis {
   const a = analyzeRiskCore(question);
   const rs = respellForLegacy(String(question || ''));
   const b = rs !== String(question || '') ? analyzeRiskCore(rs) : null;
@@ -830,13 +856,28 @@ export function riskAnswerFor(question: string, l: GuardLang, r: RiskAnalysis = 
   if (r.permitted === 'freeReg') return freeRegAnswer(normalizeIndicDigits(String(question || '').normalize('NFC').toLowerCase()), l);
   if (!r.fired) return null;
   const cats = r.cats;
+  // R6-8: "I already took one subsidy on this machine, can I take the state one too?" is about stacking, not about buying before sanction.
+  if (cats.length === 2 && cats.includes('buy') && cats.includes('dual') && r.sameCost && !r.otherBenefit && !riskFacts(question).before && /(?:उसी|उसी\s*ही|एक\s*ही|एकाच|त्याच|same|that\s+same)[^?।.]{0,25}(?:भी|सुद्धा|देखील|too|also|again|दोनों|दोन्ही)|(?:भी|सुद्धा|देखील)[^?।.]{0,25}(?:उसी|एक\s*ही|एकाच|त्याच|same)|(?:ले\s*ली|घेतली|taken|claimed)[^?।.]{0,60}(?:उसी|त्याच|same)/i.test(String(question || ''))) {
+    return { ruleId: 'double_dip_capital_subsidy', verdict: 'No', answer: dualNoAnswer(l) };
+  }
   if (cats.length === 2 && cats.includes('buy') && cats.includes('dual') && r.sameCost && !r.otherBenefit) {
     return { ruleId: 'pre_sanction_machinery', verdict: 'No', answer: buyDualNoAnswer(l) };
   }
   if (cats.length > 1) return multiCatAnswer(cats, l);
   switch (cats[0]) {
     case 'bribe':
-      if (r.regAgent) return { ruleId: 'free_registration_agent_fee', verdict: 'No', answer: regAgentNoAnswer(l) };
+      if (r.regAgent) {
+        let ans = regAgentNoAnswer(l);
+        // R6-14: "is there a government fee?" is answered "the fee is Rs 0" first, not with a bare No.
+        const rawq = String(question || '').toLowerCase();
+        if (/\bfees?\b|फीस|फी\b|फ़ीस|शुल्क|लागते|लगती|लगता|charge/.test(rawq) && !/agent|एजेंट|एजंट|cafe|कैफ|कॅफे|csc|सीएससी|दलाल|broker|\d|ढाई|हज़ार|हजार|thousand|माँग|मांग|मागत|मागि|asking|demand|charging|taking|मांगा/.test(rawq)) {
+          ans = ans
+            .replace(/^No\. Do not pay/, 'The government fee is ₹0 for both. Do not pay')
+            .replace(/^नहीं। /, 'सरकारी फ़ीस ₹0 है। ')
+            .replace(/^नाही\. /, 'सरकारी फी ₹0 आहे. ');
+        }
+        return { ruleId: 'free_registration_agent_fee', verdict: l === 'en' ? 'No' : 'No', answer: ans };
+      }
       return { ruleId: 'bribe_no_pay', verdict: 'No', answer: bribeNoAnswer(l) };
     case 'buy':
       return { ruleId: 'pre_sanction_machinery', verdict: 'No', answer: buyNoAnswer(l) };

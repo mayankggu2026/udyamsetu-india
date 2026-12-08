@@ -14,15 +14,15 @@ const EQUIP = frx(
 /** stock and shop fittings: a pre-sanction purchase deserves a caution, but it is not a capital-subsidy machine */
 const STOCK = frx(/\bstock\b|स्टॉक|raw\s*material|कच्चा\s*माल|कच्चे\s*माल|inventory|\brack|रॅक|रैक|furniture|फर्नीचर|फर्निचर|showcase|shelves|ingredients?|माल\b/);
 /** shop-works (contractor, fitting, renovation): treated like equipment for the "start before the loan" question */
-const WORKS = frx(/contractor|ठेकेदार|कंत्राटदार|renovat|नवीनीकरण|नूतनीकरण|दुरुस्ती|मरम्मत|fit[- ]?out|fitting|interior|सजावट|construction|निर्माण|बांधकाम|civil\s+work|shop\s+work/);
+const WORKS = frx(/contractor|ठेकेदार|कंत्राटदार|renovat|नवीनीकरण|नूतनीकरण|दुरुस्ती|मरम्मत|fit[- ]?out|fitting|interior|इंटीरियर|इंटिरियर|इंटेरियर|सजावट|पेंटिंग|painting|flooring|फ्लोरिंग|shed\b|शेड|construction|निर्माण|बांधकाम|civil\s+work|shop\s+work/);
 
 // ---- advance / paid / bought / booked / ordered / imported -------------------------------------------------------
 const ADV_STRONG = frx(
-  /advance|अॅडव्हान्स|एडवांस|आगाऊ|अग्रिम|\btoken\b|टोकन|booking|बुकिंग|\bbook(?:ed)?\b|बुक\s*(?:कर|केल|कि)|\bbought\b|\bpaid\b|\bordered\b|\bimport(?:ed)?\b|आयात|पैसे\s*(?:दे|दि|भर|चुका)|पैशे\s*(?:दि|भर)|रक्कम\s*(?:दिल|भरल|दिल)|भुगतान\s*(?:कर|हो)|पेमेंट\s*(?:कर|केल|हो)|दिला\s*आहे|दिले\s*आहेत|दिले\s*आहे|दिली\s*आहे|दिया\s*है|दिए\s*हैं|दे\s*दिया|दे\s*दिए|दे\s*दी|भर\s*दिया|भरले|भरला|खरीद\s*ली|खरीद\s*लिया|खरीदा|खरेदी\s*केल|घेतल|ले\s*ली\b|ले\s*लिया|ले\s*लिय|मंगवा\s*लिया|मंगवाया|मागवल|मंगा\s*लिया|नकद\s*(?:दि|कर)|रोख\s*(?:दि|भर)|cash\s*(?:me|mein)\s*(?:de|di)|paid\s+in\s+cash/,
+  /advance|अॅडव्हान्स|एडवांस|आगाऊ|अग्रिम|\btoken\b|टोकन|booking|बुकिंग|\bbook(?:ed)?\b|बुक\s*(?:कर|केल|कि)|\bbought\b|\bpaid\b|\bordered\b|\bimport(?:ed)?\b|आयात|पैस[ेा]\s*(?:दे|दि|भर|चुका)|पैशे\s*(?:दि|भर)|रक्कम\s*(?:दिल|भरल|दिल)|भुगतान\s*(?:कर|हो)|पेमेंट\s*(?:कर|केल|हो)|दिला\s*आहे|दिले\s*आहेत|दिले\s*आहे|दिली\s*आहे|दिया\s*है|दिए\s*हैं|दे\s*दिया|दे\s*दिए|दे\s*दी|भर\s*दिया|भरले|भरला|खरीद\s*ली|खरीद\s*लिया|खरीदा|खरेदी\s*केल|घेतल|ले\s*ली\b|ले\s*लिया|ले\s*लिय|मंगवा\s*लिया|मंगवाया|मागवल|मंगा\s*लिया|\bpay(?:ing)?\s+(?:the\s+)?(?:full|whole|entire|total|balance|half|\d+\s*(?:%|percent))\s*(?:amount|payment|price|cost)?|पूरा\s*पैस[ेा]|पूर्ण\s*रक्कम|पूर्ण\s*पैस|नकद\s*(?:दि|कर)|रोख\s*(?:दि|भर)|cash\s*(?:me|mein)\s*(?:de|di)|paid\s+in\s+cash/,
 );
 /** weak forms: only a risk when "before the sanction" is also said or implied */
 const ADV_WEAK = frx(
-  /\bbuy|\bbuying|\bpurchas|\border\b|\bordering|\binstall|\bstart(?:s|ing)?\s+(?:\w+\s+){0,3}?(?:work|renovat|fit|construction)|खरीद|खरिद|खरेदी|घेऊ|घेणार|घेण|ले\s*लू|ले\s*लूं|लेना|लेने|मंगव|मंगा|मागव|आणा|आणायच|लगव|बसव|बुक|शुरू|सुरू|सुरुवात|काम\s*शुरू|काम\s*सुरू|delivery|डिलिव/,
+  /\bdone\b|\bbe\s+(?:built|made|finished|completed)\b|\bbuy|\bbuying|\bpurchas|\border\b|\bordering|\binstall|\bstart(?:s|ing)?\s+(?:\w+\s+){0,3}?(?:work|renovat|fit|construction)|खरीद|खरिद|खरेदी|घेऊ|घेणार|घेण|ले\s*लू|ले\s*लूं|लेना|लेने|मंगव|मंगा|मागव|आणा|आणायच|लगव|बसव|बुक|शुरू|सुरू|सुरुवात|काम\s*शुरू|काम\s*सुरू|delivery|डिलिव/,
 );
 // ---- "before the bank says yes" ----------------------------------------------------------------------------------
 const BEFORE = frx(
@@ -75,6 +75,15 @@ export interface RiskFacts {
   sameCost: boolean;
 }
 
+/** R6-7: "interior and furniture first, loan sanctioned after" / "renovation already started, loan next month": shop works before the sanction. */
+const FIRSTISH = frx(/\bfirst\b|\bbefore\b|\balready\b|\bstarted\b|\bbegun\b|\bgot\s+started|\bstart\s+now|\bgo\s+ahead|पहले|पहिले|आधी\b|आधीच|अगोदर|शुरू\s*कर\s*(?:दिया|दी|लिया)|शुरू\s*हो\s*(?:गया|चुका)|सुरू\s*(?:केले|केलं|झाले|झालं|आहे)|चालू\s*(?:केले|केलं|झाले|है)/);
+const LOANREF = frx(/\bloan|\bsanction|\bapprov|कर्ज|लोन|मंजूर|मंजुर|मंजुरी|मंजूरी/);
+const LATER_AFTER_LOAN = frx(/(?:loan|sanction\w*|approv\w*|कर्ज|लोन|मंजूर\w*|मंजुर\w*)\s+(?:\w+\s+){0,4}?(?:later|after|afterwards|next|बाद|नंतर|पुढच्या|अगले|अगली)|\b(?:later|afterwards|next\s+month|next\s+week)\b|बाद\s*में|नंतर|पुढच्या\s*महिन्य|अगले\s*महीने/);
+function worksFirstLoanLater(t: string, works: boolean, equip: boolean, info: boolean): boolean {
+  if (!works || equip || info) return false;
+  return FIRSTISH.test(t) && LOANREF.test(t) && LATER_AFTER_LOAN.test(t);
+}
+
 export function riskFacts(question: string): RiskFacts {
   const t = foldIndic(normalizeIndicDigits(String(question || '')));
   const equip = EQUIP.test(t);
@@ -92,7 +101,7 @@ export function riskFacts(question: string): RiskFacts {
   const capitalSchemes = schemes.length;
   const buy = !afterOk && ((equip && advStrong) || (equip && advWeak && before && !info));
   /** stock / shop works bought or started before the sanction: a caution, not a "No" (nothing here is a capital-subsidy machine) */
-  const caution = !afterOk && !equip && (stock || works) && ((advStrong && before) || (advWeak && before && !info));
+  const caution = (!afterOk && !equip && (stock || works) && ((advStrong && before) || (advWeak && before && !info))) || worksFirstLoanLater(t, stock || works, equip, info);
   const dual =
     !afterOk &&
     equip &&

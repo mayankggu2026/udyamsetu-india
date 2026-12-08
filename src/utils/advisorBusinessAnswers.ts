@@ -13,6 +13,7 @@ import { BUSINESS_KINDS, pickLang3, type BusinessKindId } from '../data/business
 import { ELIGIBILITY_TEXT, UNRECOGNISED_TEXT, aboveLimitText, assessSubsidyEligibility, pmegpCeilingFor, pmegpCeilingNote, type SubsidyEligibility } from '../data/subsidyEligibility';
 import { fmtLakhs, fmtRupees, localState, toL3 } from '../data/homeL10n';
 import { tokenize } from './advisorSafety';
+import { wantsEstimate } from './advisorRound6';
 
 export type AdvLang = 'en' | 'hi' | 'mr';
 
@@ -579,6 +580,8 @@ export function evaluateBusinessAnswer(opts: { question: string; lang: AdvLang; 
   if (!business) return null;
   const intent = detectBusinessIntent(question);
   if (intent === 'licence') return licenceAnswer(lang, business);
+  // ROUND 6: a definition / how / why question without an amount cue never gets the subsidy or loan estimate box.
+  if ((intent === 'subsidy' || intent === 'loan') && !wantsEstimate(question)) return null;
   if (intent === 'subsidy') return subsidyAnswer(lang, business);
   if (intent === 'loan') return loanAnswer(lang, business);
   return null;

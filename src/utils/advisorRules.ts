@@ -6,6 +6,7 @@ import {
   toRuleLang,
   LOCALIZED_FOOTER,
 } from '../data/advisorRuleTranslations';
+import { euphemismBribeAnswer, processAnswerFor } from './advisorRound6';
 import { normalizeIndicDigits } from './voiceProfileParser';
 import { localizePolicyText } from '../data/homeL10n';
 import { analyzeSafety } from './advisorSafety';
@@ -154,6 +155,9 @@ export function evaluateAdvisorRuleOverride(ctx: AdvisorRuleContext): AdvisorRul
   // two subsidies, promises) is answered ONLY from the fixed vetted templates, never from the subsidy / loan engine.
   // ROUND 5: precise permitted intents (EMI, collateral, PMEGP + Mudra on different costs, own savings for working capital, ...) come first.
   // The classifier switches itself off on any bribe / agent / advance / two-subsidy word, so it can never take a prohibited question.
+  // ROUND 6: "a little something for the babu" (no word "bribe") gets the hard No before anything else can read it as a subsidy question.
+  const euph = euphemismBribeAnswer(q, gl);
+  if (euph) return { matched: true, ruleId: euph.ruleId, verdict: euph.verdict, answer: normalizeIndicDigits(euph.answer) };
   const permitted = permittedAnswerFor(q, gl, ctx.profile as any);
   if (permitted) return { matched: true, ruleId: permitted.ruleId, verdict: permitted.verdict, answer: normalizeIndicDigits(permitted.answer) };
   const risk = analyzeRisk(q);
@@ -174,6 +178,9 @@ export function evaluateAdvisorRuleOverride(ctx: AdvisorRuleContext): AdvisorRul
     const c = cautionAnswerFor(gl, { stock: cf.stock, works: cf.works });
     return { matched: true, ruleId: c.ruleId, verdict: c.verdict, answer: normalizeIndicDigits(c.answer) };
   }
+  // ROUND 6: PMEGP steps / which bank, Udyam basics, bank papers, EMI meaning and other ordinary questions get a real answer.
+  const proc = processAnswerFor(q, gl);
+  if (proc && !risk.fired) return { matched: true, ruleId: proc.ruleId, verdict: proc.verdict, answer: normalizeIndicDigits(proc.answer) };
   let match = evaluateAdvisorRuleOverrideInner(ctx);
   // "the bank pays the vendor directly" is how financing works after sanction; the old inner rule must not turn it into a No.
   if (match.matched && risk.bankPays && !risk.fired && match.ruleId === 'pre_sanction_machinery') match = { matched: false };
