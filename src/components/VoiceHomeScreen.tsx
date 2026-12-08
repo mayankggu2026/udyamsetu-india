@@ -83,6 +83,7 @@ import {
   UNSURE_RE,
 } from '../utils/guidedFlowHelpers';
 import { buildCardTexts } from '../data/homeCards';
+import ExportGrowthSection from './ExportGrowthSection';
 import {
   fmtLakhs,
   HOME_MSG,
@@ -1675,6 +1676,16 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
               );
             })}
           </div>
+
+          {/* Export and growth (only where export is realistic) and How to start (every business). Collapsed by default. */}
+          <ExportGrowthSection
+            kind={businessKindId}
+            language={language}
+            speakingCardId={speakingCardId}
+            onSpeak={speakCardAloud}
+            listenLabel={copy.listenCard}
+            stopLabel={copy.stopAudio}
+          />
 
           {/* Live Advisor Question Box (Interactive + Used Live in 60s Judge Demo Stage 7) */}
           <div

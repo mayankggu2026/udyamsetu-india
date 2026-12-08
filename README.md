@@ -22,6 +22,8 @@ The app then shows **5 plain-language cards**, each with a Listen button that re
 4. A bank-ready project report and loan estimate
 5. The nearest District Industries Centre
 
+Below the cards, two collapsed sections add a **How to start** step-by-step guide (every business) and an **Export and growth** card (only for businesses where export is realistic, such as food, handloom, jewellery or IT services). Both have a Listen button, official links and an "Indicative, confirm with DIC/DGFT" line. They are written in English, Hindi and Marathi; the other 8 languages see them in English for now. Schemes that have ended are never shown, and schemes whose status is not confirmed say only "ask your DIC".
+
 The user can then ask follow-up questions by voice and hear the answers.
 
 Built to be safe with real users:
