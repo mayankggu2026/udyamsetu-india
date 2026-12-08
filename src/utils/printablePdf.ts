@@ -316,9 +316,34 @@ export function buildPrintableA4Html(payload: PrintableDocumentPayload): string 
 </html>`;
 }
 
+/**
+ * Opens the document in its own tab and prints from there. This is far more reliable than a hidden
+ * frame, which many phone and desktop browsers refuse to print. Returns false if the tab was blocked.
+ */
+function openAndPrintInTab(html: string): boolean {
+  try {
+    const autoPrint =
+      '<script>window.addEventListener("load",function(){setTimeout(function(){try{window.focus();window.print();}catch(e){}},400);});<\/script>';
+    const withPrint = html.includes('</body>') ? html.replace('</body>', `${autoPrint}</body>`) : html + autoPrint;
+    const blob = new Blob([withPrint], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const win = window.open(url, '_blank');
+    if (!win) {
+      URL.revokeObjectURL(url);
+      return false;
+    }
+    setTimeout(() => URL.revokeObjectURL(url), 120000);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function printA4HtmlDocument(payload: PrintableDocumentPayload): void {
   if (typeof document === 'undefined') return;
   const html = buildPrintableA4Html(payload);
+
+  if (openAndPrintInTab(html)) return;
 
   const iframe = document.createElement('iframe');
   iframe.setAttribute('aria-hidden', 'true');
