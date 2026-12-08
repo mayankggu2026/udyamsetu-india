@@ -245,7 +245,8 @@ export function licenceAnswer(l: AdvLang, ctx: BusinessAdvisorContext): Business
   return {
     ruleId: 'business_licence',
     answer: lines(
-      ctx.kind === 'unknown' ? null : `${label}:`,
+      // R5-14: the licence text of some kinds already starts with the label ("Food business: FSSAI ..."); say it once
+      ctx.kind === 'unknown' || pickLang3(kind.licences, l).startsWith(`${label}:`) ? null : `${label}:`,
       pickLang3(kind.licences, l),
       gstSentence(l, ctx),
       T(

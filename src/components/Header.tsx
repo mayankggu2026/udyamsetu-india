@@ -220,9 +220,11 @@ export const Header: React.FC<HeaderProps> = ({
             <span className="font-display text-base sm:text-lg font-bold tracking-tight text-[#0F2A4A] truncate">
               UdyamSetu
             </span>
-            <span className="hidden sm:inline text-xs font-medium text-slate-500">
-              उद्यमसेतु
-            </span>
+            {language !== 'en' && (
+              <span className="hidden sm:inline text-xs font-medium text-slate-500">
+                उद्यमसेतु
+              </span>
+            )}
           </button>
         </div>
 

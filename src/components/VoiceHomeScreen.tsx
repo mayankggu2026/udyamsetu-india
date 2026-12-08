@@ -129,7 +129,7 @@ const QUICK_BUDGETS = [10, 20, 25, 40, 50];
 const STEP_DEBOUNCE_MS = 600;
 
 const QUICK_OWNERS: Array<{
-  key: 'woman' | 'general' | 'scst' | 'shg' | 'company';
+  key: 'woman' | 'general' | 'scst' | 'obc' | 'shg' | 'company';
   label: string;
   category: ApplicantCategory;
   ownership: EnterpriseOwnership;
@@ -137,6 +137,7 @@ const QUICK_OWNERS: Array<{
   { key: 'woman', label: 'Woman Entrepreneur', category: 'Women-Owned (>=51%)', ownership: 'Proprietorship' },
   { key: 'general', label: 'General (Individual)', category: 'General', ownership: 'Proprietorship' },
   { key: 'scst', label: 'SC / ST Entrepreneur', category: 'SC', ownership: 'Proprietorship' },
+  { key: 'obc', label: 'OBC Entrepreneur', category: 'OBC', ownership: 'Proprietorship' },
   { key: 'shg', label: 'SHG / FPO / Women Group', category: 'SHG / FPO / Cooperative', ownership: 'SHG / FPO / Cooperative' },
   { key: 'company', label: 'Private Limited / LLP', category: 'General', ownership: 'Private Limited Company' },
 ];
@@ -166,6 +167,7 @@ interface JourneySnapshot {
   budgetAnswered: boolean;
   ownerAssumed: boolean;
   scstBoth: boolean;
+  alsoCategory: EnterpriseProfile['category'] | null;
   pickedKind: BusinessKindId | null;
 }
 function readJourneySnapshot(): JourneySnapshot | null {
@@ -182,6 +184,7 @@ function readJourneySnapshot(): JourneySnapshot | null {
       budgetAnswered: Boolean(v.budgetAnswered),
       ownerAssumed: Boolean(v.ownerAssumed),
       scstBoth: Boolean(v.scstBoth),
+      alsoCategory: (v.alsoCategory as EnterpriseProfile['category'] | null) ?? null,
       pickedKind: (v.pickedKind as BusinessKindId | null) ?? null,
     };
   } catch {
@@ -234,6 +237,8 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
   const [ownerAssumed, setOwnerAssumed] = useState<boolean>(saved?.ownerAssumed ?? false);
   // "SC / ST" was said or tapped: the subsidy rules treat both the same, so we show both names.
   const [scstBoth, setScstBoth] = useState<boolean>(saved?.scstBoth ?? false);
+  // "woman and also SC": the second category is noted beside the first (R5-15)
+  const [alsoCategory, setAlsoCategory] = useState<EnterpriseProfile['category'] | null>(saved?.alsoCategory ?? null);
   const [pickedKind, setPickedKind] = useState<BusinessKindId | null>(saved?.pickedKind ?? null);
 
   useEffect(() => {
@@ -244,9 +249,10 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
       budgetAnswered,
       ownerAssumed,
       scstBoth,
+      alsoCategory,
       pickedKind,
     });
-  }, [step, spokenIdea, placeAnswered, budgetAnswered, ownerAssumed, scstBoth, pickedKind]);
+  }, [step, spokenIdea, placeAnswered, budgetAnswered, ownerAssumed, scstBoth, alsoCategory, pickedKind]);
 
   // Browser Back / Forward moves between steps instead of leaving a blank screen.
   useEffect(() => {
@@ -538,6 +544,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
         setBudgetAnswered(false);
         setOwnerAssumed(false);
         setScstBoth(false);
+        setAlsoCategory(null);
         setPickedKind(null);
         setSpokenIdea(text);
         // Use the business the person named to pick the sector (drives subsidies and licences).
@@ -656,6 +663,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
 
       if (currentStep === 4) {
         const owner = parseOwnerAnswer(text);
+        setAlsoCategory(null);
         if (owner.kind === 'unknown') {
           const msg = HOME_MSG.ownerNotFound[lang3](placeWordForMessage(text));
           setVoiceError(msg);
@@ -667,6 +675,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
           if (owner.ownership) nextProfile.ownership = owner.ownership;
           setOwnerAssumed(false);
           setScstBoth(Boolean(owner.scstBoth));
+          setAlsoCategory(owner.also ?? null);
         } else if (owner.kind === 'general') {
           nextProfile.category = 'General';
           setOwnerAssumed(false);
@@ -1070,7 +1079,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
               <span className="font-display text-xl sm:text-2xl font-extrabold tracking-tight">
                 UdyamSetu India
               </span>
-              <span className="text-sm font-semibold text-slate-500">उद्यमसेतु</span>
+              {language !== 'en' && <span className="text-sm font-semibold text-slate-500">उद्यमसेतु</span>}
             </div>
             <p className="hidden sm:block text-sm font-medium text-slate-700 max-w-2xl mx-auto text-balance">
               {topHero.headline}
@@ -1393,6 +1402,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
                     });
                     setOwnerAssumed(false);
                     setScstBoth(owner.key === 'scst');
+                    setAlsoCategory(null);
                     setVoiceError(null);
                     advanceTo(5);
                   }}
@@ -1501,6 +1511,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
                   {HOME_MSG.budgetWord[lang3]} {fmtLakhs(totalBudgetLakhs, language).replace(/\.00(?=\s|$)/, '')}
                 </span>{' '}
                 · {scstBoth && profile.category === 'SC' ? 'SC / ST' : localCategory(profile.category, language)}
+                {alsoCategory && alsoCategory !== profile.category ? ` + ${localCategory(alsoCategory, language)}` : ''}
                 {ownerAssumed && (
                   <>
                     {' '}

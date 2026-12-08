@@ -642,7 +642,7 @@ export function placeWordForMessage(text: string): string {
 // ---------------------------------------------------------------------------
 
 export type OwnerAnswer =
-  | { kind: 'matched'; category: EnterpriseProfile['category']; ownership?: EnterpriseProfile['ownership']; /** Said "SC/ST": both groups get the same special-category treatment; show both names. */ scstBoth?: boolean }
+  | { kind: 'matched'; category: EnterpriseProfile['category']; ownership?: EnterpriseProfile['ownership']; /** Said "SC/ST": both groups get the same special-category treatment; show both names. */ scstBoth?: boolean; /** "woman and also SC": the second category the person named, noted beside the first */ also?: EnterpriseProfile['category'] }
   | { kind: 'general' }
   | { kind: 'unsure' }
   | { kind: 'unknown' };
@@ -655,7 +655,11 @@ export function parseOwnerAnswer(rawText: string): OwnerAnswer {
   const text = normalizeIndicDigits(rawText).toLowerCase();
   if (UNSURE_RE.test(text)) return { kind: 'unsure' };
   if (/woman|women|female|lady|ladies|ladki|mahila|mahill?a|aurat|stri\b|bai\b|biwi|bibi|patni|wife|bayko|baiko|mulgi|बीवी|पत्नी|बायको|महिला|औरत|स्त्री|महिळ|স্ত্রী|মহিলা|নারী|மகளிர்|பெண்|మహిళ|મહિલા|ಮಹಿಳ|വനിത|സ്ത്രീ|ਮਹਿਲਾ|ਔਰਤ|ମହିଳା/i.test(text)) {
-    return { kind: 'matched', category: 'Women-Owned (>=51%)' };
+    const sc = /\bsc\b|scheduled\s*caste|अनुसूचित\s*जाती|अनुसूचित\s*जाति/.test(text);
+    const st = /\bst\b|tribal|adivasi|scheduled\s*tribe|आदिवासी|अनुसूचित\s*जमात/.test(text);
+    const obc = /\bobc\b|other\s*backward|backward\s*class|ओबीसी|इतर\s*मागास|पिछड़ा|पिछडा/.test(text);
+    const also: EnterpriseProfile['category'] | undefined = sc ? 'SC' : st ? 'ST' : obc ? 'OBC' : undefined;
+    return { kind: 'matched', category: 'Women-Owned (>=51%)', ...(also ? { also } : {}) };
   }
   if (/shg|fpo|group|samuh|samooh|bachat|sahkari|sahakari|coop|समूह|बचत|गट|सहकारी|सहकार/i.test(text)) {
     return { kind: 'matched', category: 'SHG / FPO / Cooperative', ownership: 'SHG / FPO / Cooperative' };
@@ -692,9 +696,29 @@ export function parseOwnerAnswer(rawText: string): OwnerAnswer {
 // ---------------------------------------------------------------------------
 
 /** Nothing readable was said or typed: only punctuation or symbols. */
+const NON_IDEA = new Set([
+  'ok', 'okay', 'k', 'kk', 'hmm', 'hm', 'hmmm', 'umm', 'um', 'uh', 'uhh', 'err', 'ah', 'aah', 'oh', 'yes', 'yeah', 'yep', 'no', 'nope', 'nothing', 'none', 'idk', 'test', 'testing', 'hello', 'hi', 'hey', 'haan', 'han', 'nahi', 'nahin', 'thik', 'theek', 'achha', 'accha', 'acha', 'pata', 'nai', 'hai', 'hain', 'kuch', 'kuchh', 'ji', 'sir', 'tha',
+  'ठीक', 'हाँ', 'हां', 'हम्म', 'हम', 'अच्छा', 'पता', 'नहीं', 'नही', 'कुछ', 'होय', 'हो', 'नाही', 'बरं', 'बर', 'ठिक', 'हॅलो', 'हेलो', 'नमस्ते', 'नमस्कार', 'है', 'हैं', 'जी', 'आहे', 'ना',
+]);
+const MONEY_ONLY = new Set(['rupee', 'rupees', 'rupaye', 'rupay', 'rs', 'inr', 'lakh', 'lakhs', 'lac', 'crore', 'crores', 'hazar', 'hajar', 'thousand', 'hundred', 'sau', 'रुपये', 'रुपए', 'रुपया', 'रूपये', 'लाख', 'करोड़', 'करोड', 'हज़ार', 'हजार', 'सौ', 'रु', 'रू']);
+/** words that spell a number: "one hundred", "do sau", "पाँच हज़ार" */
+function isNumberishToken(tok: string): boolean {
+  return !!numberWord(tok) || /^\d+$/.test(tok) || (readSmallNumber(tok) ?? 0) > 0;
+}
 export function isEmptyIdea(text: string): boolean {
   // Round 4 (R4-17): a bare number ("12", "5", "0") is not a business idea either.
-  return !/\p{L}/u.test(text || '');
+  const raw = String(text || '');
+  if (!/\p{L}/u.test(raw)) return true;
+  // Round 5 (R5-13): "ok", "hmm", "100 rupees" are not a business idea either: ask again.
+  const toks = raw
+    .toLowerCase()
+    .replace(/[.,!?;:()\-–—"'“”।₹]/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean);
+  if (toks.length === 0) return true;
+  if (toks.length <= 3 && toks.every((t) => NON_IDEA.has(t))) return true;
+  if (toks.every((t) => NON_IDEA.has(t) || MONEY_ONLY.has(t) || isNumberishToken(t))) return true;
+  return false;
 }
 
 const SHOP_WORDS = new Set(['shop', 'store', 'stor', 'dukan', 'dukaan', 'dukaanadari', 'dukandari', 'dukanadari', 'dukane', 'दुकान', 'दुकाने', 'दुकानदारी', 'स्टोर', 'स्टोअर']);

@@ -268,3 +268,24 @@ export function permittedAnswerFor(
   }
   return null;
 }
+
+
+/**
+ * R5-3: stock / shop works / a contractor starting before the loan is sanctioned. Not a capital-subsidy machine, so not a hard No,
+ * but the user must hear "do not spend before the sanction" first. Hedged: what the bank counts is the bank's call.
+ */
+export function cautionAnswerFor(l: PermLang, kind: { stock: boolean; works: boolean }): { ruleId: 'plain_faq'; verdict: 'Depends'; answer: string } {
+  const works = kind.works;
+  const body = works
+    ? T3(l,
+        'Careful: do not start shop works, renovation or contractor work, and do not pay for them, before the bank sanctions your loan. Money spent before the sanction may not be counted in your project cost, and a scheme can refuse support for work that started earlier. Wait for the sanction letter, take written quotations from the contractor now, and ask your bank which works it will finance. If the contractor must start, use only your own savings, keep every bill and bank-payment proof, and tell the bank first.',
+        'सावधान: बैंक के लोन मंज़ूर करने से पहले दुकान का काम, मरम्मत या ठेकेदार का काम शुरू न करें और उसका भुगतान न करें। मंज़ूरी से पहले खर्च की गई रकम आपकी परियोजना लागत में गिनी न जाए, और जो काम पहले शुरू हो गया हो उस पर कोई योजना सहायता से मना कर सकती है। मंज़ूरी पत्र का इंतज़ार करें, ठेकेदार से अभी लिखित कोटेशन ले लें, और बैंक से पूछें कि वह कौन से काम फ़ाइनेंस करेगा। अगर ठेकेदार को शुरू करना ही पड़े तो सिर्फ़ अपनी बचत लगाएँ, हर बिल और बैंक भुगतान का सबूत रखें, और पहले बैंक को बताएँ।',
+        'सावधान: बँकेने कर्ज मंजूर करण्यापूर्वी दुकानाचे काम, दुरुस्ती किंवा कंत्राटदाराचे काम सुरू करू नका आणि त्याचे पैसे देऊ नका. मंजुरीपूर्वी खर्च केलेली रक्कम तुमच्या प्रकल्प खर्चात धरली जाणार नाही, आणि आधी सुरू झालेल्या कामासाठी एखादी योजना मदत नाकारू शकते. मंजुरी पत्राची वाट पाहा, कंत्राटदाराकडून आता लेखी कोटेशन घ्या, आणि बँक कोणती कामे फायनान्स करेल ते विचारा. कंत्राटदाराला सुरू करावेच लागले तर फक्त तुमची स्वतःची बचत वापरा, प्रत्येक बिल आणि बँक पेमेंटचा पुरावा ठेवा, आणि आधी बँकेला सांगा.'
+      )
+    : T3(l,
+        'Careful: do not spend on stock or raw material before the bank sanctions your loan. Raw material is working capital, not machinery, so this is not the same strict rule as buying equipment, but money spent before the sanction may not be counted in your project cost and the bank is not bound to cover it. If you must buy some stock now, use only your own savings, keep bills and payment proof, and tell the bank. Do not buy any machinery, vehicle or fittings until you hold the sanction letter.',
+        'सावधान: बैंक के लोन मंज़ूर करने से पहले माल या कच्चे माल पर खर्च न करें। कच्चा माल कार्यशील पूँजी है, मशीनरी नहीं, इसलिए यह उपकरण खरीदने जितना सख़्त नियम नहीं है, पर मंज़ूरी से पहले खर्च की गई रकम आपकी परियोजना लागत में गिनी न जाए और बैंक उसे चुकाने को बाध्य नहीं है। अगर अभी कुछ माल लेना ही पड़े तो सिर्फ़ अपनी बचत लगाएँ, बिल और भुगतान का सबूत रखें, और बैंक को बताएँ। मंज़ूरी पत्र हाथ में आने तक कोई मशीनरी, वाहन या फ़िटिंग न खरीदें।',
+        'सावधान: बँकेने कर्ज मंजूर करण्यापूर्वी माल किंवा कच्च्या मालावर खर्च करू नका. कच्चा माल म्हणजे खेळते भांडवल, मशीनरी नाही, म्हणून हा उपकरणे घेण्याइतका कडक नियम नाही, पण मंजुरीपूर्वी खर्च केलेली रक्कम तुमच्या प्रकल्प खर्चात धरली जाणार नाही आणि बँक ती भरून देण्यास बांधील नाही. आता काही माल घ्यावाच लागला तर फक्त तुमची स्वतःची बचत वापरा, बिले आणि पेमेंटचा पुरावा ठेवा, आणि बँकेला सांगा. मंजुरी पत्र हातात येईपर्यंत कोणतीही मशीनरी, वाहन किंवा फिटिंग घेऊ नका.'
+      );
+  return { ruleId: 'plain_faq', verdict: 'Depends', answer: body + '\n\n' + FOOT[l] };
+}

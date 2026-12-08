@@ -251,9 +251,10 @@ export const PLACE_CHIP_LABELS: Record<string, { en: string; hi: string; mr: str
 export const OWNER_CHIP_LABELS: Record<string, { en: string; hi: string; mr: string }> = {
   woman: { en: 'Woman entrepreneur', hi: 'महिला उद्यमी', mr: 'महिला उद्योजिका' },
   general: { en: 'General (individual)', hi: 'सामान्य (व्यक्ति)', mr: 'सर्वसाधारण (व्यक्ती)' },
-  scst: { en: 'SC / ST entrepreneur', hi: 'SC / ST उद्यमी', mr: 'SC / ST उद्योजक' },
-  shg: { en: 'Self-help group / FPO', hi: 'स्वयं सहायता समूह / FPO', mr: 'बचत गट / FPO' },
-  company: { en: 'Private Limited / LLP', hi: 'प्राइवेट लिमिटेड / LLP', mr: 'प्रायव्हेट लिमिटेड / LLP' },
+  scst: { en: 'SC / ST entrepreneur', hi: 'अनुसूचित जाति / जनजाति उद्यमी', mr: 'अनुसूचित जाती / जमाती उद्योजक' },
+  obc: { en: 'OBC entrepreneur', hi: 'ओबीसी उद्यमी', mr: 'ओबीसी उद्योजक' },
+  shg: { en: 'Self-help group / FPO', hi: 'स्वयं सहायता समूह / किसान उत्पादक संगठन', mr: 'बचत गट / शेतकरी उत्पादक संघटना' },
+  company: { en: 'Private Limited / LLP', hi: 'प्राइवेट लिमिटेड / एलएलपी', mr: 'प्रायव्हेट लिमिटेड / एलएलपी' },
 };
 
 export const CATEGORY_LABELS: Record<ApplicantCategory, { en: string; hi: string; mr: string }> = {

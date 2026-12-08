@@ -106,7 +106,7 @@ export interface VoiceHomeStrings {
 
 const VOICE_HOME_STRINGS: Record<CoreUiLanguageCode, VoiceHomeStrings> = {
   en: {
-    speakIdeaLine: 'Bolo apna business idea',
+    speakIdeaLine: 'Say your business idea',
     tapMicHint: 'Tap the mic and speak in your language',
     listeningNow: 'Listening… tap again when done',
     processingVoice: 'Understanding your voice…',

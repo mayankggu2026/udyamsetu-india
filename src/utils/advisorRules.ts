@@ -10,7 +10,8 @@ import { normalizeIndicDigits } from './voiceProfileParser';
 import { localizePolicyText } from '../data/homeL10n';
 import { analyzeSafety } from './advisorSafety';
 import { analyzeRisk, riskAnswerFor } from './advisorRisk';
-import { permittedAnswerFor } from './advisorPermitted';
+import { permittedAnswerFor, cautionAnswerFor } from './advisorPermitted';
+import { riskFacts } from './advisorFacts';
 import {
   afterSanctionAnswer,
   analyzeGuard,
@@ -166,6 +167,12 @@ export function evaluateAdvisorRuleOverride(ctx: AdvisorRuleContext): AdvisorRul
       if (reframe) answer = reframeOpening(answer, reframe, gl);
     }
     return { matched: true, ruleId: vetted.ruleId, verdict: vetted.verdict, answer: normalizeIndicDigits(answer) };
+  }
+  // R5-3: stock / shop works / contractor before the sanction: the caution comes first, before any estimate.
+  const cf = riskFacts(q);
+  if (cf.caution && !risk.fired) {
+    const c = cautionAnswerFor(gl, { stock: cf.stock, works: cf.works });
+    return { matched: true, ruleId: c.ruleId, verdict: c.verdict, answer: normalizeIndicDigits(c.answer) };
   }
   let match = evaluateAdvisorRuleOverrideInner(ctx);
   // "the bank pays the vendor directly" is how financing works after sanction; the old inner rule must not turn it into a No.

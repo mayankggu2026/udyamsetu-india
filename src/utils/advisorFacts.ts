@@ -22,7 +22,7 @@ const ADV_STRONG = frx(
 );
 /** weak forms: only a risk when "before the sanction" is also said or implied */
 const ADV_WEAK = frx(
-  /\bbuy|\bbuying|\bpurchas|\border\b|\bordering|\binstall|\bstart\s+(?:work|renovat|the\s+work)|खरीद|खरिद|खरेदी|घेऊ|घेणार|घेण|ले\s*लू|ले\s*लूं|लेना|लेने|मंगव|मंगा|मागव|आणा|आणायच|लगव|बसव|बुक|शुरू|सुरू|सुरुवात|काम\s*शुरू|काम\s*सुरू|delivery|डिलिव/,
+  /\bbuy|\bbuying|\bpurchas|\border\b|\bordering|\binstall|\bstart(?:s|ing)?\s+(?:\w+\s+){0,3}?(?:work|renovat|fit|construction)|खरीद|खरिद|खरेदी|घेऊ|घेणार|घेण|ले\s*लू|ले\s*लूं|लेना|लेने|मंगव|मंगा|मागव|आणा|आणायच|लगव|बसव|बुक|शुरू|सुरू|सुरुवात|काम\s*शुरू|काम\s*सुरू|delivery|डिलिव/,
 );
 // ---- "before the bank says yes" ----------------------------------------------------------------------------------
 const BEFORE = frx(
