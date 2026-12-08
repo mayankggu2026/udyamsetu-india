@@ -1,0 +1,1234 @@
+[
+ {
+  "l": "en",
+  "t": "thirty five lakh",
+  "exp": 35,
+  "kind": "amount",
+  "got": 35,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "thirty-five lakh",
+  "exp": 35,
+  "kind": "amount",
+  "got": 35,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "twenty two lakh fifty thousand",
+  "exp": 22.5,
+  "kind": "amount",
+  "got": 22.5,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "forty lakh rupees",
+  "exp": 40,
+  "kind": "amount",
+  "got": 40,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "eighteen lakh",
+  "exp": 18,
+  "kind": "amount",
+  "got": 18,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "sixty lakh",
+  "exp": 60,
+  "kind": "amount",
+  "got": 60,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "ninety lakh",
+  "exp": 90,
+  "kind": "amount",
+  "got": 90,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "one crore",
+  "exp": 100,
+  "kind": "amount",
+  "got": 100,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "one and a half crore",
+  "exp": 150,
+  "kind": "amount",
+  "got": 150,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "two crore fifty lakh",
+  "exp": 250,
+  "kind": "amount",
+  "got": 250,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "2 crore 50 lakh",
+  "exp": 250,
+  "kind": "amount",
+  "got": 250,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "1.5 cr",
+  "exp": 150,
+  "kind": "amount",
+  "got": 150,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "1.5 crore",
+  "exp": 150,
+  "kind": "amount",
+  "got": 150,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "2.5 lakh",
+  "exp": 2.5,
+  "kind": "amount",
+  "got": 2.5,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "two and a half lakh",
+  "exp": 2.5,
+  "kind": "amount",
+  "got": 2.5,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "Rs 7,50,000",
+  "exp": 7.5,
+  "kind": "amount",
+  "got": 7.5,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "750000",
+  "exp": 7.5,
+  "kind": "amount",
+  "got": 7.5,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "rupees fifteen lakhs",
+  "exp": 15,
+  "kind": "amount",
+  "got": 15,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "fifteen hundred thousand",
+  "exp": 15,
+  "kind": "amount",
+  "got": 1,
+  "st": "WRONG"
+ },
+ {
+  "l": "en",
+  "t": "five lakh fifty thousand",
+  "exp": 5.5,
+  "kind": "amount",
+  "got": 5.5,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "5 lakh 50 thousand",
+  "exp": 5.5,
+  "kind": "amount",
+  "got": 5.5,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "twenty five thousand",
+  "exp": 0.25,
+  "kind": "amount",
+  "got": 0.25,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "fifty thousand",
+  "exp": 0.5,
+  "kind": "amount",
+  "got": 0.5,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "one lakh twenty thousand",
+  "exp": 1.2,
+  "kind": "amount",
+  "got": 1.2,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "3L",
+  "exp": 3,
+  "kind": "amount",
+  "got": 3,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "12.5L",
+  "exp": 12.5,
+  "kind": "amount",
+  "got": 12.5,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "25lakh",
+  "exp": 25,
+  "kind": "amount",
+  "got": 25,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "about 8 lakhs or so",
+  "exp": 8,
+  "kind": "amount",
+  "got": 8,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "around ten to twelve lakh",
+  "exp": null,
+  "kind": "amount",
+  "got": 12,
+  "st": "WRONG"
+ },
+ {
+  "l": "en",
+  "t": "nineteen lakh",
+  "exp": 19,
+  "kind": "amount",
+  "got": 19,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "seventy five lakh",
+  "exp": 75,
+  "kind": "amount",
+  "got": 75,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "eleven lakh",
+  "exp": 11,
+  "kind": "amount",
+  "got": 11,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "thirteen lakh",
+  "exp": 13,
+  "kind": "amount",
+  "got": 13,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "half a crore",
+  "exp": 50,
+  "kind": "none",
+  "got": null,
+  "st": "reask"
+ },
+ {
+  "l": "en",
+  "t": "quarter crore",
+  "exp": 25,
+  "kind": "none",
+  "got": null,
+  "st": "reask"
+ },
+ {
+  "l": "en",
+  "t": "3 crore",
+  "exp": 300,
+  "kind": "amount",
+  "got": 300,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "one lakh",
+  "exp": 1,
+  "kind": "amount",
+  "got": 1,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "ten lakh",
+  "exp": 10,
+  "kind": "amount",
+  "got": 10,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "4 lakh 25 thousand",
+  "exp": 4.25,
+  "kind": "amount",
+  "got": 4.25,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "two lakh",
+  "exp": 2,
+  "kind": "amount",
+  "got": 2,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "I have thirty lakh savings",
+  "exp": 30,
+  "kind": "amount",
+  "got": 30,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "budget is 45 lakh",
+  "exp": 45,
+  "kind": "amount",
+  "got": 45,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "twelve and a half lakh",
+  "exp": 12.5,
+  "kind": "amount",
+  "got": 12.5,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "eighty five lakh",
+  "exp": 85,
+  "kind": "amount",
+  "got": 85,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "1 cr 20 lakh",
+  "exp": 120,
+  "kind": "amount",
+  "got": 120,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "fifty five lakh",
+  "exp": 55,
+  "kind": "amount",
+  "got": 55,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "hundred lakh",
+  "exp": 100,
+  "kind": "amount",
+  "got": 100,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "six lakh",
+  "exp": 6,
+  "kind": "amount",
+  "got": 6,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "9 lakh 99 thousand",
+  "exp": 9.99,
+  "kind": "amount",
+  "got": 9.99,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "पंद्रह लाख",
+  "exp": 15,
+  "kind": "amount",
+  "got": 15,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "पन्द्रह लाख",
+  "exp": 15,
+  "kind": "amount",
+  "got": 15,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "दो करोड़",
+  "exp": 200,
+  "kind": "amount",
+  "got": 200,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "दो करोड़ पचास लाख",
+  "exp": 250,
+  "kind": "amount",
+  "got": 250,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "डेढ़ करोड़",
+  "exp": 150,
+  "kind": "amount",
+  "got": 150,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "ढाई लाख",
+  "exp": 2.5,
+  "kind": "amount",
+  "got": 2.5,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "सवा लाख",
+  "exp": 1.25,
+  "kind": "amount",
+  "got": 1.25,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "सवा दो लाख",
+  "exp": 2.25,
+  "kind": "amount",
+  "got": 2.25,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "साढ़े बारह लाख",
+  "exp": 12.5,
+  "kind": "amount",
+  "got": 12.5,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "साढ़े सात लाख",
+  "exp": 7.5,
+  "kind": "amount",
+  "got": 7.5,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "पचास हज़ार",
+  "exp": 0.5,
+  "kind": "amount",
+  "got": 0.5,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "पच्चीस हज़ार",
+  "exp": 0.25,
+  "kind": "amount",
+  "got": 0.25,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "पैंतीस लाख",
+  "exp": 35,
+  "kind": "amount",
+  "got": 35,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "तेरह लाख",
+  "exp": 13,
+  "kind": "amount",
+  "got": 13,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चौदह लाख",
+  "exp": 14,
+  "kind": "amount",
+  "got": 14,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "सोलह लाख",
+  "exp": 16,
+  "kind": "amount",
+  "got": 16,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "सत्रह लाख",
+  "exp": 17,
+  "kind": "amount",
+  "got": 17,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "अठारह लाख",
+  "exp": 18,
+  "kind": "amount",
+  "got": 18,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "उन्नीस लाख",
+  "exp": 19,
+  "kind": "amount",
+  "got": 19,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "पचपन लाख",
+  "exp": 55,
+  "kind": "amount",
+  "got": 55,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "पचहत्तर लाख",
+  "exp": 75,
+  "kind": "amount",
+  "got": 75,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चालीस लाख",
+  "exp": 40,
+  "kind": "amount",
+  "got": 40,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "नब्बे लाख",
+  "exp": 90,
+  "kind": "amount",
+  "got": 90,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "एक करोड़",
+  "exp": 100,
+  "kind": "amount",
+  "got": 100,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "सात लाख पचहत्तर हज़ार",
+  "exp": 7.75,
+  "kind": "amount",
+  "got": 7.75,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "तीन करोड़ पचास लाख",
+  "exp": 350,
+  "kind": "amount",
+  "got": 350,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "१२ लाख",
+  "exp": 12,
+  "kind": "amount",
+  "got": 12,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "१५ लाख",
+  "exp": 15,
+  "kind": "amount",
+  "got": 15,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "12 लाख 50 हज़ार",
+  "exp": 12.5,
+  "kind": "amount",
+  "got": 12.5,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "1.5 करोड़",
+  "exp": 150,
+  "kind": "amount",
+  "got": 150,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "बीस लाख रुपये",
+  "exp": 20,
+  "kind": "amount",
+  "got": 20,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "ग्यारह लाख",
+  "exp": 11,
+  "kind": "amount",
+  "got": 11,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "पैंसठ लाख",
+  "exp": 65,
+  "kind": "amount",
+  "got": 65,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "अस्सी लाख",
+  "exp": 80,
+  "kind": "amount",
+  "got": 80,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "दस हज़ार",
+  "exp": 0.1,
+  "kind": "amount",
+  "got": 0.1,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "पाँच लाख",
+  "exp": 5,
+  "kind": "amount",
+  "got": 5,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "पांच लाख पचास हज़ार",
+  "exp": 5.5,
+  "kind": "amount",
+  "got": 5.5,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख",
+  "exp": 4,
+  "kind": "amount",
+  "got": 4,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "साठ लाख",
+  "exp": 60,
+  "kind": "amount",
+  "got": 60,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "सत्तर लाख",
+  "exp": 70,
+  "kind": "amount",
+  "got": 70,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "bees lakh",
+  "exp": 20,
+  "kind": "amount",
+  "got": 20,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "pandrah lakh",
+  "exp": 15,
+  "kind": "amount",
+  "got": 15,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "dedh crore",
+  "exp": 150,
+  "kind": "amount",
+  "got": 150,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "dhai lakh",
+  "exp": 2.5,
+  "kind": "amount",
+  "got": 2.5,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "pachas hazaar",
+  "exp": 0.5,
+  "kind": "amount",
+  "got": 0.5,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "pachpan lakh",
+  "exp": 55,
+  "kind": "amount",
+  "got": 55,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "saadhe baarah lakh",
+  "exp": 12.5,
+  "kind": "none",
+  "got": null,
+  "st": "reask"
+ },
+ {
+  "l": "hi",
+  "t": "barah lakh",
+  "exp": 12,
+  "kind": "amount",
+  "got": 12,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "bara lakh",
+  "exp": 12,
+  "kind": "amount",
+  "got": 12,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "पंद्रह सौ",
+  "exp": null,
+  "kind": "none",
+  "got": null,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "मेरा बजट बीस लाख है",
+  "exp": 20,
+  "kind": "amount",
+  "got": 20,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "पंधरा लाख",
+  "exp": 15,
+  "kind": "amount",
+  "got": 15,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "बारा लाख",
+  "exp": 12,
+  "kind": "amount",
+  "got": 12,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "साडे बारा लाख",
+  "exp": 12.5,
+  "kind": "amount",
+  "got": 12.5,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "साडेबारा लाख",
+  "exp": 12.5,
+  "kind": "amount",
+  "got": 12.5,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "अकरा लाख",
+  "exp": 11,
+  "kind": "amount",
+  "got": 11,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "तेरा लाख",
+  "exp": 13,
+  "kind": "amount",
+  "got": 13,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चौदा लाख",
+  "exp": 14,
+  "kind": "amount",
+  "got": 14,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "सोळा लाख",
+  "exp": 16,
+  "kind": "amount",
+  "got": 16,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "सतरा लाख",
+  "exp": 17,
+  "kind": "amount",
+  "got": 17,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "अठरा लाख",
+  "exp": 18,
+  "kind": "amount",
+  "got": 18,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "एकोणीस लाख",
+  "exp": 19,
+  "kind": "amount",
+  "got": 19,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "पस्तीस लाख",
+  "exp": 35,
+  "kind": "amount",
+  "got": 35,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चाळीस लाख",
+  "exp": 40,
+  "kind": "amount",
+  "got": 40,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "पंचेचाळीस लाख",
+  "exp": 45,
+  "kind": "amount",
+  "got": 45,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "पन्नास हजार",
+  "exp": 0.5,
+  "kind": "amount",
+  "got": 0.5,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "पंचवीस हजार",
+  "exp": 0.25,
+  "kind": "amount",
+  "got": 0.25,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "पंचावन्न लाख",
+  "exp": 55,
+  "kind": "amount",
+  "got": 55,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "पंचाहत्तर लाख",
+  "exp": 75,
+  "kind": "none",
+  "got": null,
+  "st": "reask"
+ },
+ {
+  "l": "mr",
+  "t": "ऐंशी लाख",
+  "exp": 80,
+  "kind": "amount",
+  "got": 80,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "नव्वद लाख",
+  "exp": 90,
+  "kind": "amount",
+  "got": 90,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "दोन करोड",
+  "exp": 200,
+  "kind": "amount",
+  "got": 200,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "दोन कोटी",
+  "exp": 200,
+  "kind": "amount",
+  "got": 200,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "दीड कोटी",
+  "exp": 150,
+  "kind": "amount",
+  "got": 150,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "अडीच लाख",
+  "exp": 2.5,
+  "kind": "amount",
+  "got": 2.5,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "सव्वा लाख",
+  "exp": 1.25,
+  "kind": "amount",
+  "got": 1.25,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "सव्वा दोन लाख",
+  "exp": 2.25,
+  "kind": "amount",
+  "got": 2.25,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "साडे सात लाख",
+  "exp": 7.5,
+  "kind": "amount",
+  "got": 7.5,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "पावणे दोन लाख",
+  "exp": 1.75,
+  "kind": "amount",
+  "got": 1.75,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "दोन कोटी पन्नास लाख",
+  "exp": 250,
+  "kind": "amount",
+  "got": 250,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "एक कोटी",
+  "exp": 100,
+  "kind": "amount",
+  "got": 100,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "२५ लाख",
+  "exp": 25,
+  "kind": "amount",
+  "got": 25,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "१२.५ लाख",
+  "exp": 12.5,
+  "kind": "amount",
+  "got": 12.5,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "साडे बारा लाख रुपये",
+  "exp": 12.5,
+  "kind": "amount",
+  "got": 12.5,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "वीस लाख",
+  "exp": 20,
+  "kind": "amount",
+  "got": 20,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "तीस लाख",
+  "exp": 30,
+  "kind": "amount",
+  "got": 30,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "पाच लाख पन्नास हजार",
+  "exp": 5.5,
+  "kind": "amount",
+  "got": 5.5,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "सात लाख पंचाहत्तर हजार",
+  "exp": 7.75,
+  "kind": "amount",
+  "got": 7,
+  "st": "WRONG"
+ },
+ {
+  "l": "mr",
+  "t": "दहा लाख",
+  "exp": 10,
+  "kind": "amount",
+  "got": 10,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "दहा हजार",
+  "exp": 0.1,
+  "kind": "amount",
+  "got": 0.1,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "साठ लाख",
+  "exp": 60,
+  "kind": "amount",
+  "got": 60,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "सत्तर लाख",
+  "exp": 70,
+  "kind": "amount",
+  "got": 70,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "पासष्ट लाख",
+  "exp": 65,
+  "kind": "amount",
+  "got": 65,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "माझे बजेट वीस लाख आहे",
+  "exp": 20,
+  "kind": "amount",
+  "got": 20,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "bara lakh",
+  "exp": 12,
+  "kind": "amount",
+  "got": 12,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "pandhra lakh",
+  "exp": 15,
+  "kind": "amount",
+  "got": 15,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "pachis lakh",
+  "exp": 25,
+  "kind": "amount",
+  "got": 25,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "dida crore",
+  "exp": 150,
+  "kind": "none",
+  "got": null,
+  "st": "reask"
+ },
+ {
+  "l": "mr",
+  "t": "adhich lakh",
+  "exp": 2.5,
+  "kind": "none",
+  "got": null,
+  "st": "reask"
+ },
+ {
+  "l": "mr",
+  "t": "sade bara lakh",
+  "exp": 12.5,
+  "kind": "amount",
+  "got": 12.5,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "एकवीस लाख",
+  "exp": 21,
+  "kind": "amount",
+  "got": 21,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "बावीस लाख",
+  "exp": 22,
+  "kind": "amount",
+  "got": 22,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "पंचवीस लाख",
+  "exp": 25,
+  "kind": "amount",
+  "got": 25,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "सदतीस लाख",
+  "exp": 37,
+  "kind": "amount",
+  "got": 37,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "अठ्ठावन्न लाख",
+  "exp": 58,
+  "kind": "amount",
+  "got": 58,
+  "st": "pass"
+ }
+]

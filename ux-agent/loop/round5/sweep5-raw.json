@@ -1,0 +1,6686 @@
+[
+ {
+  "l": "en",
+  "t": "one lakh",
+  "exp": 1,
+  "kind": "amount",
+  "got": 1,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "two lakh",
+  "exp": 2,
+  "kind": "amount",
+  "got": 2,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "three lakh",
+  "exp": 3,
+  "kind": "amount",
+  "got": 3,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh",
+  "exp": 4,
+  "kind": "amount",
+  "got": 4,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "five lakh",
+  "exp": 5,
+  "kind": "amount",
+  "got": 5,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "six lakh",
+  "exp": 6,
+  "kind": "amount",
+  "got": 6,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "seven lakh",
+  "exp": 7,
+  "kind": "amount",
+  "got": 7,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "eight lakh",
+  "exp": 8,
+  "kind": "amount",
+  "got": 8,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "nine lakh",
+  "exp": 9,
+  "kind": "amount",
+  "got": 9,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "ten lakh",
+  "exp": 10,
+  "kind": "amount",
+  "got": 10,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "ten thousand",
+  "exp": 0.1,
+  "kind": "amount",
+  "got": 0.1,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh ten thousand",
+  "exp": 4.1,
+  "kind": "amount",
+  "got": 4.1,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "eleven lakh",
+  "exp": 11,
+  "kind": "amount",
+  "got": 11,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "eleven thousand",
+  "exp": 0.11,
+  "kind": "amount",
+  "got": 0.11,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh eleven thousand",
+  "exp": 4.11,
+  "kind": "amount",
+  "got": 4.11,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "twelve lakh",
+  "exp": 12,
+  "kind": "amount",
+  "got": 12,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "twelve thousand",
+  "exp": 0.12,
+  "kind": "amount",
+  "got": 0.12,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh twelve thousand",
+  "exp": 4.12,
+  "kind": "amount",
+  "got": 4.12,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "thirteen lakh",
+  "exp": 13,
+  "kind": "amount",
+  "got": 13,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "thirteen thousand",
+  "exp": 0.13,
+  "kind": "amount",
+  "got": 0.13,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh thirteen thousand",
+  "exp": 4.13,
+  "kind": "amount",
+  "got": 4.13,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "fourteen lakh",
+  "exp": 14,
+  "kind": "amount",
+  "got": 14,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "fourteen thousand",
+  "exp": 0.14,
+  "kind": "amount",
+  "got": 0.14,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh fourteen thousand",
+  "exp": 4.14,
+  "kind": "amount",
+  "got": 4.14,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "fifteen lakh",
+  "exp": 15,
+  "kind": "amount",
+  "got": 15,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "fifteen thousand",
+  "exp": 0.15,
+  "kind": "amount",
+  "got": 0.15,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh fifteen thousand",
+  "exp": 4.15,
+  "kind": "amount",
+  "got": 4.15,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "sixteen lakh",
+  "exp": 16,
+  "kind": "amount",
+  "got": 16,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "sixteen thousand",
+  "exp": 0.16,
+  "kind": "amount",
+  "got": 0.16,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh sixteen thousand",
+  "exp": 4.16,
+  "kind": "amount",
+  "got": 4.16,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "seventeen lakh",
+  "exp": 17,
+  "kind": "amount",
+  "got": 17,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "seventeen thousand",
+  "exp": 0.17,
+  "kind": "amount",
+  "got": 0.17,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh seventeen thousand",
+  "exp": 4.17,
+  "kind": "amount",
+  "got": 4.17,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "eighteen lakh",
+  "exp": 18,
+  "kind": "amount",
+  "got": 18,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "eighteen thousand",
+  "exp": 0.18,
+  "kind": "amount",
+  "got": 0.18,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh eighteen thousand",
+  "exp": 4.18,
+  "kind": "amount",
+  "got": 4.18,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "nineteen lakh",
+  "exp": 19,
+  "kind": "amount",
+  "got": 19,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "nineteen thousand",
+  "exp": 0.19,
+  "kind": "amount",
+  "got": 0.19,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh nineteen thousand",
+  "exp": 4.19,
+  "kind": "amount",
+  "got": 4.19,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "twenty lakh",
+  "exp": 20,
+  "kind": "amount",
+  "got": 20,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "twenty thousand",
+  "exp": 0.2,
+  "kind": "amount",
+  "got": 0.2,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh twenty thousand",
+  "exp": 4.2,
+  "kind": "amount",
+  "got": 4.2,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "twenty one lakh",
+  "exp": 21,
+  "kind": "amount",
+  "got": 21,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "twenty one thousand",
+  "exp": 0.21,
+  "kind": "amount",
+  "got": 0.21,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh twenty one thousand",
+  "exp": 4.21,
+  "kind": "amount",
+  "got": 4.21,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "twenty two lakh",
+  "exp": 22,
+  "kind": "amount",
+  "got": 22,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "twenty two thousand",
+  "exp": 0.22,
+  "kind": "amount",
+  "got": 0.22,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh twenty two thousand",
+  "exp": 4.22,
+  "kind": "amount",
+  "got": 4.22,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "twenty three lakh",
+  "exp": 23,
+  "kind": "amount",
+  "got": 23,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "twenty three thousand",
+  "exp": 0.23,
+  "kind": "amount",
+  "got": 0.23,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh twenty three thousand",
+  "exp": 4.23,
+  "kind": "amount",
+  "got": 4.23,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "twenty four lakh",
+  "exp": 24,
+  "kind": "amount",
+  "got": 24,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "twenty four thousand",
+  "exp": 0.24,
+  "kind": "amount",
+  "got": 0.24,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh twenty four thousand",
+  "exp": 4.24,
+  "kind": "amount",
+  "got": 4.24,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "twenty five lakh",
+  "exp": 25,
+  "kind": "amount",
+  "got": 25,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "twenty five thousand",
+  "exp": 0.25,
+  "kind": "amount",
+  "got": 0.25,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh twenty five thousand",
+  "exp": 4.25,
+  "kind": "amount",
+  "got": 4.25,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "twenty six lakh",
+  "exp": 26,
+  "kind": "amount",
+  "got": 26,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "twenty six thousand",
+  "exp": 0.26,
+  "kind": "amount",
+  "got": 0.26,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh twenty six thousand",
+  "exp": 4.26,
+  "kind": "amount",
+  "got": 4.26,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "twenty seven lakh",
+  "exp": 27,
+  "kind": "amount",
+  "got": 27,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "twenty seven thousand",
+  "exp": 0.27,
+  "kind": "amount",
+  "got": 0.27,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh twenty seven thousand",
+  "exp": 4.27,
+  "kind": "amount",
+  "got": 4.27,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "twenty eight lakh",
+  "exp": 28,
+  "kind": "amount",
+  "got": 28,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "twenty eight thousand",
+  "exp": 0.28,
+  "kind": "amount",
+  "got": 0.28,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh twenty eight thousand",
+  "exp": 4.28,
+  "kind": "amount",
+  "got": 4.28,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "twenty nine lakh",
+  "exp": 29,
+  "kind": "amount",
+  "got": 29,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "twenty nine thousand",
+  "exp": 0.29,
+  "kind": "amount",
+  "got": 0.29,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh twenty nine thousand",
+  "exp": 4.29,
+  "kind": "amount",
+  "got": 4.29,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "thirty lakh",
+  "exp": 30,
+  "kind": "amount",
+  "got": 30,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "thirty thousand",
+  "exp": 0.3,
+  "kind": "amount",
+  "got": 0.3,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh thirty thousand",
+  "exp": 4.3,
+  "kind": "amount",
+  "got": 4.3,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "thirty one lakh",
+  "exp": 31,
+  "kind": "amount",
+  "got": 31,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "thirty one thousand",
+  "exp": 0.31,
+  "kind": "amount",
+  "got": 0.31,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh thirty one thousand",
+  "exp": 4.31,
+  "kind": "amount",
+  "got": 4.31,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "thirty two lakh",
+  "exp": 32,
+  "kind": "amount",
+  "got": 32,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "thirty two thousand",
+  "exp": 0.32,
+  "kind": "amount",
+  "got": 0.32,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh thirty two thousand",
+  "exp": 4.32,
+  "kind": "amount",
+  "got": 4.32,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "thirty three lakh",
+  "exp": 33,
+  "kind": "amount",
+  "got": 33,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "thirty three thousand",
+  "exp": 0.33,
+  "kind": "amount",
+  "got": 0.33,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh thirty three thousand",
+  "exp": 4.33,
+  "kind": "amount",
+  "got": 4.33,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "thirty four lakh",
+  "exp": 34,
+  "kind": "amount",
+  "got": 34,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "thirty four thousand",
+  "exp": 0.34,
+  "kind": "amount",
+  "got": 0.34,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh thirty four thousand",
+  "exp": 4.34,
+  "kind": "amount",
+  "got": 4.34,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "thirty five lakh",
+  "exp": 35,
+  "kind": "amount",
+  "got": 35,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "thirty five thousand",
+  "exp": 0.35,
+  "kind": "amount",
+  "got": 0.35,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh thirty five thousand",
+  "exp": 4.35,
+  "kind": "amount",
+  "got": 4.35,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "thirty six lakh",
+  "exp": 36,
+  "kind": "amount",
+  "got": 36,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "thirty six thousand",
+  "exp": 0.36,
+  "kind": "amount",
+  "got": 0.36,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh thirty six thousand",
+  "exp": 4.36,
+  "kind": "amount",
+  "got": 4.36,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "thirty seven lakh",
+  "exp": 37,
+  "kind": "amount",
+  "got": 37,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "thirty seven thousand",
+  "exp": 0.37,
+  "kind": "amount",
+  "got": 0.37,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh thirty seven thousand",
+  "exp": 4.37,
+  "kind": "amount",
+  "got": 4.37,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "thirty eight lakh",
+  "exp": 38,
+  "kind": "amount",
+  "got": 38,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "thirty eight thousand",
+  "exp": 0.38,
+  "kind": "amount",
+  "got": 0.38,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh thirty eight thousand",
+  "exp": 4.38,
+  "kind": "amount",
+  "got": 4.38,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "thirty nine lakh",
+  "exp": 39,
+  "kind": "amount",
+  "got": 39,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "thirty nine thousand",
+  "exp": 0.39,
+  "kind": "amount",
+  "got": 0.39,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh thirty nine thousand",
+  "exp": 4.39,
+  "kind": "amount",
+  "got": 4.39,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "forty lakh",
+  "exp": 40,
+  "kind": "amount",
+  "got": 40,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "forty thousand",
+  "exp": 0.4,
+  "kind": "amount",
+  "got": 0.4,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh forty thousand",
+  "exp": 4.4,
+  "kind": "amount",
+  "got": 4.4,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "forty one lakh",
+  "exp": 41,
+  "kind": "amount",
+  "got": 41,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "forty one thousand",
+  "exp": 0.41,
+  "kind": "amount",
+  "got": 0.41,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh forty one thousand",
+  "exp": 4.41,
+  "kind": "amount",
+  "got": 4.41,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "forty two lakh",
+  "exp": 42,
+  "kind": "amount",
+  "got": 42,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "forty two thousand",
+  "exp": 0.42,
+  "kind": "amount",
+  "got": 0.42,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh forty two thousand",
+  "exp": 4.42,
+  "kind": "amount",
+  "got": 4.42,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "forty three lakh",
+  "exp": 43,
+  "kind": "amount",
+  "got": 43,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "forty three thousand",
+  "exp": 0.43,
+  "kind": "amount",
+  "got": 0.43,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh forty three thousand",
+  "exp": 4.43,
+  "kind": "amount",
+  "got": 4.43,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "forty four lakh",
+  "exp": 44,
+  "kind": "amount",
+  "got": 44,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "forty four thousand",
+  "exp": 0.44,
+  "kind": "amount",
+  "got": 0.44,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh forty four thousand",
+  "exp": 4.44,
+  "kind": "amount",
+  "got": 4.44,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "forty five lakh",
+  "exp": 45,
+  "kind": "amount",
+  "got": 45,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "forty five thousand",
+  "exp": 0.45,
+  "kind": "amount",
+  "got": 0.45,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh forty five thousand",
+  "exp": 4.45,
+  "kind": "amount",
+  "got": 4.45,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "forty six lakh",
+  "exp": 46,
+  "kind": "amount",
+  "got": 46,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "forty six thousand",
+  "exp": 0.46,
+  "kind": "amount",
+  "got": 0.46,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh forty six thousand",
+  "exp": 4.46,
+  "kind": "amount",
+  "got": 4.46,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "forty seven lakh",
+  "exp": 47,
+  "kind": "amount",
+  "got": 47,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "forty seven thousand",
+  "exp": 0.47,
+  "kind": "amount",
+  "got": 0.47,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh forty seven thousand",
+  "exp": 4.47,
+  "kind": "amount",
+  "got": 4.47,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "forty eight lakh",
+  "exp": 48,
+  "kind": "amount",
+  "got": 48,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "forty eight thousand",
+  "exp": 0.48,
+  "kind": "amount",
+  "got": 0.48,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh forty eight thousand",
+  "exp": 4.48,
+  "kind": "amount",
+  "got": 4.48,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "forty nine lakh",
+  "exp": 49,
+  "kind": "amount",
+  "got": 49,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "forty nine thousand",
+  "exp": 0.49,
+  "kind": "amount",
+  "got": 0.49,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh forty nine thousand",
+  "exp": 4.49,
+  "kind": "amount",
+  "got": 4.49,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "fifty lakh",
+  "exp": 50,
+  "kind": "amount",
+  "got": 50,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "fifty thousand",
+  "exp": 0.5,
+  "kind": "amount",
+  "got": 0.5,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh fifty thousand",
+  "exp": 4.5,
+  "kind": "amount",
+  "got": 4.5,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "fifty one lakh",
+  "exp": 51,
+  "kind": "amount",
+  "got": 51,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "fifty one thousand",
+  "exp": 0.51,
+  "kind": "amount",
+  "got": 0.51,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh fifty one thousand",
+  "exp": 4.51,
+  "kind": "amount",
+  "got": 4.51,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "fifty two lakh",
+  "exp": 52,
+  "kind": "amount",
+  "got": 52,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "fifty two thousand",
+  "exp": 0.52,
+  "kind": "amount",
+  "got": 0.52,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh fifty two thousand",
+  "exp": 4.52,
+  "kind": "amount",
+  "got": 4.52,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "fifty three lakh",
+  "exp": 53,
+  "kind": "amount",
+  "got": 53,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "fifty three thousand",
+  "exp": 0.53,
+  "kind": "amount",
+  "got": 0.53,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh fifty three thousand",
+  "exp": 4.53,
+  "kind": "amount",
+  "got": 4.53,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "fifty four lakh",
+  "exp": 54,
+  "kind": "amount",
+  "got": 54,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "fifty four thousand",
+  "exp": 0.54,
+  "kind": "amount",
+  "got": 0.54,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh fifty four thousand",
+  "exp": 4.54,
+  "kind": "amount",
+  "got": 4.54,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "fifty five lakh",
+  "exp": 55,
+  "kind": "amount",
+  "got": 55,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "fifty five thousand",
+  "exp": 0.55,
+  "kind": "amount",
+  "got": 0.55,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh fifty five thousand",
+  "exp": 4.55,
+  "kind": "amount",
+  "got": 4.55,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "fifty six lakh",
+  "exp": 56,
+  "kind": "amount",
+  "got": 56,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "fifty six thousand",
+  "exp": 0.56,
+  "kind": "amount",
+  "got": 0.56,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh fifty six thousand",
+  "exp": 4.5600000000000005,
+  "kind": "amount",
+  "got": 4.56,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "fifty seven lakh",
+  "exp": 57,
+  "kind": "amount",
+  "got": 57,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "fifty seven thousand",
+  "exp": 0.57,
+  "kind": "amount",
+  "got": 0.57,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh fifty seven thousand",
+  "exp": 4.57,
+  "kind": "amount",
+  "got": 4.57,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "fifty eight lakh",
+  "exp": 58,
+  "kind": "amount",
+  "got": 58,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "fifty eight thousand",
+  "exp": 0.58,
+  "kind": "amount",
+  "got": 0.58,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh fifty eight thousand",
+  "exp": 4.58,
+  "kind": "amount",
+  "got": 4.58,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "fifty nine lakh",
+  "exp": 59,
+  "kind": "amount",
+  "got": 59,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "fifty nine thousand",
+  "exp": 0.59,
+  "kind": "amount",
+  "got": 0.59,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh fifty nine thousand",
+  "exp": 4.59,
+  "kind": "amount",
+  "got": 4.59,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "sixty lakh",
+  "exp": 60,
+  "kind": "amount",
+  "got": 60,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "sixty thousand",
+  "exp": 0.6,
+  "kind": "amount",
+  "got": 0.6,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh sixty thousand",
+  "exp": 4.6,
+  "kind": "amount",
+  "got": 4.6,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "sixty one lakh",
+  "exp": 61,
+  "kind": "amount",
+  "got": 61,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "sixty one thousand",
+  "exp": 0.61,
+  "kind": "amount",
+  "got": 0.61,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh sixty one thousand",
+  "exp": 4.61,
+  "kind": "amount",
+  "got": 4.61,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "sixty two lakh",
+  "exp": 62,
+  "kind": "amount",
+  "got": 62,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "sixty two thousand",
+  "exp": 0.62,
+  "kind": "amount",
+  "got": 0.62,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh sixty two thousand",
+  "exp": 4.62,
+  "kind": "amount",
+  "got": 4.62,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "sixty three lakh",
+  "exp": 63,
+  "kind": "amount",
+  "got": 63,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "sixty three thousand",
+  "exp": 0.63,
+  "kind": "amount",
+  "got": 0.63,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh sixty three thousand",
+  "exp": 4.63,
+  "kind": "amount",
+  "got": 4.63,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "sixty four lakh",
+  "exp": 64,
+  "kind": "amount",
+  "got": 64,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "sixty four thousand",
+  "exp": 0.64,
+  "kind": "amount",
+  "got": 0.64,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh sixty four thousand",
+  "exp": 4.64,
+  "kind": "amount",
+  "got": 4.64,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "sixty five lakh",
+  "exp": 65,
+  "kind": "amount",
+  "got": 65,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "sixty five thousand",
+  "exp": 0.65,
+  "kind": "amount",
+  "got": 0.65,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh sixty five thousand",
+  "exp": 4.65,
+  "kind": "amount",
+  "got": 4.65,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "sixty six lakh",
+  "exp": 66,
+  "kind": "amount",
+  "got": 66,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "sixty six thousand",
+  "exp": 0.66,
+  "kind": "amount",
+  "got": 0.66,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh sixty six thousand",
+  "exp": 4.66,
+  "kind": "amount",
+  "got": 4.66,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "sixty seven lakh",
+  "exp": 67,
+  "kind": "amount",
+  "got": 67,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "sixty seven thousand",
+  "exp": 0.67,
+  "kind": "amount",
+  "got": 0.67,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh sixty seven thousand",
+  "exp": 4.67,
+  "kind": "amount",
+  "got": 4.67,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "sixty eight lakh",
+  "exp": 68,
+  "kind": "amount",
+  "got": 68,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "sixty eight thousand",
+  "exp": 0.68,
+  "kind": "amount",
+  "got": 0.68,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh sixty eight thousand",
+  "exp": 4.68,
+  "kind": "amount",
+  "got": 4.68,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "sixty nine lakh",
+  "exp": 69,
+  "kind": "amount",
+  "got": 69,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "sixty nine thousand",
+  "exp": 0.69,
+  "kind": "amount",
+  "got": 0.69,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh sixty nine thousand",
+  "exp": 4.6899999999999995,
+  "kind": "amount",
+  "got": 4.69,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "seventy lakh",
+  "exp": 70,
+  "kind": "amount",
+  "got": 70,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "seventy thousand",
+  "exp": 0.7,
+  "kind": "amount",
+  "got": 0.7,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh seventy thousand",
+  "exp": 4.7,
+  "kind": "amount",
+  "got": 4.7,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "seventy one lakh",
+  "exp": 71,
+  "kind": "amount",
+  "got": 71,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "seventy one thousand",
+  "exp": 0.71,
+  "kind": "amount",
+  "got": 0.71,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh seventy one thousand",
+  "exp": 4.71,
+  "kind": "amount",
+  "got": 4.71,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "seventy two lakh",
+  "exp": 72,
+  "kind": "amount",
+  "got": 72,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "seventy two thousand",
+  "exp": 0.72,
+  "kind": "amount",
+  "got": 0.72,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh seventy two thousand",
+  "exp": 4.72,
+  "kind": "amount",
+  "got": 4.72,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "seventy three lakh",
+  "exp": 73,
+  "kind": "amount",
+  "got": 73,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "seventy three thousand",
+  "exp": 0.73,
+  "kind": "amount",
+  "got": 0.73,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh seventy three thousand",
+  "exp": 4.73,
+  "kind": "amount",
+  "got": 4.73,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "seventy four lakh",
+  "exp": 74,
+  "kind": "amount",
+  "got": 74,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "seventy four thousand",
+  "exp": 0.74,
+  "kind": "amount",
+  "got": 0.74,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh seventy four thousand",
+  "exp": 4.74,
+  "kind": "amount",
+  "got": 4.74,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "seventy five lakh",
+  "exp": 75,
+  "kind": "amount",
+  "got": 75,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "seventy five thousand",
+  "exp": 0.75,
+  "kind": "amount",
+  "got": 0.75,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh seventy five thousand",
+  "exp": 4.75,
+  "kind": "amount",
+  "got": 4.75,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "seventy six lakh",
+  "exp": 76,
+  "kind": "amount",
+  "got": 76,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "seventy six thousand",
+  "exp": 0.76,
+  "kind": "amount",
+  "got": 0.76,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh seventy six thousand",
+  "exp": 4.76,
+  "kind": "amount",
+  "got": 4.76,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "seventy seven lakh",
+  "exp": 77,
+  "kind": "amount",
+  "got": 77,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "seventy seven thousand",
+  "exp": 0.77,
+  "kind": "amount",
+  "got": 0.77,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh seventy seven thousand",
+  "exp": 4.77,
+  "kind": "amount",
+  "got": 4.77,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "seventy eight lakh",
+  "exp": 78,
+  "kind": "amount",
+  "got": 78,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "seventy eight thousand",
+  "exp": 0.78,
+  "kind": "amount",
+  "got": 0.78,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh seventy eight thousand",
+  "exp": 4.78,
+  "kind": "amount",
+  "got": 4.78,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "seventy nine lakh",
+  "exp": 79,
+  "kind": "amount",
+  "got": 79,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "seventy nine thousand",
+  "exp": 0.79,
+  "kind": "amount",
+  "got": 0.79,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh seventy nine thousand",
+  "exp": 4.79,
+  "kind": "amount",
+  "got": 4.79,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "eighty lakh",
+  "exp": 80,
+  "kind": "amount",
+  "got": 80,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "eighty thousand",
+  "exp": 0.8,
+  "kind": "amount",
+  "got": 0.8,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh eighty thousand",
+  "exp": 4.8,
+  "kind": "amount",
+  "got": 4.8,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "eighty one lakh",
+  "exp": 81,
+  "kind": "amount",
+  "got": 81,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "eighty one thousand",
+  "exp": 0.81,
+  "kind": "amount",
+  "got": 0.81,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh eighty one thousand",
+  "exp": 4.8100000000000005,
+  "kind": "amount",
+  "got": 4.81,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "eighty two lakh",
+  "exp": 82,
+  "kind": "amount",
+  "got": 82,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "eighty two thousand",
+  "exp": 0.82,
+  "kind": "amount",
+  "got": 0.82,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh eighty two thousand",
+  "exp": 4.82,
+  "kind": "amount",
+  "got": 4.82,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "eighty three lakh",
+  "exp": 83,
+  "kind": "amount",
+  "got": 83,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "eighty three thousand",
+  "exp": 0.83,
+  "kind": "amount",
+  "got": 0.83,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh eighty three thousand",
+  "exp": 4.83,
+  "kind": "amount",
+  "got": 4.83,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "eighty four lakh",
+  "exp": 84,
+  "kind": "amount",
+  "got": 84,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "eighty four thousand",
+  "exp": 0.84,
+  "kind": "amount",
+  "got": 0.84,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh eighty four thousand",
+  "exp": 4.84,
+  "kind": "amount",
+  "got": 4.84,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "eighty five lakh",
+  "exp": 85,
+  "kind": "amount",
+  "got": 85,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "eighty five thousand",
+  "exp": 0.85,
+  "kind": "amount",
+  "got": 0.85,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh eighty five thousand",
+  "exp": 4.85,
+  "kind": "amount",
+  "got": 4.85,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "eighty six lakh",
+  "exp": 86,
+  "kind": "amount",
+  "got": 86,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "eighty six thousand",
+  "exp": 0.86,
+  "kind": "amount",
+  "got": 0.86,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh eighty six thousand",
+  "exp": 4.86,
+  "kind": "amount",
+  "got": 4.86,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "eighty seven lakh",
+  "exp": 87,
+  "kind": "amount",
+  "got": 87,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "eighty seven thousand",
+  "exp": 0.87,
+  "kind": "amount",
+  "got": 0.87,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh eighty seven thousand",
+  "exp": 4.87,
+  "kind": "amount",
+  "got": 4.87,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "eighty eight lakh",
+  "exp": 88,
+  "kind": "amount",
+  "got": 88,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "eighty eight thousand",
+  "exp": 0.88,
+  "kind": "amount",
+  "got": 0.88,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh eighty eight thousand",
+  "exp": 4.88,
+  "kind": "amount",
+  "got": 4.88,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "eighty nine lakh",
+  "exp": 89,
+  "kind": "amount",
+  "got": 89,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "eighty nine thousand",
+  "exp": 0.89,
+  "kind": "amount",
+  "got": 0.89,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh eighty nine thousand",
+  "exp": 4.89,
+  "kind": "amount",
+  "got": 4.89,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "ninety lakh",
+  "exp": 90,
+  "kind": "amount",
+  "got": 90,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "ninety thousand",
+  "exp": 0.9,
+  "kind": "amount",
+  "got": 0.9,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh ninety thousand",
+  "exp": 4.9,
+  "kind": "amount",
+  "got": 4.9,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "ninety one lakh",
+  "exp": 91,
+  "kind": "amount",
+  "got": 91,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "ninety one thousand",
+  "exp": 0.91,
+  "kind": "amount",
+  "got": 0.91,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh ninety one thousand",
+  "exp": 4.91,
+  "kind": "amount",
+  "got": 4.91,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "ninety two lakh",
+  "exp": 92,
+  "kind": "amount",
+  "got": 92,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "ninety two thousand",
+  "exp": 0.92,
+  "kind": "amount",
+  "got": 0.92,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh ninety two thousand",
+  "exp": 4.92,
+  "kind": "amount",
+  "got": 4.92,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "ninety three lakh",
+  "exp": 93,
+  "kind": "amount",
+  "got": 93,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "ninety three thousand",
+  "exp": 0.93,
+  "kind": "amount",
+  "got": 0.93,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh ninety three thousand",
+  "exp": 4.93,
+  "kind": "amount",
+  "got": 4.93,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "ninety four lakh",
+  "exp": 94,
+  "kind": "amount",
+  "got": 94,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "ninety four thousand",
+  "exp": 0.94,
+  "kind": "amount",
+  "got": 0.94,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh ninety four thousand",
+  "exp": 4.9399999999999995,
+  "kind": "amount",
+  "got": 4.94,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "ninety five lakh",
+  "exp": 95,
+  "kind": "amount",
+  "got": 95,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "ninety five thousand",
+  "exp": 0.95,
+  "kind": "amount",
+  "got": 0.95,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh ninety five thousand",
+  "exp": 4.95,
+  "kind": "amount",
+  "got": 4.95,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "ninety six lakh",
+  "exp": 96,
+  "kind": "amount",
+  "got": 96,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "ninety six thousand",
+  "exp": 0.96,
+  "kind": "amount",
+  "got": 0.96,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh ninety six thousand",
+  "exp": 4.96,
+  "kind": "amount",
+  "got": 4.96,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "ninety seven lakh",
+  "exp": 97,
+  "kind": "amount",
+  "got": 97,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "ninety seven thousand",
+  "exp": 0.97,
+  "kind": "amount",
+  "got": 0.97,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh ninety seven thousand",
+  "exp": 4.97,
+  "kind": "amount",
+  "got": 4.97,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "ninety eight lakh",
+  "exp": 98,
+  "kind": "amount",
+  "got": 98,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "ninety eight thousand",
+  "exp": 0.98,
+  "kind": "amount",
+  "got": 0.98,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh ninety eight thousand",
+  "exp": 4.98,
+  "kind": "amount",
+  "got": 4.98,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "ninety nine lakh",
+  "exp": 99,
+  "kind": "amount",
+  "got": 99,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "ninety nine thousand",
+  "exp": 0.99,
+  "kind": "amount",
+  "got": 0.99,
+  "st": "pass"
+ },
+ {
+  "l": "en",
+  "t": "four lakh ninety nine thousand",
+  "exp": 4.99,
+  "kind": "amount",
+  "got": 4.99,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "एक लाख",
+  "exp": 1,
+  "kind": "amount",
+  "got": 1,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "दो लाख",
+  "exp": 2,
+  "kind": "amount",
+  "got": 2,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "तीन लाख",
+  "exp": 3,
+  "kind": "amount",
+  "got": 3,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख",
+  "exp": 4,
+  "kind": "amount",
+  "got": 4,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "पाँच लाख",
+  "exp": 5,
+  "kind": "amount",
+  "got": 5,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "छह लाख",
+  "exp": 6,
+  "kind": "amount",
+  "got": 6,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "सात लाख",
+  "exp": 7,
+  "kind": "amount",
+  "got": 7,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "आठ लाख",
+  "exp": 8,
+  "kind": "amount",
+  "got": 8,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "नौ लाख",
+  "exp": 9,
+  "kind": "amount",
+  "got": 9,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "दस लाख",
+  "exp": 10,
+  "kind": "amount",
+  "got": 10,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "दस हज़ार",
+  "exp": 0.1,
+  "kind": "amount",
+  "got": 0.1,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख दस हज़ार",
+  "exp": 4.1,
+  "kind": "amount",
+  "got": 4.1,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "ग्यारह लाख",
+  "exp": 11,
+  "kind": "amount",
+  "got": 11,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "ग्यारह हज़ार",
+  "exp": 0.11,
+  "kind": "amount",
+  "got": 0.11,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख ग्यारह हज़ार",
+  "exp": 4.11,
+  "kind": "amount",
+  "got": 4.11,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "बारह लाख",
+  "exp": 12,
+  "kind": "amount",
+  "got": 12,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "बारह हज़ार",
+  "exp": 0.12,
+  "kind": "amount",
+  "got": 0.12,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख बारह हज़ार",
+  "exp": 4.12,
+  "kind": "amount",
+  "got": 4.12,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "तेरह लाख",
+  "exp": 13,
+  "kind": "amount",
+  "got": 13,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "तेरह हज़ार",
+  "exp": 0.13,
+  "kind": "amount",
+  "got": 0.13,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख तेरह हज़ार",
+  "exp": 4.13,
+  "kind": "amount",
+  "got": 4.13,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चौदह लाख",
+  "exp": 14,
+  "kind": "amount",
+  "got": 14,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चौदह हज़ार",
+  "exp": 0.14,
+  "kind": "amount",
+  "got": 0.14,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख चौदह हज़ार",
+  "exp": 4.14,
+  "kind": "amount",
+  "got": 4.14,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "पंद्रह लाख",
+  "exp": 15,
+  "kind": "amount",
+  "got": 15,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "पंद्रह हज़ार",
+  "exp": 0.15,
+  "kind": "amount",
+  "got": 0.15,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख पंद्रह हज़ार",
+  "exp": 4.15,
+  "kind": "amount",
+  "got": 4.15,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "सोलह लाख",
+  "exp": 16,
+  "kind": "amount",
+  "got": 16,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "सोलह हज़ार",
+  "exp": 0.16,
+  "kind": "amount",
+  "got": 0.16,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख सोलह हज़ार",
+  "exp": 4.16,
+  "kind": "amount",
+  "got": 4.16,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "सत्रह लाख",
+  "exp": 17,
+  "kind": "amount",
+  "got": 17,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "सत्रह हज़ार",
+  "exp": 0.17,
+  "kind": "amount",
+  "got": 0.17,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख सत्रह हज़ार",
+  "exp": 4.17,
+  "kind": "amount",
+  "got": 4.17,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "अठारह लाख",
+  "exp": 18,
+  "kind": "amount",
+  "got": 18,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "अठारह हज़ार",
+  "exp": 0.18,
+  "kind": "amount",
+  "got": 0.18,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख अठारह हज़ार",
+  "exp": 4.18,
+  "kind": "amount",
+  "got": 4.18,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "उन्नीस लाख",
+  "exp": 19,
+  "kind": "amount",
+  "got": 19,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "उन्नीस हज़ार",
+  "exp": 0.19,
+  "kind": "amount",
+  "got": 0.19,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख उन्नीस हज़ार",
+  "exp": 4.19,
+  "kind": "amount",
+  "got": 4.19,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "बीस लाख",
+  "exp": 20,
+  "kind": "amount",
+  "got": 20,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "बीस हज़ार",
+  "exp": 0.2,
+  "kind": "amount",
+  "got": 0.2,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख बीस हज़ार",
+  "exp": 4.2,
+  "kind": "amount",
+  "got": 4.2,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "इक्कीस लाख",
+  "exp": 21,
+  "kind": "amount",
+  "got": 21,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "इक्कीस हज़ार",
+  "exp": 0.21,
+  "kind": "amount",
+  "got": 0.21,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख इक्कीस हज़ार",
+  "exp": 4.21,
+  "kind": "amount",
+  "got": 4.21,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "बाईस लाख",
+  "exp": 22,
+  "kind": "amount",
+  "got": 22,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "बाईस हज़ार",
+  "exp": 0.22,
+  "kind": "amount",
+  "got": 0.22,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख बाईस हज़ार",
+  "exp": 4.22,
+  "kind": "amount",
+  "got": 4.22,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "तेईस लाख",
+  "exp": 23,
+  "kind": "amount",
+  "got": 23,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "तेईस हज़ार",
+  "exp": 0.23,
+  "kind": "amount",
+  "got": 0.23,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख तेईस हज़ार",
+  "exp": 4.23,
+  "kind": "amount",
+  "got": 4.23,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चौबीस लाख",
+  "exp": 24,
+  "kind": "amount",
+  "got": 24,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चौबीस हज़ार",
+  "exp": 0.24,
+  "kind": "amount",
+  "got": 0.24,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख चौबीस हज़ार",
+  "exp": 4.24,
+  "kind": "amount",
+  "got": 4.24,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "पच्चीस लाख",
+  "exp": 25,
+  "kind": "amount",
+  "got": 25,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "पच्चीस हज़ार",
+  "exp": 0.25,
+  "kind": "amount",
+  "got": 0.25,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख पच्चीस हज़ार",
+  "exp": 4.25,
+  "kind": "amount",
+  "got": 4.25,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "छब्बीस लाख",
+  "exp": 26,
+  "kind": "amount",
+  "got": 26,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "छब्बीस हज़ार",
+  "exp": 0.26,
+  "kind": "amount",
+  "got": 0.26,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख छब्बीस हज़ार",
+  "exp": 4.26,
+  "kind": "amount",
+  "got": 4.26,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "सत्ताईस लाख",
+  "exp": 27,
+  "kind": "amount",
+  "got": 27,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "सत्ताईस हज़ार",
+  "exp": 0.27,
+  "kind": "amount",
+  "got": 0.27,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख सत्ताईस हज़ार",
+  "exp": 4.27,
+  "kind": "amount",
+  "got": 4.27,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "अट्ठाईस लाख",
+  "exp": 28,
+  "kind": "amount",
+  "got": 28,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "अट्ठाईस हज़ार",
+  "exp": 0.28,
+  "kind": "amount",
+  "got": 0.28,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख अट्ठाईस हज़ार",
+  "exp": 4.28,
+  "kind": "amount",
+  "got": 4.28,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "उनतीस लाख",
+  "exp": 29,
+  "kind": "amount",
+  "got": 29,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "उनतीस हज़ार",
+  "exp": 0.29,
+  "kind": "amount",
+  "got": 0.29,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख उनतीस हज़ार",
+  "exp": 4.29,
+  "kind": "amount",
+  "got": 4.29,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "तीस लाख",
+  "exp": 30,
+  "kind": "amount",
+  "got": 30,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "तीस हज़ार",
+  "exp": 0.3,
+  "kind": "amount",
+  "got": 0.3,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख तीस हज़ार",
+  "exp": 4.3,
+  "kind": "amount",
+  "got": 4.3,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "इकतीस लाख",
+  "exp": 31,
+  "kind": "amount",
+  "got": 31,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "इकतीस हज़ार",
+  "exp": 0.31,
+  "kind": "amount",
+  "got": 0.31,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख इकतीस हज़ार",
+  "exp": 4.31,
+  "kind": "amount",
+  "got": 4.31,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "बत्तीस लाख",
+  "exp": 32,
+  "kind": "amount",
+  "got": 32,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "बत्तीस हज़ार",
+  "exp": 0.32,
+  "kind": "amount",
+  "got": 0.32,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख बत्तीस हज़ार",
+  "exp": 4.32,
+  "kind": "amount",
+  "got": 4.32,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "तैंतीस लाख",
+  "exp": 33,
+  "kind": "amount",
+  "got": 33,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "तैंतीस हज़ार",
+  "exp": 0.33,
+  "kind": "amount",
+  "got": 0.33,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख तैंतीस हज़ार",
+  "exp": 4.33,
+  "kind": "amount",
+  "got": 4.33,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चौंतीस लाख",
+  "exp": 34,
+  "kind": "amount",
+  "got": 34,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चौंतीस हज़ार",
+  "exp": 0.34,
+  "kind": "amount",
+  "got": 0.34,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख चौंतीस हज़ार",
+  "exp": 4.34,
+  "kind": "amount",
+  "got": 4.34,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "पैंतीस लाख",
+  "exp": 35,
+  "kind": "amount",
+  "got": 35,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "पैंतीस हज़ार",
+  "exp": 0.35,
+  "kind": "amount",
+  "got": 0.35,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख पैंतीस हज़ार",
+  "exp": 4.35,
+  "kind": "amount",
+  "got": 4.35,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "छत्तीस लाख",
+  "exp": 36,
+  "kind": "amount",
+  "got": 36,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "छत्तीस हज़ार",
+  "exp": 0.36,
+  "kind": "amount",
+  "got": 0.36,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख छत्तीस हज़ार",
+  "exp": 4.36,
+  "kind": "amount",
+  "got": 4.36,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "सैंतीस लाख",
+  "exp": 37,
+  "kind": "amount",
+  "got": 37,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "सैंतीस हज़ार",
+  "exp": 0.37,
+  "kind": "amount",
+  "got": 0.37,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख सैंतीस हज़ार",
+  "exp": 4.37,
+  "kind": "amount",
+  "got": 4.37,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "अड़तीस लाख",
+  "exp": 38,
+  "kind": "amount",
+  "got": 38,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "अड़तीस हज़ार",
+  "exp": 0.38,
+  "kind": "amount",
+  "got": 0.38,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख अड़तीस हज़ार",
+  "exp": 4.38,
+  "kind": "amount",
+  "got": 4.38,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "उनतालीस लाख",
+  "exp": 39,
+  "kind": "amount",
+  "got": 39,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "उनतालीस हज़ार",
+  "exp": 0.39,
+  "kind": "amount",
+  "got": 0.39,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख उनतालीस हज़ार",
+  "exp": 4.39,
+  "kind": "amount",
+  "got": 4.39,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चालीस लाख",
+  "exp": 40,
+  "kind": "amount",
+  "got": 40,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चालीस हज़ार",
+  "exp": 0.4,
+  "kind": "amount",
+  "got": 0.4,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख चालीस हज़ार",
+  "exp": 4.4,
+  "kind": "amount",
+  "got": 4.4,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "इकतालीस लाख",
+  "exp": 41,
+  "kind": "amount",
+  "got": 41,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "इकतालीस हज़ार",
+  "exp": 0.41,
+  "kind": "amount",
+  "got": 0.41,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख इकतालीस हज़ार",
+  "exp": 4.41,
+  "kind": "amount",
+  "got": 4.41,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "बयालीस लाख",
+  "exp": 42,
+  "kind": "amount",
+  "got": 42,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "बयालीस हज़ार",
+  "exp": 0.42,
+  "kind": "amount",
+  "got": 0.42,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख बयालीस हज़ार",
+  "exp": 4.42,
+  "kind": "amount",
+  "got": 4.42,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "तैंतालीस लाख",
+  "exp": 43,
+  "kind": "amount",
+  "got": 43,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "तैंतालीस हज़ार",
+  "exp": 0.43,
+  "kind": "amount",
+  "got": 0.43,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख तैंतालीस हज़ार",
+  "exp": 4.43,
+  "kind": "amount",
+  "got": 4.43,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चौवालीस लाख",
+  "exp": 44,
+  "kind": "amount",
+  "got": 44,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चौवालीस हज़ार",
+  "exp": 0.44,
+  "kind": "amount",
+  "got": 0.44,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख चौवालीस हज़ार",
+  "exp": 4.44,
+  "kind": "amount",
+  "got": 4.44,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "पैंतालीस लाख",
+  "exp": 45,
+  "kind": "amount",
+  "got": 45,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "पैंतालीस हज़ार",
+  "exp": 0.45,
+  "kind": "amount",
+  "got": 0.45,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख पैंतालीस हज़ार",
+  "exp": 4.45,
+  "kind": "amount",
+  "got": 4.45,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "छियालीस लाख",
+  "exp": 46,
+  "kind": "amount",
+  "got": 46,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "छियालीस हज़ार",
+  "exp": 0.46,
+  "kind": "amount",
+  "got": 0.46,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख छियालीस हज़ार",
+  "exp": 4.46,
+  "kind": "amount",
+  "got": 4.46,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "सैंतालीस लाख",
+  "exp": 47,
+  "kind": "amount",
+  "got": 47,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "सैंतालीस हज़ार",
+  "exp": 0.47,
+  "kind": "amount",
+  "got": 0.47,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख सैंतालीस हज़ार",
+  "exp": 4.47,
+  "kind": "amount",
+  "got": 4.47,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "अड़तालीस लाख",
+  "exp": 48,
+  "kind": "amount",
+  "got": 48,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "अड़तालीस हज़ार",
+  "exp": 0.48,
+  "kind": "amount",
+  "got": 0.48,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख अड़तालीस हज़ार",
+  "exp": 4.48,
+  "kind": "amount",
+  "got": 4.48,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "उनचास लाख",
+  "exp": 49,
+  "kind": "amount",
+  "got": 49,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "उनचास हज़ार",
+  "exp": 0.49,
+  "kind": "amount",
+  "got": 0.49,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख उनचास हज़ार",
+  "exp": 4.49,
+  "kind": "amount",
+  "got": 4.49,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "पचास लाख",
+  "exp": 50,
+  "kind": "amount",
+  "got": 50,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "पचास हज़ार",
+  "exp": 0.5,
+  "kind": "amount",
+  "got": 0.5,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख पचास हज़ार",
+  "exp": 4.5,
+  "kind": "amount",
+  "got": 4.5,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "इक्यावन लाख",
+  "exp": 51,
+  "kind": "amount",
+  "got": 51,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "इक्यावन हज़ार",
+  "exp": 0.51,
+  "kind": "amount",
+  "got": 0.51,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख इक्यावन हज़ार",
+  "exp": 4.51,
+  "kind": "amount",
+  "got": 4.51,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "बावन लाख",
+  "exp": 52,
+  "kind": "amount",
+  "got": 52,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "बावन हज़ार",
+  "exp": 0.52,
+  "kind": "amount",
+  "got": 0.52,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख बावन हज़ार",
+  "exp": 4.52,
+  "kind": "amount",
+  "got": 4.52,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "तिरपन लाख",
+  "exp": 53,
+  "kind": "amount",
+  "got": 53,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "तिरपन हज़ार",
+  "exp": 0.53,
+  "kind": "amount",
+  "got": 0.53,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख तिरपन हज़ार",
+  "exp": 4.53,
+  "kind": "amount",
+  "got": 4.53,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चौवन लाख",
+  "exp": 54,
+  "kind": "amount",
+  "got": 54,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चौवन हज़ार",
+  "exp": 0.54,
+  "kind": "amount",
+  "got": 0.54,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख चौवन हज़ार",
+  "exp": 4.54,
+  "kind": "amount",
+  "got": 4.54,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "पचपन लाख",
+  "exp": 55,
+  "kind": "amount",
+  "got": 55,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "पचपन हज़ार",
+  "exp": 0.55,
+  "kind": "amount",
+  "got": 0.55,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख पचपन हज़ार",
+  "exp": 4.55,
+  "kind": "amount",
+  "got": 4.55,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "छप्पन लाख",
+  "exp": 56,
+  "kind": "amount",
+  "got": 56,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "छप्पन हज़ार",
+  "exp": 0.56,
+  "kind": "amount",
+  "got": 0.56,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख छप्पन हज़ार",
+  "exp": 4.5600000000000005,
+  "kind": "amount",
+  "got": 4.56,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "सत्तावन लाख",
+  "exp": 57,
+  "kind": "amount",
+  "got": 57,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "सत्तावन हज़ार",
+  "exp": 0.57,
+  "kind": "amount",
+  "got": 0.57,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख सत्तावन हज़ार",
+  "exp": 4.57,
+  "kind": "amount",
+  "got": 4.57,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "अट्ठावन लाख",
+  "exp": 58,
+  "kind": "amount",
+  "got": 58,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "अट्ठावन हज़ार",
+  "exp": 0.58,
+  "kind": "amount",
+  "got": 0.58,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख अट्ठावन हज़ार",
+  "exp": 4.58,
+  "kind": "amount",
+  "got": 4.58,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "उनसठ लाख",
+  "exp": 59,
+  "kind": "amount",
+  "got": 59,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "उनसठ हज़ार",
+  "exp": 0.59,
+  "kind": "amount",
+  "got": 0.59,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख उनसठ हज़ार",
+  "exp": 4.59,
+  "kind": "amount",
+  "got": 4.59,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "साठ लाख",
+  "exp": 60,
+  "kind": "amount",
+  "got": 60,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "साठ हज़ार",
+  "exp": 0.6,
+  "kind": "amount",
+  "got": 0.6,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख साठ हज़ार",
+  "exp": 4.6,
+  "kind": "amount",
+  "got": 4.6,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "इकसठ लाख",
+  "exp": 61,
+  "kind": "amount",
+  "got": 61,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "इकसठ हज़ार",
+  "exp": 0.61,
+  "kind": "amount",
+  "got": 0.61,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख इकसठ हज़ार",
+  "exp": 4.61,
+  "kind": "amount",
+  "got": 4.61,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "बासठ लाख",
+  "exp": 62,
+  "kind": "amount",
+  "got": 62,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "बासठ हज़ार",
+  "exp": 0.62,
+  "kind": "amount",
+  "got": 0.62,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख बासठ हज़ार",
+  "exp": 4.62,
+  "kind": "amount",
+  "got": 4.62,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "तिरसठ लाख",
+  "exp": 63,
+  "kind": "amount",
+  "got": 63,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "तिरसठ हज़ार",
+  "exp": 0.63,
+  "kind": "amount",
+  "got": 0.63,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख तिरसठ हज़ार",
+  "exp": 4.63,
+  "kind": "amount",
+  "got": 4.63,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चौंसठ लाख",
+  "exp": 64,
+  "kind": "amount",
+  "got": 64,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चौंसठ हज़ार",
+  "exp": 0.64,
+  "kind": "amount",
+  "got": 0.64,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख चौंसठ हज़ार",
+  "exp": 4.64,
+  "kind": "amount",
+  "got": 4.64,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "पैंसठ लाख",
+  "exp": 65,
+  "kind": "amount",
+  "got": 65,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "पैंसठ हज़ार",
+  "exp": 0.65,
+  "kind": "amount",
+  "got": 0.65,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख पैंसठ हज़ार",
+  "exp": 4.65,
+  "kind": "amount",
+  "got": 4.65,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "छियासठ लाख",
+  "exp": 66,
+  "kind": "amount",
+  "got": 66,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "छियासठ हज़ार",
+  "exp": 0.66,
+  "kind": "amount",
+  "got": 0.66,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख छियासठ हज़ार",
+  "exp": 4.66,
+  "kind": "amount",
+  "got": 4.66,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "सड़सठ लाख",
+  "exp": 67,
+  "kind": "amount",
+  "got": 67,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "सड़सठ हज़ार",
+  "exp": 0.67,
+  "kind": "amount",
+  "got": 0.67,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख सड़सठ हज़ार",
+  "exp": 4.67,
+  "kind": "amount",
+  "got": 4.67,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "अड़सठ लाख",
+  "exp": 68,
+  "kind": "amount",
+  "got": 68,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "अड़सठ हज़ार",
+  "exp": 0.68,
+  "kind": "amount",
+  "got": 0.68,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख अड़सठ हज़ार",
+  "exp": 4.68,
+  "kind": "amount",
+  "got": 4.68,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "उनहत्तर लाख",
+  "exp": 69,
+  "kind": "amount",
+  "got": 69,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "उनहत्तर हज़ार",
+  "exp": 0.69,
+  "kind": "amount",
+  "got": 0.69,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख उनहत्तर हज़ार",
+  "exp": 4.6899999999999995,
+  "kind": "amount",
+  "got": 4.69,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "सत्तर लाख",
+  "exp": 70,
+  "kind": "amount",
+  "got": 70,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "सत्तर हज़ार",
+  "exp": 0.7,
+  "kind": "amount",
+  "got": 0.7,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख सत्तर हज़ार",
+  "exp": 4.7,
+  "kind": "amount",
+  "got": 4.7,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "इकहत्तर लाख",
+  "exp": 71,
+  "kind": "amount",
+  "got": 71,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "इकहत्तर हज़ार",
+  "exp": 0.71,
+  "kind": "amount",
+  "got": 0.71,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख इकहत्तर हज़ार",
+  "exp": 4.71,
+  "kind": "amount",
+  "got": 4.71,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "बहत्तर लाख",
+  "exp": 72,
+  "kind": "amount",
+  "got": 72,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "बहत्तर हज़ार",
+  "exp": 0.72,
+  "kind": "amount",
+  "got": 0.72,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख बहत्तर हज़ार",
+  "exp": 4.72,
+  "kind": "amount",
+  "got": 4.72,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "तिहत्तर लाख",
+  "exp": 73,
+  "kind": "amount",
+  "got": 73,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "तिहत्तर हज़ार",
+  "exp": 0.73,
+  "kind": "amount",
+  "got": 0.73,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख तिहत्तर हज़ार",
+  "exp": 4.73,
+  "kind": "amount",
+  "got": 4.73,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चौहत्तर लाख",
+  "exp": 74,
+  "kind": "amount",
+  "got": 74,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चौहत्तर हज़ार",
+  "exp": 0.74,
+  "kind": "amount",
+  "got": 0.74,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख चौहत्तर हज़ार",
+  "exp": 4.74,
+  "kind": "amount",
+  "got": 4.74,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "पचहत्तर लाख",
+  "exp": 75,
+  "kind": "amount",
+  "got": 75,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "पचहत्तर हज़ार",
+  "exp": 0.75,
+  "kind": "amount",
+  "got": 0.75,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख पचहत्तर हज़ार",
+  "exp": 4.75,
+  "kind": "amount",
+  "got": 4.75,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "छिहत्तर लाख",
+  "exp": 76,
+  "kind": "amount",
+  "got": 76,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "छिहत्तर हज़ार",
+  "exp": 0.76,
+  "kind": "amount",
+  "got": 0.76,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख छिहत्तर हज़ार",
+  "exp": 4.76,
+  "kind": "amount",
+  "got": 4.76,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "सतहत्तर लाख",
+  "exp": 77,
+  "kind": "amount",
+  "got": 77,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "सतहत्तर हज़ार",
+  "exp": 0.77,
+  "kind": "amount",
+  "got": 0.77,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख सतहत्तर हज़ार",
+  "exp": 4.77,
+  "kind": "amount",
+  "got": 4.77,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "अठहत्तर लाख",
+  "exp": 78,
+  "kind": "amount",
+  "got": 78,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "अठहत्तर हज़ार",
+  "exp": 0.78,
+  "kind": "amount",
+  "got": 0.78,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख अठहत्तर हज़ार",
+  "exp": 4.78,
+  "kind": "amount",
+  "got": 4.78,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "उनासी लाख",
+  "exp": 79,
+  "kind": "amount",
+  "got": 79,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "उनासी हज़ार",
+  "exp": 0.79,
+  "kind": "amount",
+  "got": 0.79,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख उनासी हज़ार",
+  "exp": 4.79,
+  "kind": "amount",
+  "got": 4.79,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "अस्सी लाख",
+  "exp": 80,
+  "kind": "amount",
+  "got": 80,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "अस्सी हज़ार",
+  "exp": 0.8,
+  "kind": "amount",
+  "got": 0.8,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख अस्सी हज़ार",
+  "exp": 4.8,
+  "kind": "amount",
+  "got": 4.8,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "इक्यासी लाख",
+  "exp": 81,
+  "kind": "amount",
+  "got": 81,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "इक्यासी हज़ार",
+  "exp": 0.81,
+  "kind": "amount",
+  "got": 0.81,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख इक्यासी हज़ार",
+  "exp": 4.8100000000000005,
+  "kind": "amount",
+  "got": 4.81,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "बयासी लाख",
+  "exp": 82,
+  "kind": "amount",
+  "got": 82,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "बयासी हज़ार",
+  "exp": 0.82,
+  "kind": "amount",
+  "got": 0.82,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख बयासी हज़ार",
+  "exp": 4.82,
+  "kind": "amount",
+  "got": 4.82,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "तिरासी लाख",
+  "exp": 83,
+  "kind": "amount",
+  "got": 83,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "तिरासी हज़ार",
+  "exp": 0.83,
+  "kind": "amount",
+  "got": 0.83,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख तिरासी हज़ार",
+  "exp": 4.83,
+  "kind": "amount",
+  "got": 4.83,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चौरासी लाख",
+  "exp": 84,
+  "kind": "amount",
+  "got": 84,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चौरासी हज़ार",
+  "exp": 0.84,
+  "kind": "amount",
+  "got": 0.84,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख चौरासी हज़ार",
+  "exp": 4.84,
+  "kind": "amount",
+  "got": 4.84,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "पचासी लाख",
+  "exp": 85,
+  "kind": "amount",
+  "got": 85,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "पचासी हज़ार",
+  "exp": 0.85,
+  "kind": "amount",
+  "got": 0.85,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख पचासी हज़ार",
+  "exp": 4.85,
+  "kind": "amount",
+  "got": 4.85,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "छियासी लाख",
+  "exp": 86,
+  "kind": "amount",
+  "got": 86,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "छियासी हज़ार",
+  "exp": 0.86,
+  "kind": "amount",
+  "got": 0.86,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख छियासी हज़ार",
+  "exp": 4.86,
+  "kind": "amount",
+  "got": 4.86,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "सत्तासी लाख",
+  "exp": 87,
+  "kind": "none",
+  "st": "reask"
+ },
+ {
+  "l": "hi",
+  "t": "सत्तासी हज़ार",
+  "exp": 0.87,
+  "kind": "none",
+  "st": "reask"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख सत्तासी हज़ार",
+  "exp": 4.87,
+  "kind": "amount",
+  "got": 4,
+  "st": "WRONG"
+ },
+ {
+  "l": "hi",
+  "t": "अट्ठासी लाख",
+  "exp": 88,
+  "kind": "none",
+  "st": "reask"
+ },
+ {
+  "l": "hi",
+  "t": "अट्ठासी हज़ार",
+  "exp": 0.88,
+  "kind": "none",
+  "st": "reask"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख अट्ठासी हज़ार",
+  "exp": 4.88,
+  "kind": "amount",
+  "got": 4,
+  "st": "WRONG"
+ },
+ {
+  "l": "hi",
+  "t": "नवासी लाख",
+  "exp": 89,
+  "kind": "amount",
+  "got": 89,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "नवासी हज़ार",
+  "exp": 0.89,
+  "kind": "amount",
+  "got": 0.89,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख नवासी हज़ार",
+  "exp": 4.89,
+  "kind": "amount",
+  "got": 4.89,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "नब्बे लाख",
+  "exp": 90,
+  "kind": "amount",
+  "got": 90,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "नब्बे हज़ार",
+  "exp": 0.9,
+  "kind": "amount",
+  "got": 0.9,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख नब्बे हज़ार",
+  "exp": 4.9,
+  "kind": "amount",
+  "got": 4.9,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "इक्यानवे लाख",
+  "exp": 91,
+  "kind": "amount",
+  "got": 91,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "इक्यानवे हज़ार",
+  "exp": 0.91,
+  "kind": "amount",
+  "got": 0.91,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख इक्यानवे हज़ार",
+  "exp": 4.91,
+  "kind": "amount",
+  "got": 4.91,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "बानवे लाख",
+  "exp": 92,
+  "kind": "amount",
+  "got": 92,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "बानवे हज़ार",
+  "exp": 0.92,
+  "kind": "amount",
+  "got": 0.92,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख बानवे हज़ार",
+  "exp": 4.92,
+  "kind": "amount",
+  "got": 4.92,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "तिरानवे लाख",
+  "exp": 93,
+  "kind": "amount",
+  "got": 93,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "तिरानवे हज़ार",
+  "exp": 0.93,
+  "kind": "amount",
+  "got": 0.93,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख तिरानवे हज़ार",
+  "exp": 4.93,
+  "kind": "amount",
+  "got": 4.93,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चौरानवे लाख",
+  "exp": 94,
+  "kind": "amount",
+  "got": 94,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चौरानवे हज़ार",
+  "exp": 0.94,
+  "kind": "amount",
+  "got": 0.94,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख चौरानवे हज़ार",
+  "exp": 4.9399999999999995,
+  "kind": "amount",
+  "got": 4.94,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "पंचानवे लाख",
+  "exp": 95,
+  "kind": "none",
+  "st": "reask"
+ },
+ {
+  "l": "hi",
+  "t": "पंचानवे हज़ार",
+  "exp": 0.95,
+  "kind": "none",
+  "st": "reask"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख पंचानवे हज़ार",
+  "exp": 4.95,
+  "kind": "amount",
+  "got": 4,
+  "st": "WRONG"
+ },
+ {
+  "l": "hi",
+  "t": "छियानवे लाख",
+  "exp": 96,
+  "kind": "amount",
+  "got": 96,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "छियानवे हज़ार",
+  "exp": 0.96,
+  "kind": "amount",
+  "got": 0.96,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख छियानवे हज़ार",
+  "exp": 4.96,
+  "kind": "amount",
+  "got": 4.96,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "सत्तानवे लाख",
+  "exp": 97,
+  "kind": "amount",
+  "got": 97,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "सत्तानवे हज़ार",
+  "exp": 0.97,
+  "kind": "amount",
+  "got": 0.97,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख सत्तानवे हज़ार",
+  "exp": 4.97,
+  "kind": "amount",
+  "got": 4.97,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "अट्ठानवे लाख",
+  "exp": 98,
+  "kind": "amount",
+  "got": 98,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "अट्ठानवे हज़ार",
+  "exp": 0.98,
+  "kind": "amount",
+  "got": 0.98,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख अट्ठानवे हज़ार",
+  "exp": 4.98,
+  "kind": "amount",
+  "got": 4.98,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "निन्यानवे लाख",
+  "exp": 99,
+  "kind": "amount",
+  "got": 99,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "निन्यानवे हज़ार",
+  "exp": 0.99,
+  "kind": "amount",
+  "got": 0.99,
+  "st": "pass"
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख निन्यानवे हज़ार",
+  "exp": 4.99,
+  "kind": "amount",
+  "got": 4.99,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "एक लाख",
+  "exp": 1,
+  "kind": "amount",
+  "got": 1,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "दोन लाख",
+  "exp": 2,
+  "kind": "amount",
+  "got": 2,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "तीन लाख",
+  "exp": 3,
+  "kind": "amount",
+  "got": 3,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख",
+  "exp": 4,
+  "kind": "amount",
+  "got": 4,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "पाच लाख",
+  "exp": 5,
+  "kind": "amount",
+  "got": 5,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "सहा लाख",
+  "exp": 6,
+  "kind": "amount",
+  "got": 6,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "सात लाख",
+  "exp": 7,
+  "kind": "amount",
+  "got": 7,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "आठ लाख",
+  "exp": 8,
+  "kind": "amount",
+  "got": 8,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "नऊ लाख",
+  "exp": 9,
+  "kind": "amount",
+  "got": 9,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "दहा लाख",
+  "exp": 10,
+  "kind": "amount",
+  "got": 10,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "दहा हजार",
+  "exp": 0.1,
+  "kind": "amount",
+  "got": 0.1,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख दहा हजार",
+  "exp": 4.1,
+  "kind": "amount",
+  "got": 4.1,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "अकरा लाख",
+  "exp": 11,
+  "kind": "amount",
+  "got": 11,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "अकरा हजार",
+  "exp": 0.11,
+  "kind": "amount",
+  "got": 0.11,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख अकरा हजार",
+  "exp": 4.11,
+  "kind": "amount",
+  "got": 4.11,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "बारा लाख",
+  "exp": 12,
+  "kind": "amount",
+  "got": 12,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "बारा हजार",
+  "exp": 0.12,
+  "kind": "amount",
+  "got": 0.12,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख बारा हजार",
+  "exp": 4.12,
+  "kind": "amount",
+  "got": 4.12,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "तेरा लाख",
+  "exp": 13,
+  "kind": "amount",
+  "got": 13,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "तेरा हजार",
+  "exp": 0.13,
+  "kind": "amount",
+  "got": 0.13,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख तेरा हजार",
+  "exp": 4.13,
+  "kind": "amount",
+  "got": 4.13,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चौदा लाख",
+  "exp": 14,
+  "kind": "amount",
+  "got": 14,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चौदा हजार",
+  "exp": 0.14,
+  "kind": "amount",
+  "got": 0.14,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख चौदा हजार",
+  "exp": 4.14,
+  "kind": "amount",
+  "got": 4.14,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "पंधरा लाख",
+  "exp": 15,
+  "kind": "amount",
+  "got": 15,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "पंधरा हजार",
+  "exp": 0.15,
+  "kind": "amount",
+  "got": 0.15,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख पंधरा हजार",
+  "exp": 4.15,
+  "kind": "amount",
+  "got": 4.15,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "सोळा लाख",
+  "exp": 16,
+  "kind": "amount",
+  "got": 16,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "सोळा हजार",
+  "exp": 0.16,
+  "kind": "amount",
+  "got": 0.16,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख सोळा हजार",
+  "exp": 4.16,
+  "kind": "amount",
+  "got": 4.16,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "सतरा लाख",
+  "exp": 17,
+  "kind": "amount",
+  "got": 17,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "सतरा हजार",
+  "exp": 0.17,
+  "kind": "amount",
+  "got": 0.17,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख सतरा हजार",
+  "exp": 4.17,
+  "kind": "amount",
+  "got": 4.17,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "अठरा लाख",
+  "exp": 18,
+  "kind": "amount",
+  "got": 18,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "अठरा हजार",
+  "exp": 0.18,
+  "kind": "amount",
+  "got": 0.18,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख अठरा हजार",
+  "exp": 4.18,
+  "kind": "amount",
+  "got": 4.18,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "एकोणीस लाख",
+  "exp": 19,
+  "kind": "amount",
+  "got": 19,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "एकोणीस हजार",
+  "exp": 0.19,
+  "kind": "amount",
+  "got": 0.19,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख एकोणीस हजार",
+  "exp": 4.19,
+  "kind": "amount",
+  "got": 4.19,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "वीस लाख",
+  "exp": 20,
+  "kind": "amount",
+  "got": 20,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "वीस हजार",
+  "exp": 0.2,
+  "kind": "amount",
+  "got": 0.2,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख वीस हजार",
+  "exp": 4.2,
+  "kind": "amount",
+  "got": 4.2,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "एकवीस लाख",
+  "exp": 21,
+  "kind": "amount",
+  "got": 21,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "एकवीस हजार",
+  "exp": 0.21,
+  "kind": "amount",
+  "got": 0.21,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख एकवीस हजार",
+  "exp": 4.21,
+  "kind": "amount",
+  "got": 4.21,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "बावीस लाख",
+  "exp": 22,
+  "kind": "amount",
+  "got": 22,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "बावीस हजार",
+  "exp": 0.22,
+  "kind": "amount",
+  "got": 0.22,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख बावीस हजार",
+  "exp": 4.22,
+  "kind": "amount",
+  "got": 4.22,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "तेवीस लाख",
+  "exp": 23,
+  "kind": "amount",
+  "got": 23,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "तेवीस हजार",
+  "exp": 0.23,
+  "kind": "amount",
+  "got": 0.23,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख तेवीस हजार",
+  "exp": 4.23,
+  "kind": "amount",
+  "got": 4.23,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चोवीस लाख",
+  "exp": 24,
+  "kind": "amount",
+  "got": 24,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चोवीस हजार",
+  "exp": 0.24,
+  "kind": "amount",
+  "got": 0.24,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख चोवीस हजार",
+  "exp": 4.24,
+  "kind": "amount",
+  "got": 4.24,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "पंचवीस लाख",
+  "exp": 25,
+  "kind": "amount",
+  "got": 25,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "पंचवीस हजार",
+  "exp": 0.25,
+  "kind": "amount",
+  "got": 0.25,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख पंचवीस हजार",
+  "exp": 4.25,
+  "kind": "amount",
+  "got": 4.25,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "सव्वीस लाख",
+  "exp": 26,
+  "kind": "amount",
+  "got": 26,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "सव्वीस हजार",
+  "exp": 0.26,
+  "kind": "amount",
+  "got": 0.26,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख सव्वीस हजार",
+  "exp": 4.26,
+  "kind": "amount",
+  "got": 4.26,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "सत्तावीस लाख",
+  "exp": 27,
+  "kind": "amount",
+  "got": 27,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "सत्तावीस हजार",
+  "exp": 0.27,
+  "kind": "amount",
+  "got": 0.27,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख सत्तावीस हजार",
+  "exp": 4.27,
+  "kind": "amount",
+  "got": 4.27,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "अठ्ठावीस लाख",
+  "exp": 28,
+  "kind": "amount",
+  "got": 28,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "अठ्ठावीस हजार",
+  "exp": 0.28,
+  "kind": "amount",
+  "got": 0.28,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख अठ्ठावीस हजार",
+  "exp": 4.28,
+  "kind": "amount",
+  "got": 4.28,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "एकोणतीस लाख",
+  "exp": 29,
+  "kind": "amount",
+  "got": 29,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "एकोणतीस हजार",
+  "exp": 0.29,
+  "kind": "amount",
+  "got": 0.29,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख एकोणतीस हजार",
+  "exp": 4.29,
+  "kind": "amount",
+  "got": 4.29,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "तीस लाख",
+  "exp": 30,
+  "kind": "amount",
+  "got": 30,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "तीस हजार",
+  "exp": 0.3,
+  "kind": "amount",
+  "got": 0.3,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख तीस हजार",
+  "exp": 4.3,
+  "kind": "amount",
+  "got": 4.3,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "एकतीस लाख",
+  "exp": 31,
+  "kind": "amount",
+  "got": 31,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "एकतीस हजार",
+  "exp": 0.31,
+  "kind": "amount",
+  "got": 0.31,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख एकतीस हजार",
+  "exp": 4.31,
+  "kind": "amount",
+  "got": 4.31,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "बत्तीस लाख",
+  "exp": 32,
+  "kind": "amount",
+  "got": 32,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "बत्तीस हजार",
+  "exp": 0.32,
+  "kind": "amount",
+  "got": 0.32,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख बत्तीस हजार",
+  "exp": 4.32,
+  "kind": "amount",
+  "got": 4.32,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "तेहतीस लाख",
+  "exp": 33,
+  "kind": "amount",
+  "got": 33,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "तेहतीस हजार",
+  "exp": 0.33,
+  "kind": "amount",
+  "got": 0.33,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख तेहतीस हजार",
+  "exp": 4.33,
+  "kind": "amount",
+  "got": 4.33,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चौतीस लाख",
+  "exp": 34,
+  "kind": "amount",
+  "got": 34,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चौतीस हजार",
+  "exp": 0.34,
+  "kind": "amount",
+  "got": 0.34,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख चौतीस हजार",
+  "exp": 4.34,
+  "kind": "amount",
+  "got": 4.34,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "पस्तीस लाख",
+  "exp": 35,
+  "kind": "amount",
+  "got": 35,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "पस्तीस हजार",
+  "exp": 0.35,
+  "kind": "amount",
+  "got": 0.35,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख पस्तीस हजार",
+  "exp": 4.35,
+  "kind": "amount",
+  "got": 4.35,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "छत्तीस लाख",
+  "exp": 36,
+  "kind": "amount",
+  "got": 36,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "छत्तीस हजार",
+  "exp": 0.36,
+  "kind": "amount",
+  "got": 0.36,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख छत्तीस हजार",
+  "exp": 4.36,
+  "kind": "amount",
+  "got": 4.36,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "सदतीस लाख",
+  "exp": 37,
+  "kind": "amount",
+  "got": 37,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "सदतीस हजार",
+  "exp": 0.37,
+  "kind": "amount",
+  "got": 0.37,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख सदतीस हजार",
+  "exp": 4.37,
+  "kind": "amount",
+  "got": 4.37,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "अडतीस लाख",
+  "exp": 38,
+  "kind": "amount",
+  "got": 38,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "अडतीस हजार",
+  "exp": 0.38,
+  "kind": "amount",
+  "got": 0.38,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख अडतीस हजार",
+  "exp": 4.38,
+  "kind": "amount",
+  "got": 4.38,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "एकोणचाळीस लाख",
+  "exp": 39,
+  "kind": "amount",
+  "got": 39,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "एकोणचाळीस हजार",
+  "exp": 0.39,
+  "kind": "amount",
+  "got": 0.39,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख एकोणचाळीस हजार",
+  "exp": 4.39,
+  "kind": "amount",
+  "got": 4.39,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चाळीस लाख",
+  "exp": 40,
+  "kind": "amount",
+  "got": 40,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चाळीस हजार",
+  "exp": 0.4,
+  "kind": "amount",
+  "got": 0.4,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख चाळीस हजार",
+  "exp": 4.4,
+  "kind": "amount",
+  "got": 4.4,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "एकेचाळीस लाख",
+  "exp": 41,
+  "kind": "none",
+  "st": "reask"
+ },
+ {
+  "l": "mr",
+  "t": "एकेचाळीस हजार",
+  "exp": 0.41,
+  "kind": "none",
+  "st": "reask"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख एकेचाळीस हजार",
+  "exp": 4.41,
+  "kind": "amount",
+  "got": 4,
+  "st": "WRONG"
+ },
+ {
+  "l": "mr",
+  "t": "बेचाळीस लाख",
+  "exp": 42,
+  "kind": "amount",
+  "got": 42,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "बेचाळीस हजार",
+  "exp": 0.42,
+  "kind": "amount",
+  "got": 0.42,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख बेचाळीस हजार",
+  "exp": 4.42,
+  "kind": "amount",
+  "got": 4.42,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "त्रेचाळीस लाख",
+  "exp": 43,
+  "kind": "amount",
+  "got": 43,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "त्रेचाळीस हजार",
+  "exp": 0.43,
+  "kind": "amount",
+  "got": 0.43,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख त्रेचाळीस हजार",
+  "exp": 4.43,
+  "kind": "amount",
+  "got": 4.43,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चव्वेचाळीस लाख",
+  "exp": 44,
+  "kind": "amount",
+  "got": 44,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चव्वेचाळीस हजार",
+  "exp": 0.44,
+  "kind": "amount",
+  "got": 0.44,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख चव्वेचाळीस हजार",
+  "exp": 4.44,
+  "kind": "amount",
+  "got": 4.44,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "पंचेचाळीस लाख",
+  "exp": 45,
+  "kind": "amount",
+  "got": 45,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "पंचेचाळीस हजार",
+  "exp": 0.45,
+  "kind": "amount",
+  "got": 0.45,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख पंचेचाळीस हजार",
+  "exp": 4.45,
+  "kind": "amount",
+  "got": 4.45,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "सेहेचाळीस लाख",
+  "exp": 46,
+  "kind": "amount",
+  "got": 46,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "सेहेचाळीस हजार",
+  "exp": 0.46,
+  "kind": "amount",
+  "got": 0.46,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख सेहेचाळीस हजार",
+  "exp": 4.46,
+  "kind": "amount",
+  "got": 4.46,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "सत्तेचाळीस लाख",
+  "exp": 47,
+  "kind": "amount",
+  "got": 47,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "सत्तेचाळीस हजार",
+  "exp": 0.47,
+  "kind": "amount",
+  "got": 0.47,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख सत्तेचाळीस हजार",
+  "exp": 4.47,
+  "kind": "amount",
+  "got": 4.47,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "अठ्ठेचाळीस लाख",
+  "exp": 48,
+  "kind": "amount",
+  "got": 48,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "अठ्ठेचाळीस हजार",
+  "exp": 0.48,
+  "kind": "amount",
+  "got": 0.48,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख अठ्ठेचाळीस हजार",
+  "exp": 4.48,
+  "kind": "amount",
+  "got": 4.48,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "एकोणपन्नास लाख",
+  "exp": 49,
+  "kind": "amount",
+  "got": 49,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "एकोणपन्नास हजार",
+  "exp": 0.49,
+  "kind": "amount",
+  "got": 0.49,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख एकोणपन्नास हजार",
+  "exp": 4.49,
+  "kind": "amount",
+  "got": 4.49,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "पन्नास लाख",
+  "exp": 50,
+  "kind": "amount",
+  "got": 50,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "पन्नास हजार",
+  "exp": 0.5,
+  "kind": "amount",
+  "got": 0.5,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख पन्नास हजार",
+  "exp": 4.5,
+  "kind": "amount",
+  "got": 4.5,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "एकावन्न लाख",
+  "exp": 51,
+  "kind": "none",
+  "st": "reask"
+ },
+ {
+  "l": "mr",
+  "t": "एकावन्न हजार",
+  "exp": 0.51,
+  "kind": "none",
+  "st": "reask"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख एकावन्न हजार",
+  "exp": 4.51,
+  "kind": "amount",
+  "got": 4,
+  "st": "WRONG"
+ },
+ {
+  "l": "mr",
+  "t": "बावन्न लाख",
+  "exp": 52,
+  "kind": "amount",
+  "got": 52,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "बावन्न हजार",
+  "exp": 0.52,
+  "kind": "amount",
+  "got": 0.52,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख बावन्न हजार",
+  "exp": 4.52,
+  "kind": "amount",
+  "got": 4.52,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "त्रेपन्न लाख",
+  "exp": 53,
+  "kind": "amount",
+  "got": 53,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "त्रेपन्न हजार",
+  "exp": 0.53,
+  "kind": "amount",
+  "got": 0.53,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख त्रेपन्न हजार",
+  "exp": 4.53,
+  "kind": "amount",
+  "got": 4.53,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चोपन्न लाख",
+  "exp": 54,
+  "kind": "none",
+  "st": "reask"
+ },
+ {
+  "l": "mr",
+  "t": "चोपन्न हजार",
+  "exp": 0.54,
+  "kind": "none",
+  "st": "reask"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख चोपन्न हजार",
+  "exp": 4.54,
+  "kind": "amount",
+  "got": 4,
+  "st": "WRONG"
+ },
+ {
+  "l": "mr",
+  "t": "पंचावन्न लाख",
+  "exp": 55,
+  "kind": "amount",
+  "got": 55,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "पंचावन्न हजार",
+  "exp": 0.55,
+  "kind": "amount",
+  "got": 0.55,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख पंचावन्न हजार",
+  "exp": 4.55,
+  "kind": "amount",
+  "got": 4.55,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "छप्पन्न लाख",
+  "exp": 56,
+  "kind": "amount",
+  "got": 56,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "छप्पन्न हजार",
+  "exp": 0.56,
+  "kind": "amount",
+  "got": 0.56,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख छप्पन्न हजार",
+  "exp": 4.5600000000000005,
+  "kind": "amount",
+  "got": 4.56,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "सत्तावन्न लाख",
+  "exp": 57,
+  "kind": "amount",
+  "got": 57,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "सत्तावन्न हजार",
+  "exp": 0.57,
+  "kind": "amount",
+  "got": 0.57,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख सत्तावन्न हजार",
+  "exp": 4.57,
+  "kind": "amount",
+  "got": 4.57,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "अठ्ठावन्न लाख",
+  "exp": 58,
+  "kind": "amount",
+  "got": 58,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "अठ्ठावन्न हजार",
+  "exp": 0.58,
+  "kind": "amount",
+  "got": 0.58,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख अठ्ठावन्न हजार",
+  "exp": 4.58,
+  "kind": "amount",
+  "got": 4.58,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "एकोणसाठ लाख",
+  "exp": 59,
+  "kind": "amount",
+  "got": 59,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "एकोणसाठ हजार",
+  "exp": 0.59,
+  "kind": "amount",
+  "got": 0.59,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख एकोणसाठ हजार",
+  "exp": 4.59,
+  "kind": "amount",
+  "got": 4.59,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "साठ लाख",
+  "exp": 60,
+  "kind": "amount",
+  "got": 60,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "साठ हजार",
+  "exp": 0.6,
+  "kind": "amount",
+  "got": 0.6,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख साठ हजार",
+  "exp": 4.6,
+  "kind": "amount",
+  "got": 4.6,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "एकसष्ट लाख",
+  "exp": 61,
+  "kind": "amount",
+  "got": 61,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "एकसष्ट हजार",
+  "exp": 0.61,
+  "kind": "amount",
+  "got": 0.61,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख एकसष्ट हजार",
+  "exp": 4.61,
+  "kind": "amount",
+  "got": 4.61,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "बासष्ट लाख",
+  "exp": 62,
+  "kind": "amount",
+  "got": 62,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "बासष्ट हजार",
+  "exp": 0.62,
+  "kind": "amount",
+  "got": 0.62,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख बासष्ट हजार",
+  "exp": 4.62,
+  "kind": "amount",
+  "got": 4.62,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "त्रेसष्ट लाख",
+  "exp": 63,
+  "kind": "amount",
+  "got": 63,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "त्रेसष्ट हजार",
+  "exp": 0.63,
+  "kind": "amount",
+  "got": 0.63,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख त्रेसष्ट हजार",
+  "exp": 4.63,
+  "kind": "amount",
+  "got": 4.63,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चौसष्ट लाख",
+  "exp": 64,
+  "kind": "amount",
+  "got": 64,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चौसष्ट हजार",
+  "exp": 0.64,
+  "kind": "amount",
+  "got": 0.64,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख चौसष्ट हजार",
+  "exp": 4.64,
+  "kind": "amount",
+  "got": 4.64,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "पासष्ट लाख",
+  "exp": 65,
+  "kind": "amount",
+  "got": 65,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "पासष्ट हजार",
+  "exp": 0.65,
+  "kind": "amount",
+  "got": 0.65,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख पासष्ट हजार",
+  "exp": 4.65,
+  "kind": "amount",
+  "got": 4.65,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "सहासष्ट लाख",
+  "exp": 66,
+  "kind": "amount",
+  "got": 66,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "सहासष्ट हजार",
+  "exp": 0.66,
+  "kind": "amount",
+  "got": 0.66,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख सहासष्ट हजार",
+  "exp": 4.66,
+  "kind": "amount",
+  "got": 4.66,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "सदुसष्ट लाख",
+  "exp": 67,
+  "kind": "amount",
+  "got": 67,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "सदुसष्ट हजार",
+  "exp": 0.67,
+  "kind": "amount",
+  "got": 0.67,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख सदुसष्ट हजार",
+  "exp": 4.67,
+  "kind": "amount",
+  "got": 4.67,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "अडुसष्ट लाख",
+  "exp": 68,
+  "kind": "amount",
+  "got": 68,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "अडुसष्ट हजार",
+  "exp": 0.68,
+  "kind": "amount",
+  "got": 0.68,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख अडुसष्ट हजार",
+  "exp": 4.68,
+  "kind": "amount",
+  "got": 4.68,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "एकोणसत्तर लाख",
+  "exp": 69,
+  "kind": "amount",
+  "got": 69,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "एकोणसत्तर हजार",
+  "exp": 0.69,
+  "kind": "amount",
+  "got": 0.69,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख एकोणसत्तर हजार",
+  "exp": 4.6899999999999995,
+  "kind": "amount",
+  "got": 4.69,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "सत्तर लाख",
+  "exp": 70,
+  "kind": "amount",
+  "got": 70,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "सत्तर हजार",
+  "exp": 0.7,
+  "kind": "amount",
+  "got": 0.7,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख सत्तर हजार",
+  "exp": 4.7,
+  "kind": "amount",
+  "got": 4.7,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "एक्काहत्तर लाख",
+  "exp": 71,
+  "kind": "amount",
+  "got": 71,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "एक्काहत्तर हजार",
+  "exp": 0.71,
+  "kind": "amount",
+  "got": 0.71,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख एक्काहत्तर हजार",
+  "exp": 4.71,
+  "kind": "amount",
+  "got": 4.71,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "बाहत्तर लाख",
+  "exp": 72,
+  "kind": "amount",
+  "got": 72,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "बाहत्तर हजार",
+  "exp": 0.72,
+  "kind": "amount",
+  "got": 0.72,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख बाहत्तर हजार",
+  "exp": 4.72,
+  "kind": "amount",
+  "got": 4.72,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "त्र्याहत्तर लाख",
+  "exp": 73,
+  "kind": "amount",
+  "got": 73,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "त्र्याहत्तर हजार",
+  "exp": 0.73,
+  "kind": "amount",
+  "got": 0.73,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख त्र्याहत्तर हजार",
+  "exp": 4.73,
+  "kind": "amount",
+  "got": 4.73,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चौऱ्याहत्तर लाख",
+  "exp": 74,
+  "kind": "amount",
+  "got": 74,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चौऱ्याहत्तर हजार",
+  "exp": 0.74,
+  "kind": "amount",
+  "got": 0.74,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख चौऱ्याहत्तर हजार",
+  "exp": 4.74,
+  "kind": "amount",
+  "got": 4.74,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "पंच्याहत्तर लाख",
+  "exp": 75,
+  "kind": "amount",
+  "got": 75,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "पंच्याहत्तर हजार",
+  "exp": 0.75,
+  "kind": "amount",
+  "got": 0.75,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख पंच्याहत्तर हजार",
+  "exp": 4.75,
+  "kind": "amount",
+  "got": 4.75,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "शहात्तर लाख",
+  "exp": 76,
+  "kind": "amount",
+  "got": 76,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "शहात्तर हजार",
+  "exp": 0.76,
+  "kind": "amount",
+  "got": 0.76,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख शहात्तर हजार",
+  "exp": 4.76,
+  "kind": "amount",
+  "got": 4.76,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "सत्याहत्तर लाख",
+  "exp": 77,
+  "kind": "amount",
+  "got": 77,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "सत्याहत्तर हजार",
+  "exp": 0.77,
+  "kind": "amount",
+  "got": 0.77,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख सत्याहत्तर हजार",
+  "exp": 4.77,
+  "kind": "amount",
+  "got": 4.77,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "अठ्ठ्याहत्तर लाख",
+  "exp": 78,
+  "kind": "amount",
+  "got": 78,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "अठ्ठ्याहत्तर हजार",
+  "exp": 0.78,
+  "kind": "amount",
+  "got": 0.78,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख अठ्ठ्याहत्तर हजार",
+  "exp": 4.78,
+  "kind": "amount",
+  "got": 4.78,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "एकोणऐंशी लाख",
+  "exp": 79,
+  "kind": "amount",
+  "got": 79,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "एकोणऐंशी हजार",
+  "exp": 0.79,
+  "kind": "amount",
+  "got": 0.79,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख एकोणऐंशी हजार",
+  "exp": 4.79,
+  "kind": "amount",
+  "got": 4.79,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "ऐंशी लाख",
+  "exp": 80,
+  "kind": "amount",
+  "got": 80,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "ऐंशी हजार",
+  "exp": 0.8,
+  "kind": "amount",
+  "got": 0.8,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख ऐंशी हजार",
+  "exp": 4.8,
+  "kind": "amount",
+  "got": 4.8,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "एक्क्याऐंशी लाख",
+  "exp": 81,
+  "kind": "amount",
+  "got": 81,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "एक्क्याऐंशी हजार",
+  "exp": 0.81,
+  "kind": "amount",
+  "got": 0.81,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख एक्क्याऐंशी हजार",
+  "exp": 4.8100000000000005,
+  "kind": "amount",
+  "got": 4.81,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "ब्याऐंशी लाख",
+  "exp": 82,
+  "kind": "amount",
+  "got": 82,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "ब्याऐंशी हजार",
+  "exp": 0.82,
+  "kind": "amount",
+  "got": 0.82,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख ब्याऐंशी हजार",
+  "exp": 4.82,
+  "kind": "amount",
+  "got": 4.82,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "त्र्याऐंशी लाख",
+  "exp": 83,
+  "kind": "amount",
+  "got": 83,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "त्र्याऐंशी हजार",
+  "exp": 0.83,
+  "kind": "amount",
+  "got": 0.83,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख त्र्याऐंशी हजार",
+  "exp": 4.83,
+  "kind": "amount",
+  "got": 4.83,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चौऱ्याऐंशी लाख",
+  "exp": 84,
+  "kind": "amount",
+  "got": 84,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चौऱ्याऐंशी हजार",
+  "exp": 0.84,
+  "kind": "amount",
+  "got": 0.84,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख चौऱ्याऐंशी हजार",
+  "exp": 4.84,
+  "kind": "amount",
+  "got": 4.84,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "पंच्याऐंशी लाख",
+  "exp": 85,
+  "kind": "amount",
+  "got": 85,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "पंच्याऐंशी हजार",
+  "exp": 0.85,
+  "kind": "amount",
+  "got": 0.85,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख पंच्याऐंशी हजार",
+  "exp": 4.85,
+  "kind": "amount",
+  "got": 4.85,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "शहाऐंशी लाख",
+  "exp": 86,
+  "kind": "amount",
+  "got": 86,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "शहाऐंशी हजार",
+  "exp": 0.86,
+  "kind": "amount",
+  "got": 0.86,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख शहाऐंशी हजार",
+  "exp": 4.86,
+  "kind": "amount",
+  "got": 4.86,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "सत्त्याऐंशी लाख",
+  "exp": 87,
+  "kind": "amount",
+  "got": 87,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "सत्त्याऐंशी हजार",
+  "exp": 0.87,
+  "kind": "amount",
+  "got": 0.87,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख सत्त्याऐंशी हजार",
+  "exp": 4.87,
+  "kind": "amount",
+  "got": 4.87,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "अठ्ठ्याऐंशी लाख",
+  "exp": 88,
+  "kind": "amount",
+  "got": 88,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "अठ्ठ्याऐंशी हजार",
+  "exp": 0.88,
+  "kind": "amount",
+  "got": 0.88,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख अठ्ठ्याऐंशी हजार",
+  "exp": 4.88,
+  "kind": "amount",
+  "got": 4.88,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "एकोणनव्वद लाख",
+  "exp": 89,
+  "kind": "amount",
+  "got": 89,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "एकोणनव्वद हजार",
+  "exp": 0.89,
+  "kind": "amount",
+  "got": 0.89,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख एकोणनव्वद हजार",
+  "exp": 4.89,
+  "kind": "amount",
+  "got": 4.89,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "नव्वद लाख",
+  "exp": 90,
+  "kind": "amount",
+  "got": 90,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "नव्वद हजार",
+  "exp": 0.9,
+  "kind": "amount",
+  "got": 0.9,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख नव्वद हजार",
+  "exp": 4.9,
+  "kind": "amount",
+  "got": 4.9,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "एक्क्याण्णव लाख",
+  "exp": 91,
+  "kind": "amount",
+  "got": 91,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "एक्क्याण्णव हजार",
+  "exp": 0.91,
+  "kind": "amount",
+  "got": 0.91,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख एक्क्याण्णव हजार",
+  "exp": 4.91,
+  "kind": "amount",
+  "got": 4.91,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "ब्याण्णव लाख",
+  "exp": 92,
+  "kind": "amount",
+  "got": 92,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "ब्याण्णव हजार",
+  "exp": 0.92,
+  "kind": "amount",
+  "got": 0.92,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख ब्याण्णव हजार",
+  "exp": 4.92,
+  "kind": "amount",
+  "got": 4.92,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "त्र्याण्णव लाख",
+  "exp": 93,
+  "kind": "amount",
+  "got": 93,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "त्र्याण्णव हजार",
+  "exp": 0.93,
+  "kind": "amount",
+  "got": 0.93,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख त्र्याण्णव हजार",
+  "exp": 4.93,
+  "kind": "amount",
+  "got": 4.93,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चौऱ्याण्णव लाख",
+  "exp": 94,
+  "kind": "amount",
+  "got": 94,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चौऱ्याण्णव हजार",
+  "exp": 0.94,
+  "kind": "amount",
+  "got": 0.94,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख चौऱ्याण्णव हजार",
+  "exp": 4.9399999999999995,
+  "kind": "amount",
+  "got": 4.94,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "पंच्याण्णव लाख",
+  "exp": 95,
+  "kind": "amount",
+  "got": 95,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "पंच्याण्णव हजार",
+  "exp": 0.95,
+  "kind": "amount",
+  "got": 0.95,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख पंच्याण्णव हजार",
+  "exp": 4.95,
+  "kind": "amount",
+  "got": 4.95,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "शहाण्णव लाख",
+  "exp": 96,
+  "kind": "amount",
+  "got": 96,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "शहाण्णव हजार",
+  "exp": 0.96,
+  "kind": "amount",
+  "got": 0.96,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख शहाण्णव हजार",
+  "exp": 4.96,
+  "kind": "amount",
+  "got": 4.96,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "सत्त्याण्णव लाख",
+  "exp": 97,
+  "kind": "amount",
+  "got": 97,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "सत्त्याण्णव हजार",
+  "exp": 0.97,
+  "kind": "amount",
+  "got": 0.97,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख सत्त्याण्णव हजार",
+  "exp": 4.97,
+  "kind": "amount",
+  "got": 4.97,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "अठ्ठ्याण्णव लाख",
+  "exp": 98,
+  "kind": "amount",
+  "got": 98,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "अठ्ठ्याण्णव हजार",
+  "exp": 0.98,
+  "kind": "amount",
+  "got": 0.98,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख अठ्ठ्याण्णव हजार",
+  "exp": 4.98,
+  "kind": "amount",
+  "got": 4.98,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "नव्व्याण्णव लाख",
+  "exp": 99,
+  "kind": "amount",
+  "got": 99,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "नव्व्याण्णव हजार",
+  "exp": 0.99,
+  "kind": "amount",
+  "got": 0.99,
+  "st": "pass"
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख नव्व्याण्णव हजार",
+  "exp": 4.99,
+  "kind": "amount",
+  "got": 4.99,
+  "st": "pass"
+ }
+]

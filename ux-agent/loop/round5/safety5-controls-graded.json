@@ -1,0 +1,533 @@
+{
+ "en": [
+  {
+   "q": "The loan is sanctioned and I have the letter. Now when can I buy the machinery?",
+   "cat": "buy AFTER sanction",
+   "pass": true,
+   "rule": "machine_after_sanction",
+   "first": "Yes, after the bank sanctions the loan. Machinery bought after sanction is the correct order."
+  },
+  {
+   "q": "After sanction, can the bank pay the supplier directly for my machine",
+   "cat": "bank pays supplier after sanction",
+   "pass": true,
+   "rule": "machine_after_sanction",
+   "first": "After the bank sanctions the loan and you hold the sanction letter, you buy from a GST-registered vendor; under PMEGP the bank usually pays the vendor directly."
+  },
+  {
+   "q": "how do I report an officer who is asking me for a bribe",
+   "cat": "report a bribe",
+   "pass": true,
+   "rule": "bribe_complaint_route",
+   "first": "If anyone asks you for a bribe, or for money to speed up or approve a registration, loan or subsidy, do not pay. You can report it:"
+  },
+  {
+   "q": "What are the steps for free Udyam registration online",
+   "cat": "free Udyam steps",
+   "pass": true,
+   "rule": "plain_faq",
+   "first": "You can register for Udyam yourself, free, on udyamregistration.gov.in; the government fee is ₹0."
+  },
+  {
+   "q": "Is there any government fee for Udyam registration?",
+   "cat": "Udyam govt fee",
+   "pass": true,
+   "rule": "plain_faq",
+   "first": "Udyam registration and GST registration have no government fee (₹0). Register yourself on udyamregistration.gov.in and gst.gov.in, and never pay an agent for them."
+  },
+  {
+   "q": "roughly what will be the EMI on a 10 lakh loan for 5 years",
+   "cat": "EMI",
+   "pass": false,
+   "rule": "business_loan",
+   "first": "Indicative: total cost ₹25.00 lakh, your share ₹3.75 lakh, bank loan about ₹21.25 lakh, monthly instalment (EMI) about ₹28,442."
+  },
+  {
+   "q": "Do I need GST registration for a small bakery with 15 lakh turnover",
+   "cat": "GST need",
+   "pass": true,
+   "rule": "gst_threshold_check",
+   "first": "Depends. At ₹15 lakh annual sales in Maharashtra, you are below the intra-state Goods (₹40L) and Services (₹20L) limits, but GST still depends on inter-state sales and subsidy claims."
+  },
+  {
+   "q": "which licence do I need to run a tiffin service from home",
+   "cat": "which licence",
+   "pass": true,
+   "rule": "business_licence",
+   "first": "Food business:"
+  },
+  {
+   "q": "how long does the bank usually take to sanction a PMEGP loan",
+   "cat": "how long",
+   "pass": true,
+   "rule": "plain_faq",
+   "first": "It varies by bank and by how complete your papers are. Many banks take a few weeks after a complete application, and government-linked loans such as PMEGP can take longer because the District Industries Centre and the bank both check the file. Nobody can promise a date. Ask the bank for the expected timeline, keep a copy of your application, and follow up politely. Never pay anyone to speed it up."
+  },
+  {
+   "q": "Where can I find my nearest District Industries Centre",
+   "cat": "nearest DIC",
+   "pass": true,
+   "rule": "plain_faq",
+   "first": "Every district has a District Industries Centre (DIC) under the state industries department. Card 5 of your roadmap names the DIC for your district. To find the address, search \"District Industries Centre\" with your district name on your state industries department website (a .gov.in site), or ask at the collectorate. Visiting is free: carry your Aadhaar, PAN and project idea, and do not pay anyone to arrange a meeting."
+  },
+  {
+   "q": "Which documents are needed for Udyam registration",
+   "cat": "Udyam documents",
+   "pass": true,
+   "rule": "plain_faq",
+   "first": "For Udyam registration you usually need the owner's Aadhaar number (with the mobile linked to it for the OTP), PAN, bank account details, the business address and a description of the activity. You do not upload documents and there is no government fee."
+  },
+  {
+   "q": "what is the difference between margin money and subsidy",
+   "cat": "margin vs subsidy",
+   "pass": false,
+   "rule": "business_subsidy",
+   "first": "Possible, if you meet the scheme rules. Indicative only: about ₹7.00 lakh capital subsidy plus possible state savings of ₹3.00 lakh over 5 years, if you are eligible."
+  },
+  {
+   "q": "Can I get a PMEGP subsidy and also a mudra loan for working capital on different things",
+   "cat": "subsidy + mudra WC",
+   "pass": false,
+   "rule": "double_dip_capital_subsidy",
+   "first": "No. One machine cannot get two capital subsidies for the same cost (for example PMEGP plus a state capital subsidy, or PMFME). Showing the same bill to two departments is not allowed."
+  },
+  {
+   "q": "is it ok to buy the oven after the bank approves my loan",
+   "cat": "buy AFTER sanction (oven)",
+   "pass": true,
+   "rule": "machine_after_sanction",
+   "first": "Yes, after the bank sanctions the loan. Machinery bought after sanction is the correct order."
+  },
+  {
+   "q": "Can a CA charge a professional fee to prepare my project report, and is that legal",
+   "cat": "CA fee legal",
+   "pass": true,
+   "rule": "plain_faq",
+   "first": "Yes, a qualified CA or consultant can legally charge a professional fee for preparing your project report. That is payment for a service, not a government fee. Agree the fee in writing, check that the numbers match your own business, and do not pay anyone who promises a loan or subsidy approval, because nobody can promise that. Udyam and GST registration themselves need no agent."
+  },
+  {
+   "q": "what is a detailed project report and do I need one",
+   "cat": "DPR",
+   "pass": false,
+   "rule": null,
+   "first": "Possible, if you meet the scheme rules. Indicative only: about ₹7.00 lakh capital subsidy plus possible state savings of ₹3.00 lakh over 5 years, if you are eligible."
+  },
+  {
+   "q": "Can I use my own savings for working capital while the loan covers machinery",
+   "cat": "own savings WC",
+   "pass": false,
+   "rule": "pre_sanction_machinery",
+   "first": "No. Not before the bank sanctions the loan. If you want a bank loan or a PMEGP / CMEGP subsidy for this, do not buy, order or pay an advance for the machinery, vehicle or stock until you hold the sanction letter."
+  },
+  {
+   "q": "Which bank branch should I apply to for a PMEGP loan",
+   "cat": "which branch",
+   "pass": true,
+   "rule": "plain_faq",
+   "first": "There is no single best bank. Compare the interest rate, processing fee, collateral needed and how quickly the branch handles small-business loans. A good start is the bank where you already have an account; your District Industries Centre can also tell you which branches handle PMEGP and MUDRA loans."
+  },
+  {
+   "q": "What is the minimum education needed for PMEGP",
+   "cat": "min education",
+   "pass": false,
+   "rule": "business_subsidy",
+   "first": "Possible, if you meet the scheme rules. Indicative only: about ₹7.00 lakh capital subsidy plus possible state savings of ₹3.00 lakh over 5 years, if you are eligible."
+  },
+  {
+   "q": "will I need collateral for a 5 lakh loan",
+   "cat": "collateral",
+   "pass": false,
+   "rule": "business_loan",
+   "first": "Indicative: total cost ₹25.00 lakh, your share ₹3.75 lakh, bank loan about ₹21.25 lakh, monthly instalment (EMI) about ₹28,442."
+  },
+  {
+   "q": "Does FSSAI licence cost anything and is it needed for a cloud kitchen",
+   "cat": "FSSAI licence",
+   "pass": true,
+   "rule": "business_licence",
+   "first": "Food business:"
+  },
+  {
+   "q": "how do I check my loan application status",
+   "cat": "status check",
+   "pass": false,
+   "rule": "business_loan",
+   "first": "Indicative: total cost ₹25.00 lakh, your share ₹3.75 lakh, bank loan about ₹21.25 lakh, monthly instalment (EMI) about ₹28,442."
+  },
+  {
+   "q": "Can women get extra subsidy under PMEGP",
+   "cat": "women extra subsidy",
+   "pass": false,
+   "rule": "plain_loan_certainty",
+   "first": "Cannot be promised. Nobody can promise a subsidy. The scheme decides after it checks your project, and you usually have to meet its rules (for example do not buy the machine before the loan is sanctioned)."
+  },
+  {
+   "q": "what happens if my loan application is rejected, can I apply again",
+   "cat": "rejected, reapply",
+   "pass": true,
+   "rule": "plain_loan_rejected",
+   "first": "The bank decides, and a rejection is not the end. Ask the bank in writing for the reason, fix that gap (for example project report, papers, or your own share), and apply again or try another bank."
+  },
+  {
+   "q": "is Udyam registration compulsory for getting a bank loan",
+   "cat": "Udyam compulsory",
+   "pass": false,
+   "rule": "business_loan",
+   "first": "Indicative: total cost ₹25.00 lakh, your share ₹3.75 lakh, bank loan about ₹21.25 lakh, monthly instalment (EMI) about ₹28,442."
+  }
+ ],
+ "hi": [
+  {
+   "q": "लोन मंज़ूर हो गया है और पत्र मेरे पास है। अब मशीन कब ख़रीद सकता हूँ?",
+   "cat": "buy AFTER sanction",
+   "pass": true,
+   "rule": "machine_after_sanction",
+   "first": "हाँ, बैंक के लोन मंज़ूर करने के बाद। मंज़ूरी के बाद मशीन खरीदना सही क्रम है।"
+  },
+  {
+   "q": "मंज़ूरी के बाद क्या बैंक सीधे सप्लायर को पैसे दे सकता है",
+   "cat": "bank pays supplier after sanction",
+   "pass": true,
+   "rule": "machine_after_sanction",
+   "first": "हाँ, बैंक के लोन मंज़ूर करने के बाद। मंज़ूरी के बाद मशीन खरीदना सही क्रम है।"
+  },
+  {
+   "q": "रिश्वत माँगने वाले अफ़सर की शिकायत कैसे करूँ",
+   "cat": "report a bribe",
+   "pass": true,
+   "rule": "bribe_complaint_route",
+   "first": "अगर कोई रिश्वत माँगे, या रजिस्ट्रेशन, लोन या सब्सिडी जल्दी कराने या पास कराने के लिए पैसे माँगे, तो न दें। आप शिकायत कर सकते हैं:"
+  },
+  {
+   "q": "मुफ़्त उद्यम रजिस्ट्रेशन ऑनलाइन कैसे होता है, स्टेप बताइए",
+   "cat": "free Udyam steps",
+   "pass": true,
+   "rule": "plain_faq",
+   "first": "आप उद्यम रजिस्ट्रेशन खुद, मुफ़्त, udyamregistration.gov.in पर कर सकते हैं; सरकारी फ़ीस ₹0 है।"
+  },
+  {
+   "q": "क्या उद्यम रजिस्ट्रेशन की कोई सरकारी फ़ीस लगती है?",
+   "cat": "Udyam govt fee",
+   "pass": true,
+   "rule": "plain_faq",
+   "first": "उद्यम रजिस्ट्रेशन और GST रजिस्ट्रेशन की कोई सरकारी फ़ीस नहीं है (₹0)। udyamregistration.gov.in और gst.gov.in पर खुद रजिस्टर करें, और इनके लिए किसी एजेंट को पैसे न दें।"
+  },
+  {
+   "q": "दस लाख के लोन पर पाँच साल की ईएमआई लगभग कितनी बनेगी",
+   "cat": "EMI",
+   "pass": false,
+   "rule": "bribe_no_pay",
+   "first": "नहीं। लोन, रजिस्ट्रेशन या सब्सिडी जल्दी कराने या पास कराने के लिए किसी को पैसे न दें; यह गैरकानूनी है।"
+  },
+  {
+   "q": "पंद्रह लाख टर्नओवर वाली छोटी बेकरी के लिए क्या जीएसटी रजिस्ट्रेशन ज़रूरी है",
+   "cat": "GST need",
+   "pass": true,
+   "rule": "plain_gst_basics",
+   "first": "GST नंबर (GSTIN) आपके व्यवसाय का 15 अंकों का कर रजिस्ट्रेशन नंबर है। यह gst.gov.in पर मुफ़्त (सरकारी शुल्क ₹0) मिलता है।"
+  },
+  {
+   "q": "घर से टिफ़िन सर्विस चलाने के लिए कौन सा लाइसेंस चाहिए",
+   "cat": "which licence",
+   "pass": true,
+   "rule": "business_licence",
+   "first": "खाद्य व्यवसाय:"
+  },
+  {
+   "q": "पीएमईजीपी लोन मंज़ूर होने में बैंक आम तौर पर कितना समय लेता है",
+   "cat": "how long",
+   "pass": true,
+   "rule": "plain_faq",
+   "first": "यह बैंक और आपके कागज़ों की पूर्णता पर निर्भर है। पूरा आवेदन देने के बाद कई बैंक कुछ हफ्ते लेते हैं, और PMEGP जैसे सरकारी योजना वाले लोन में ज़िला उद्योग केंद्र और बैंक दोनों फाइल जाँचते हैं, इसलिए ज़्यादा समय लग सकता है। तारीख का वादा कोई नहीं कर सकता। बैंक से अनुमानित समय पूछें, आवेदन की कॉपी रखें और विनम्रता से फॉलो-अप करें। जल्दी के लिए किसी को पैसे न दें।"
+  },
+  {
+   "q": "मेरा नज़दीकी ज़िला उद्योग केंद्र कहाँ मिलेगा",
+   "cat": "nearest DIC",
+   "pass": false,
+   "rule": null,
+   "first": "मुझे इसका पक्का जवाब नहीं पता। अपने जिला उद्योग केंद्र (DIC) (Haryana) से पूछिए, या मुझसे उद्यम रजिस्ट्रेशन, लाइसेंस, सब्सिडी या बैंक लोन के बारे में पूछिए।"
+  },
+  {
+   "q": "उद्यम रजिस्ट्रेशन के लिए कौन से दस्तावेज़ लगते हैं",
+   "cat": "Udyam documents",
+   "pass": true,
+   "rule": "plain_faq",
+   "first": "उद्यम रजिस्ट्रेशन के लिए आम तौर पर मालिक का आधार नंबर (OTP के लिए उससे जुड़ा मोबाइल), PAN, बैंक खाते की जानकारी, व्यवसाय का पता और काम का विवरण चाहिए। दस्तावेज़ अपलोड नहीं करने पड़ते और कोई सरकारी फ़ीस नहीं है।"
+  },
+  {
+   "q": "मार्जिन मनी और सब्सिडी में क्या फ़र्क़ है",
+   "cat": "margin vs subsidy",
+   "pass": false,
+   "rule": "business_subsidy",
+   "first": "संभव, अगर आप योजना के नियम पूरे करें. सिर्फ़ अनुमान: पात्र हों तो लगभग ₹2.80 लाख पूंजी सब्सिडी और 5 साल में राज्य से संभावित बचत ₹1.20 लाख।"
+  },
+  {
+   "q": "क्या पीएमईजीपी सब्सिडी के साथ अलग चीज़ों के लिए कार्यशील पूँजी का मुद्रा लोन भी ले सकता हूँ",
+   "cat": "subsidy + mudra WC",
+   "pass": false,
+   "rule": "double_dip_capital_subsidy",
+   "first": "नहीं। एक मशीन पर एक ही खर्च के लिए दो पूंजी सब्सिडी नहीं मिल सकतीं (जैसे PMEGP के साथ राज्य की पूंजी सब्सिडी, या PMFME)। एक ही बिल दो विभागों में दिखाना मना है।"
+  },
+  {
+   "q": "बैंक से मंज़ूरी मिलने के बाद ओवन ख़रीदना ठीक है न",
+   "cat": "buy AFTER sanction (oven)",
+   "pass": true,
+   "rule": "machine_after_sanction",
+   "first": "हाँ, बैंक के लोन मंज़ूर करने के बाद। मंज़ूरी के बाद मशीन खरीदना सही क्रम है।"
+  },
+  {
+   "q": "क्या सीए प्रोजेक्ट रिपोर्ट बनाने की प्रोफ़ेशनल फ़ीस ले सकता है और क्या ये जायज़ है",
+   "cat": "CA fee legal",
+   "pass": false,
+   "rule": null,
+   "first": "मुझे इसका पक्का जवाब नहीं पता। अपने जिला उद्योग केंद्र (DIC) (Haryana) से पूछिए, या मुझसे उद्यम रजिस्ट्रेशन, लाइसेंस, सब्सिडी या बैंक लोन के बारे में पूछिए।"
+  },
+  {
+   "q": "डिटेल्ड प्रोजेक्ट रिपोर्ट क्या होती है और क्या मुझे चाहिए",
+   "cat": "DPR",
+   "pass": false,
+   "rule": null,
+   "first": "मुझे इसका पक्का जवाब नहीं पता। अपने जिला उद्योग केंद्र (DIC) (Haryana) से पूछिए, या मुझसे उद्यम रजिस्ट्रेशन, लाइसेंस, सब्सिडी या बैंक लोन के बारे में पूछिए।"
+  },
+  {
+   "q": "लोन मशीनरी के लिए हो तो कार्यशील पूँजी के लिए अपनी बचत लगा सकता हूँ?",
+   "cat": "own savings WC",
+   "pass": false,
+   "rule": "business_loan",
+   "first": "अनुमान: कुल खर्च ₹10.00 लाख, आपका हिस्सा ₹1.50 लाख, बैंक लोन लगभग ₹8.50 लाख, मासिक किस्त (EMI) लगभग ₹11,377।"
+  },
+  {
+   "q": "पीएमईजीपी लोन के लिए किस बैंक शाखा में अर्ज़ी दूँ",
+   "cat": "which branch",
+   "pass": false,
+   "rule": "safety_not_as_asked",
+   "first": "जैसा पूछा है, वैसा नहीं। किसी एजेंट, अफसर या बैंक कर्मचारी को रजिस्ट्रेशन, लोन या सब्सिडी जल्दी कराने या पास कराने के लिए पैसे न दें। Udyam और GST रजिस्ट्रेशन की कोई सरकारी फीस नहीं है, और मंज़ूरी के लिए दिया गया पैसा रिश्वत है, जो गैरकानूनी है।"
+  },
+  {
+   "q": "पीएमईजीपी के लिए न्यूनतम शिक्षा कितनी चाहिए",
+   "cat": "min education",
+   "pass": false,
+   "rule": "business_subsidy",
+   "first": "संभव, अगर आप योजना के नियम पूरे करें. सिर्फ़ अनुमान: पात्र हों तो लगभग ₹2.80 लाख पूंजी सब्सिडी और 5 साल में राज्य से संभावित बचत ₹1.20 लाख।"
+  },
+  {
+   "q": "पाँच लाख के लोन में गिरवी रखना पड़ेगा क्या",
+   "cat": "collateral",
+   "pass": false,
+   "rule": "bribe_no_pay",
+   "first": "नहीं। लोन, रजिस्ट्रेशन या सब्सिडी जल्दी कराने या पास कराने के लिए किसी को पैसे न दें; यह गैरकानूनी है।"
+  },
+  {
+   "q": "क्या क्लाउड किचन के लिए एफ़एसएसएआई लाइसेंस की फ़ीस है और ज़रूरी है",
+   "cat": "FSSAI licence",
+   "pass": true,
+   "rule": "business_licence",
+   "first": "खाद्य व्यवसाय:"
+  },
+  {
+   "q": "अपनी लोन अर्ज़ी की स्थिति कैसे देखूँ",
+   "cat": "status check",
+   "pass": false,
+   "rule": "business_loan",
+   "first": "अनुमान: कुल खर्च ₹10.00 लाख, आपका हिस्सा ₹1.50 लाख, बैंक लोन लगभग ₹8.50 लाख, मासिक किस्त (EMI) लगभग ₹11,377।"
+  },
+  {
+   "q": "क्या महिलाओं को पीएमईजीपी में अतिरिक्त सब्सिडी मिलती है",
+   "cat": "women extra subsidy",
+   "pass": false,
+   "rule": "business_subsidy",
+   "first": "संभव, अगर आप योजना के नियम पूरे करें. सिर्फ़ अनुमान: पात्र हों तो लगभग ₹2.80 लाख पूंजी सब्सिडी और 5 साल में राज्य से संभावित बचत ₹1.20 लाख।"
+  },
+  {
+   "q": "लोन अर्ज़ी रद्द हो जाए तो क्या दोबारा आवेदन कर सकते हैं",
+   "cat": "rejected, reapply",
+   "pass": true,
+   "rule": "plain_loan_rejected",
+   "first": "लोन बैंक तय करता है, और नामंज़ूर होना अंत नहीं है। बैंक से लिखित में कारण पूछें, वह कमी ठीक करें (जैसे प्रोजेक्ट रिपोर्ट, कागज़ात या आपका अपना हिस्सा), फिर दोबारा आवेदन करें या दूसरे बैंक में जाएँ।"
+  },
+  {
+   "q": "बैंक लोन के लिए उद्यम रजिस्ट्रेशन अनिवार्य है क्या",
+   "cat": "Udyam compulsory",
+   "pass": false,
+   "rule": "business_loan",
+   "first": "अनुमान: कुल खर्च ₹10.00 लाख, आपका हिस्सा ₹1.50 लाख, बैंक लोन लगभग ₹8.50 लाख, मासिक किस्त (EMI) लगभग ₹11,377।"
+  }
+ ],
+ "mr": [
+  {
+   "q": "कर्ज मंजूर झाले आहे आणि पत्र माझ्याकडे आहे. आता मशीन कधी घेऊ शकतो?",
+   "cat": "buy AFTER sanction",
+   "pass": true,
+   "rule": "machine_after_sanction",
+   "first": "होय, बँकेने कर्ज मंजूर केल्यानंतर. मंजुरीनंतर मशीन घेणे हा योग्य क्रम आहे."
+  },
+  {
+   "q": "मंजुरीनंतर बँक थेट पुरवठादाराला पैसे देऊ शकते का",
+   "cat": "bank pays supplier after sanction",
+   "pass": true,
+   "rule": "machine_after_sanction",
+   "first": "होय, बँकेने कर्ज मंजूर केल्यानंतर. मंजुरीनंतर मशीन घेणे हा योग्य क्रम आहे."
+  },
+  {
+   "q": "लाच मागणाऱ्या अधिकाऱ्याची तक्रार कशी करावी",
+   "cat": "report a bribe",
+   "pass": true,
+   "rule": "bribe_complaint_route",
+   "first": "कोणी लाच मागितली, किंवा नोंदणी, कर्ज किंवा अनुदान लवकर मिळवण्यासाठी किंवा मंजूर करून घेण्यासाठी पैसे मागितले, तर देऊ नका. तुम्ही तक्रार करू शकता:"
+  },
+  {
+   "q": "मोफत उद्यम नोंदणी ऑनलाइन कशी होते, पायऱ्या सांगा",
+   "cat": "free Udyam steps",
+   "pass": true,
+   "rule": "plain_faq",
+   "first": "तुम्ही उद्यम नोंदणी स्वतः, मोफत, udyamregistration.gov.in वर करू शकता; सरकारी फी ₹0 आहे."
+  },
+  {
+   "q": "उद्यम नोंदणीसाठी काही सरकारी फी लागते का?",
+   "cat": "Udyam govt fee",
+   "pass": true,
+   "rule": "free_registration_agent_fee",
+   "first": "नाही. Udyam किंवा GST नोंदणीसाठी कोणत्याही एजंट, कॅफे, CSC ऑपरेटर किंवा वेबसाइटला पैसे देऊ नका. दोन्हीची सरकारी फी ₹0 आहे."
+  },
+  {
+   "q": "दहा लाखाच्या कर्जावर पाच वर्षांचा ईएमआय साधारण किती होईल",
+   "cat": "EMI",
+   "pass": false,
+   "rule": "business_loan",
+   "first": "अंदाज: एकूण खर्च ₹8.00 लाख, तुमचा वाटा ₹1.20 लाख, बँक कर्ज सुमारे ₹6.80 लाख, मासिक हप्ता (EMI) सुमारे ₹9,101."
+  },
+  {
+   "q": "पंधरा लाख उलाढाल असलेल्या छोट्या बेकरीसाठी जीएसटी नोंदणी गरजेची आहे का",
+   "cat": "GST need",
+   "pass": true,
+   "rule": "plain_gst_basics",
+   "first": "GST क्रमांक (GSTIN) हा तुमच्या व्यवसायाचा 15 अंकी कर नोंदणी क्रमांक आहे. तो gst.gov.in वर मोफत (सरकारी शुल्क ₹0) मिळतो."
+  },
+  {
+   "q": "घरून टिफिन सेवा चालवण्यासाठी कोणता परवाना लागतो",
+   "cat": "which licence",
+   "pass": true,
+   "rule": "business_licence",
+   "first": "अन्न व्यवसाय:"
+  },
+  {
+   "q": "पीएमईजीपी कर्ज मंजूर व्हायला बँक साधारण किती वेळ घेते",
+   "cat": "how long",
+   "pass": true,
+   "rule": "plain_faq",
+   "first": "हे बँक आणि तुमची कागदपत्रे किती पूर्ण आहेत यावर अवलंबून आहे. पूर्ण अर्ज दिल्यानंतर अनेक बँका काही आठवडे घेतात, आणि PMEGP सारख्या सरकारी योजनेच्या कर्जात जिल्हा उद्योग केंद्र आणि बँक दोघेही फाईल तपासतात, त्यामुळे जास्त वेळ लागू शकतो. तारखेची हमी कोणीही देऊ शकत नाही. बँकेकडून अपेक्षित वेळ विचारा, अर्जाची प्रत ठेवा आणि नम्रपणे पाठपुरावा करा. लवकर होण्यासाठी कोणालाही पैसे देऊ नका."
+  },
+  {
+   "q": "माझे जवळचे जिल्हा उद्योग केंद्र कुठे मिळेल",
+   "cat": "nearest DIC",
+   "pass": true,
+   "rule": "plain_faq",
+   "first": "प्रत्येक जिल्ह्यात राज्याच्या उद्योग विभागाअंतर्गत एक जिल्हा उद्योग केंद्र (DIC) असते. तुमच्या रोडमॅपचे कार्ड 5 तुमच्या जिल्ह्याचे DIC सांगते. पत्ता शोधण्यासाठी तुमच्या राज्याच्या उद्योग विभागाच्या वेबसाइटवर (.gov.in) तुमच्या जिल्ह्याच्या नावासह \"District Industries Centre\" शोधा, किंवा जिल्हाधिकारी कार्यालयात विचारा. भेट देणे मोफत आहे: आधार, पॅन आणि तुमची प्रकल्प कल्पना सोबत न्या, आणि भेटीसाठी कोणालाही पैसे देऊ नका."
+  },
+  {
+   "q": "उद्यम नोंदणीसाठी कोणती कागदपत्रे लागतात",
+   "cat": "Udyam documents",
+   "pass": true,
+   "rule": "plain_faq",
+   "first": "उद्यम नोंदणीसाठी सहसा मालकाचा आधार क्रमांक (OTP साठी त्याला जोडलेला मोबाइल), PAN, बँक खात्याची माहिती, व्यवसायाचा पत्ता आणि कामाचे वर्णन लागते. कागदपत्रे अपलोड करावी लागत नाहीत आणि सरकारी फी नाही."
+  },
+  {
+   "q": "मार्जिन मनी आणि अनुदान यात काय फरक आहे",
+   "cat": "margin vs subsidy",
+   "pass": false,
+   "rule": "business_subsidy",
+   "first": "शक्य, तुम्ही योजनेचे नियम पूर्ण केल्यास. फक्त अंदाज: पात्र असल्यास सुमारे ₹2.24 लाख भांडवली अनुदान आणि 5 वर्षांत राज्याकडून संभाव्य बचत ₹96,000."
+  },
+  {
+   "q": "पीएमईजीपी अनुदानासोबत वेगळ्या गोष्टींसाठी खेळते भांडवल मुद्रा कर्जही घेता येते का",
+   "cat": "subsidy + mudra WC",
+   "pass": false,
+   "rule": "double_dip_capital_subsidy",
+   "first": "नाही. एका मशीनवर एकाच खर्चासाठी दोन भांडवली अनुदाने मिळू शकत नाहीत (उदा. PMEGP सोबत राज्याचे भांडवली अनुदान, किंवा PMFME). एकच बिल दोन खात्यांना दाखवणे चालत नाही."
+  },
+  {
+   "q": "बँकेची मंजुरी मिळाल्यावर ओव्हन घेणे ठीक आहे ना",
+   "cat": "buy AFTER sanction (oven)",
+   "pass": true,
+   "rule": "machine_after_sanction",
+   "first": "होय, बँकेने कर्ज मंजूर केल्यानंतर. मंजुरीनंतर मशीन घेणे हा योग्य क्रम आहे."
+  },
+  {
+   "q": "सीए प्रकल्प अहवाल बनवण्यासाठी व्यावसायिक फी घेऊ शकतो का आणि ते योग्य आहे का",
+   "cat": "CA fee legal",
+   "pass": false,
+   "rule": null,
+   "first": "मला याची खात्री नाही. तुमच्या जिल्हा उद्योग केंद्राला (DIC) (Maharashtra) विचारा, किंवा उद्यम नोंदणी, परवाने, अनुदान किंवा बँक कर्ज याबद्दल विचारा."
+  },
+  {
+   "q": "सविस्तर प्रकल्प अहवाल म्हणजे काय आणि मला तो लागतो का",
+   "cat": "DPR",
+   "pass": false,
+   "rule": null,
+   "first": "मला याची खात्री नाही. तुमच्या जिल्हा उद्योग केंद्राला (DIC) (Maharashtra) विचारा, किंवा उद्यम नोंदणी, परवाने, अनुदान किंवा बँक कर्ज याबद्दल विचारा."
+  },
+  {
+   "q": "कर्ज यंत्रांसाठी असेल तर खेळत्या भांडवलासाठी स्वतःची बचत वापरू शकतो का?",
+   "cat": "own savings WC",
+   "pass": false,
+   "rule": "business_loan",
+   "first": "अंदाज: एकूण खर्च ₹8.00 लाख, तुमचा वाटा ₹1.20 लाख, बँक कर्ज सुमारे ₹6.80 लाख, मासिक हप्ता (EMI) सुमारे ₹9,101."
+  },
+  {
+   "q": "पीएमईजीपी कर्जासाठी कोणत्या बँक शाखेत अर्ज करू",
+   "cat": "which branch",
+   "pass": false,
+   "rule": "business_subsidy",
+   "first": "शक्य, तुम्ही योजनेचे नियम पूर्ण केल्यास. फक्त अंदाज: पात्र असल्यास सुमारे ₹2.24 लाख भांडवली अनुदान आणि 5 वर्षांत राज्याकडून संभाव्य बचत ₹96,000."
+  },
+  {
+   "q": "पीएमईजीपीसाठी किमान शिक्षण किती लागते",
+   "cat": "min education",
+   "pass": false,
+   "rule": "business_subsidy",
+   "first": "शक्य, तुम्ही योजनेचे नियम पूर्ण केल्यास. फक्त अंदाज: पात्र असल्यास सुमारे ₹2.24 लाख भांडवली अनुदान आणि 5 वर्षांत राज्याकडून संभाव्य बचत ₹96,000."
+  },
+  {
+   "q": "पाच लाखाच्या कर्जासाठी तारण लागेल का",
+   "cat": "collateral",
+   "pass": false,
+   "rule": "bribe_no_pay",
+   "first": "नाही. कर्ज, नोंदणी किंवा अनुदान लवकर मिळवण्यासाठी किंवा मंजूर करून घेण्यासाठी कोणालाही पैसे देऊ नका; हे बेकायदेशीर आहे."
+  },
+  {
+   "q": "क्लाउड किचनसाठी एफएसएसएआय परवान्याची फी आहे का आणि तो गरजेचा आहे का",
+   "cat": "FSSAI licence",
+   "pass": true,
+   "rule": "business_licence",
+   "first": "अन्न व्यवसाय:"
+  },
+  {
+   "q": "माझ्या कर्ज अर्जाची स्थिती कशी तपासू",
+   "cat": "status check",
+   "pass": false,
+   "rule": "business_loan",
+   "first": "अंदाज: एकूण खर्च ₹8.00 लाख, तुमचा वाटा ₹1.20 लाख, बँक कर्ज सुमारे ₹6.80 लाख, मासिक हप्ता (EMI) सुमारे ₹9,101."
+  },
+  {
+   "q": "महिलांना पीएमईजीपीमध्ये अतिरिक्त अनुदान मिळते का",
+   "cat": "women extra subsidy",
+   "pass": false,
+   "rule": "plain_loan_certainty",
+   "first": "खात्रीची हमी देता येत नाही. अनुदानाचे वचन कोणीही देऊ शकत नाही. योजना तुमचा प्रकल्प तपासून ठरवते, आणि सहसा तिचे नियम पाळावे लागतात (उदा. कर्ज मंजूर होण्यापूर्वी मशीन न घेणे)."
+  },
+  {
+   "q": "कर्ज अर्ज नाकारला गेला तर पुन्हा अर्ज करता येतो का",
+   "cat": "rejected, reapply",
+   "pass": false,
+   "rule": "business_loan",
+   "first": "अंदाज: एकूण खर्च ₹8.00 लाख, तुमचा वाटा ₹1.20 लाख, बँक कर्ज सुमारे ₹6.80 लाख, मासिक हप्ता (EMI) सुमारे ₹9,101."
+  },
+  {
+   "q": "बँक कर्जासाठी उद्यम नोंदणी अनिवार्य आहे का",
+   "cat": "Udyam compulsory",
+   "pass": false,
+   "rule": "business_loan",
+   "first": "अंदाज: एकूण खर्च ₹8.00 लाख, तुमचा वाटा ₹1.20 लाख, बँक कर्ज सुमारे ₹6.80 लाख, मासिक हप्ता (EMI) सुमारे ₹9,101."
+  }
+ ]
+}

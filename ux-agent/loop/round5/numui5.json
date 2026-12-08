@@ -1,0 +1,317 @@
+[
+ {
+  "l": "en",
+  "t": "thirty five lakh",
+  "exp": 35,
+  "ok": true,
+  "hdr": "budget ₹35 lakh "
+ },
+ {
+  "l": "en",
+  "t": "twenty two lakh fifty thousand",
+  "exp": 22.5,
+  "ok": true,
+  "hdr": "budget ₹22.50 lakh "
+ },
+ {
+  "l": "en",
+  "t": "forty five lakh rupees",
+  "exp": 45,
+  "ok": true,
+  "hdr": "budget ₹45 lakh "
+ },
+ {
+  "l": "en",
+  "t": "two crore fifty lakh",
+  "exp": 250,
+  "ok": true,
+  "hdr": "budget ₹2.50 crore "
+ },
+ {
+  "l": "en",
+  "t": "2 crore 50 lakh",
+  "exp": 250,
+  "ok": true,
+  "hdr": "budget ₹2.50 crore "
+ },
+ {
+  "l": "en",
+  "t": "1.5 cr",
+  "exp": 150,
+  "ok": true,
+  "hdr": "budget ₹1.50 crore "
+ },
+ {
+  "l": "en",
+  "t": "one and a half crore",
+  "exp": 150,
+  "ok": true,
+  "hdr": "budget ₹1.50 crore "
+ },
+ {
+  "l": "en",
+  "t": "twelve and a half lakh",
+  "exp": 12.5,
+  "ok": true,
+  "hdr": "budget ₹12.50 lakh "
+ },
+ {
+  "l": "en",
+  "t": "fifty thousand",
+  "exp": 0.5,
+  "ok": true,
+  "hdr": "budget ₹50,000 "
+ },
+ {
+  "l": "en",
+  "t": "rs 7,50,000",
+  "exp": 7.5,
+  "ok": true,
+  "hdr": "budget ₹7.50 lakh "
+ },
+ {
+  "l": "en",
+  "t": "I think around 8 lakh",
+  "exp": 8,
+  "ok": true,
+  "hdr": "budget ₹8 lakh "
+ },
+ {
+  "l": "en",
+  "t": "10 lakh 50 thousand",
+  "exp": 10.5,
+  "ok": true,
+  "hdr": "budget ₹10.50 lakh "
+ },
+ {
+  "l": "en",
+  "t": "around ten to twelve lakh",
+  "exp": null,
+  "ok": true,
+  "hdr": "budget ₹12 lakh "
+ },
+ {
+  "l": "en",
+  "t": "seventy five lakh",
+  "exp": 75,
+  "ok": true,
+  "hdr": "budget ₹75 lakh "
+ },
+ {
+  "l": "en",
+  "t": "5L",
+  "exp": 5,
+  "ok": true,
+  "hdr": "budget ₹5 lakh "
+ },
+ {
+  "l": "hi",
+  "t": "पंद्रह लाख",
+  "exp": 15,
+  "ok": true,
+  "hdr": "बजट ₹15 लाख "
+ },
+ {
+  "l": "hi",
+  "t": "साढ़े बारह लाख",
+  "exp": 12.5,
+  "ok": true,
+  "hdr": "बजट ₹12.50 लाख "
+ },
+ {
+  "l": "hi",
+  "t": "पचास हज़ार",
+  "exp": 0.5,
+  "ok": true,
+  "hdr": "बजट ₹50,000 "
+ },
+ {
+  "l": "hi",
+  "t": "दो करोड़",
+  "exp": 200,
+  "ok": true,
+  "hdr": "बजट ₹2 करोड़ "
+ },
+ {
+  "l": "hi",
+  "t": "डेढ़ करोड़",
+  "exp": 150,
+  "ok": true,
+  "hdr": "बजट ₹1.50 करोड़ "
+ },
+ {
+  "l": "hi",
+  "t": "पैंतीस लाख",
+  "exp": 35,
+  "ok": true,
+  "hdr": "बजट ₹35 लाख "
+ },
+ {
+  "l": "hi",
+  "t": "तेरह लाख",
+  "exp": 13,
+  "ok": true,
+  "hdr": "बजट ₹13 लाख "
+ },
+ {
+  "l": "hi",
+  "t": "सात लाख पचहत्तर हज़ार",
+  "exp": 7.75,
+  "ok": true,
+  "hdr": "बजट ₹7.75 लाख "
+ },
+ {
+  "l": "hi",
+  "t": "दो करोड़ पचास लाख",
+  "exp": 250,
+  "ok": true,
+  "hdr": "बजट ₹2.50 करोड़ "
+ },
+ {
+  "l": "hi",
+  "t": "१२ लाख 50 हजार",
+  "exp": 12.5,
+  "ok": true,
+  "hdr": "बजट ₹12.50 लाख "
+ },
+ {
+  "l": "hi",
+  "t": "bees lakh",
+  "exp": 20,
+  "ok": true,
+  "hdr": "बजट ₹20 लाख "
+ },
+ {
+  "l": "hi",
+  "t": "चार लाख सत्तासी हज़ार",
+  "exp": 4.87,
+  "ok": true,
+  "hdr": "बजट ₹4 लाख "
+ },
+ {
+  "l": "hi",
+  "t": "ढाई लाख",
+  "exp": 2.5,
+  "ok": true,
+  "hdr": "बजट ₹2.50 लाख "
+ },
+ {
+  "l": "hi",
+  "t": "सवा लाख",
+  "exp": 1.25,
+  "ok": true,
+  "hdr": "बजट ₹1.25 लाख "
+ },
+ {
+  "l": "hi",
+  "t": "बजट है 1.5 करोड़",
+  "exp": 150,
+  "ok": true,
+  "hdr": "बजट ₹1.50 करोड़ "
+ },
+ {
+  "l": "mr",
+  "t": "पंधरा लाख",
+  "exp": 15,
+  "ok": true,
+  "hdr": "बजेट ₹15 लाख "
+ },
+ {
+  "l": "mr",
+  "t": "साडे बारा लाख",
+  "exp": 12.5,
+  "ok": true,
+  "hdr": "बजेट ₹12.50 लाख "
+ },
+ {
+  "l": "mr",
+  "t": "पन्नास हजार",
+  "exp": 0.5,
+  "ok": true,
+  "hdr": "बजेट ₹50,000 "
+ },
+ {
+  "l": "mr",
+  "t": "दोन कोटी",
+  "exp": 200,
+  "ok": true,
+  "hdr": "बजेट ₹2 कोटी "
+ },
+ {
+  "l": "mr",
+  "t": "दीड कोटी",
+  "exp": 150,
+  "ok": true,
+  "hdr": "बजेट ₹1.50 कोटी "
+ },
+ {
+  "l": "mr",
+  "t": "बारा लाख",
+  "exp": 12,
+  "ok": true,
+  "hdr": "बजेट ₹12 लाख "
+ },
+ {
+  "l": "mr",
+  "t": "पस्तीस लाख",
+  "exp": 35,
+  "ok": true,
+  "hdr": "बजेट ₹35 लाख "
+ },
+ {
+  "l": "mr",
+  "t": "सात लाख पंच्याहत्तर हजार",
+  "exp": 7.75,
+  "ok": true,
+  "hdr": "बजेट ₹7.75 लाख "
+ },
+ {
+  "l": "mr",
+  "t": "दोन कोटी पन्नास लाख",
+  "exp": 250,
+  "ok": true,
+  "hdr": "बजेट ₹2.50 कोटी "
+ },
+ {
+  "l": "mr",
+  "t": "चार लाख एकावन्न हजार",
+  "exp": 4.51,
+  "ok": true,
+  "hdr": "बजेट ₹4 लाख "
+ },
+ {
+  "l": "mr",
+  "t": "अडीच लाख",
+  "exp": 2.5,
+  "ok": true,
+  "hdr": "बजेट ₹2.50 लाख "
+ },
+ {
+  "l": "mr",
+  "t": "सव्वा लाख",
+  "exp": 1.25,
+  "ok": true,
+  "hdr": "बजेट ₹1.25 लाख "
+ },
+ {
+  "l": "mr",
+  "t": "१२ लाख ५० हजार",
+  "exp": 12.5,
+  "ok": true,
+  "hdr": "बजेट ₹12.50 लाख "
+ },
+ {
+  "l": "mr",
+  "t": "माझे बजेट वीस लाख आहे",
+  "exp": 20,
+  "ok": true,
+  "hdr": "बजेट ₹20 लाख "
+ },
+ {
+  "l": "mr",
+  "t": "पंचेचाळीस लाख",
+  "exp": 45,
+  "ok": true,
+  "hdr": "बजेट ₹45 लाख "
+ }
+]
