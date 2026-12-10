@@ -3,6 +3,7 @@ import {
   computeAudioRms,
   pickSupportedAudioMimeType,
   shouldFallbackToMediaRecorder,
+  shouldRetrySpeechRecognition,
   trimSilentAudioFrames,
 } from '../voiceFallback';
 import { validateAudioPayloadForTranscription } from '../aiResilience';
@@ -116,5 +117,44 @@ describe('validateAudioPayloadForTranscription — Server Silence/Noise Gate', (
 
     const quietSpeech = validateAudioPayloadForTranscription('B'.repeat(420), 0.005);
     expect(quietSpeech.valid).toBe(true);
+  });
+});
+
+
+describe('No server AI key: keep what the phone heard', () => {
+  it('never falls back to recording when the server cannot transcribe', () => {
+    const base = { supported: true, serverTranscriptionAvailable: false };
+    expect(shouldFallbackToMediaRecorder({ ...base, transcript: 'silai ka kaam', confidence: 0.3 })).toBe(false);
+    expect(shouldFallbackToMediaRecorder({ ...base, errorCode: 'no-speech' })).toBe(false);
+    expect(shouldFallbackToMediaRecorder({ ...base, errorCode: 'network' })).toBe(false);
+    expect(shouldFallbackToMediaRecorder({ supported: false, serverTranscriptionAvailable: false })).toBe(false);
+  });
+
+  it('still falls back when the server can transcribe (unchanged behaviour)', () => {
+    const base = { supported: true, serverTranscriptionAvailable: true };
+    expect(shouldFallbackToMediaRecorder({ ...base, transcript: 'garbled', confidence: 0.3 })).toBe(true);
+    expect(shouldFallbackToMediaRecorder({ ...base, errorCode: 'no-speech' })).toBe(true);
+  });
+});
+
+describe('shouldRetrySpeechRecognition — quiet retry for a mic that was not ready', () => {
+  it('retries once when the first round ends at once with no words', () => {
+    expect(shouldRetrySpeechRecognition({ elapsedMs: 400, retriesUsed: 0 })).toBe(true);
+    expect(shouldRetrySpeechRecognition({ errorCode: 'no-speech', elapsedMs: 900, retriesUsed: 0 })).toBe(true);
+    expect(shouldRetrySpeechRecognition({ errorCode: 'aborted', elapsedMs: 9000, retriesUsed: 0 })).toBe(true);
+    expect(shouldRetrySpeechRecognition({ errorCode: 'audio-capture', elapsedMs: 9000, retriesUsed: 0 })).toBe(true);
+  });
+
+  it('does not retry a person who was simply silent for several seconds', () => {
+    expect(shouldRetrySpeechRecognition({ errorCode: 'no-speech', elapsedMs: 6500, retriesUsed: 0 })).toBe(false);
+  });
+
+  it('retries only once, and never after words, a stop, a cancel or a permission block', () => {
+    expect(shouldRetrySpeechRecognition({ elapsedMs: 300, retriesUsed: 1 })).toBe(false);
+    expect(shouldRetrySpeechRecognition({ transcript: 'dus lakh', elapsedMs: 300, retriesUsed: 0 })).toBe(false);
+    expect(shouldRetrySpeechRecognition({ elapsedMs: 300, retriesUsed: 0, userRequestedStop: true })).toBe(false);
+    expect(shouldRetrySpeechRecognition({ elapsedMs: 300, retriesUsed: 0, cancelled: true })).toBe(false);
+    expect(shouldRetrySpeechRecognition({ errorCode: 'not-allowed', elapsedMs: 300, retriesUsed: 0 })).toBe(false);
+    expect(shouldRetrySpeechRecognition({ errorCode: 'service-not-allowed', elapsedMs: 300, retriesUsed: 0 })).toBe(false);
   });
 });

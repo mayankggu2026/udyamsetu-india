@@ -8,6 +8,41 @@ export interface SpeechFailureCheck {
   manualCancel?: boolean;
   /** True when navigator.mediaDevices.getUserMedia already succeeded in this session. */
   micPermissionGranted?: boolean;
+  /**
+   * False when the server has no AI key, so the recording fallback cannot turn audio
+   * into text. Then a transcript the phone already heard must be kept, not thrown away.
+   * Left out (undefined) means "assume it works", which keeps older callers unchanged.
+   */
+  serverTranscriptionAvailable?: boolean;
+}
+
+export interface SpeechRetryCheck {
+  transcript?: string;
+  errorCode?: string;
+  /** Milliseconds between starting the recogniser and it ending. */
+  elapsedMs: number;
+  retriesUsed: number;
+  userRequestedStop?: boolean;
+  cancelled?: boolean;
+}
+
+/**
+ * Phones often end the first listening round at once ("no-speech", "aborted",
+ * "audio-capture") because the microphone was not ready yet, or the voice that was
+ * reading the question aloud had not let go of the audio. One quiet automatic
+ * retry fixes this without asking the person to tap again.
+ * A person who was simply silent for several seconds is not retried.
+ */
+export function shouldRetrySpeechRecognition(check: SpeechRetryCheck): boolean {
+  if (check.cancelled || check.userRequestedStop) return false;
+  if (check.retriesUsed >= 1) return false;
+  if (check.transcript && check.transcript.trim().length > 0) return false;
+  const code = check.errorCode;
+  if (code === 'not-allowed' || code === 'service-not-allowed' || code === 'language-not-supported') {
+    return false;
+  }
+  if (code === 'aborted' || code === 'audio-capture') return true;
+  return check.elapsedMs < 3500;
 }
 
 /**
@@ -17,6 +52,9 @@ export interface SpeechFailureCheck {
 export function shouldFallbackToMediaRecorder(check: SpeechFailureCheck): boolean {
   if (check.manualCancel) return false;
   if (check.errorCode === 'not-allowed' && !check.micPermissionGranted) return false;
+  // No server AI key: the recording fallback cannot work, so never throw away what the
+  // phone already heard and never make the person speak twice for nothing.
+  if (check.serverTranscriptionAvailable === false) return false;
   if (!check.supported) return true;
 
   if (check.errorCode) {

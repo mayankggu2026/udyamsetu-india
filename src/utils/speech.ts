@@ -6,6 +6,7 @@ import {
   computeAudioRms,
   pickSupportedAudioMimeType,
   shouldFallbackToMediaRecorder,
+  shouldRetrySpeechRecognition,
   trimSilentAudioFrames,
 } from './voiceFallback';
 
@@ -13,8 +14,44 @@ export {
   computeAudioRms,
   pickSupportedAudioMimeType,
   shouldFallbackToMediaRecorder,
+  shouldRetrySpeechRecognition,
   trimSilentAudioFrames,
 };
+
+// Does the server have an AI key? Without one, the "record and send to AI" fallback
+// can never produce text, so the app must rely on the phone's own recogniser.
+let serverTranscriptionState: boolean | null = null;
+let serverTranscriptionProbe: Promise<boolean> | null = null;
+
+export function refreshServerTranscriptionAvailability(): Promise<boolean> {
+  if (serverTranscriptionState !== null) return Promise.resolve(serverTranscriptionState);
+  if (typeof fetch !== 'function') return Promise.resolve(false);
+  if (!serverTranscriptionProbe) {
+    serverTranscriptionProbe = fetch('/api/health', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { aiConfigured?: boolean } | null) => {
+        serverTranscriptionState = Boolean(d?.aiConfigured);
+        return serverTranscriptionState;
+      })
+      .catch(() => {
+        // Offline or server asleep: do not remember, ask again next time.
+        serverTranscriptionProbe = null;
+        return false;
+      });
+  }
+  return serverTranscriptionProbe;
+}
+
+/** True only once the server has said it has an AI key. Unknown counts as "no". */
+export function isServerTranscriptionAvailable(): boolean {
+  return serverTranscriptionState === true;
+}
+
+/** Test helper: set or clear the remembered server answer. */
+export function __setServerTranscriptionForTests(value: boolean | null): void {
+  serverTranscriptionState = value;
+  serverTranscriptionProbe = value === null ? null : Promise.resolve(value);
+}
 
 let activeSpeechToken = 0;
 let activeUtterance: SpeechSynthesisUtterance | null = null;
@@ -670,6 +707,23 @@ export function startResilientVoiceInput(options: ResilientVoiceOptions): VoiceS
       return;
     }
 
+    // Recording only helps when the server can turn audio into text. Without an AI key
+    // it would make the person speak for 6 seconds and then fail, so say so at once.
+    const serverCanTranscribe = await refreshServerTranscriptionAvailability();
+    if (disposed || cancelled) {
+      preAcquiredStream?.getTracks().forEach((t) => t.stop());
+      return;
+    }
+    if (!serverCanTranscribe) {
+      preAcquiredStream?.getTracks().forEach((t) => t.stop());
+      finishAll(
+        reason === 'not-allowed'
+          ? 'not-allowed'
+          : 'Voice input unavailable in this browser. Please type below.'
+      );
+      return;
+    }
+
     onPhaseChange?.(
       'recording-fallback',
       reason ? `Fallback mic recording (${reason}) — Push to Stop when done` : 'Recording audio for AI transcription'
@@ -818,6 +872,8 @@ export function startResilientVoiceInput(options: ResilientVoiceOptions): VoiceS
   let latestInterim = '';
   let bestConfidence = 1;
   let errorCode: string | undefined;
+  let recognitionStartedAt = Date.now();
+  let recognitionRetries = 0;
 
   const finalizeRecognition = () => {
     if (recognitionEnded || switchedToFallback || cancelled || disposed) return;
@@ -847,6 +903,31 @@ export function startResilientVoiceInput(options: ResilientVoiceOptions): VoiceS
       return;
     }
 
+    // Phones often end the first round at once because the mic was not ready yet.
+    // Try once more, quietly, instead of showing an error.
+    if (
+      shouldRetrySpeechRecognition({
+        transcript: combinedTranscript,
+        errorCode,
+        elapsedMs: Date.now() - recognitionStartedAt,
+        retriesUsed: recognitionRetries,
+        userRequestedStop,
+        cancelled,
+      })
+    ) {
+      recognitionRetries += 1;
+      recognitionEnded = false;
+      errorCode = undefined;
+      finalTranscript = '';
+      latestInterim = '';
+      onPhaseChange?.('listening-speech', 'Listening...');
+      setTimeout(() => {
+        if (disposed || cancelled || userRequestedStop || switchedToFallback) return;
+        startBrowserSpeechRecognition();
+      }, 350);
+      return;
+    }
+
     const needsFallback = shouldFallbackToMediaRecorder({
       supported: true,
       errorCode,
@@ -854,6 +935,7 @@ export function startResilientVoiceInput(options: ResilientVoiceOptions): VoiceS
       confidence: bestConfidence,
       manualCancel: cancelled,
       micPermissionGranted,
+      serverTranscriptionAvailable: isServerTranscriptionAvailable(),
     });
 
     if (needsFallback) {
@@ -886,8 +968,10 @@ export function startResilientVoiceInput(options: ResilientVoiceOptions): VoiceS
     rec.lang = speechLang || 'en-IN';
     rec.interimResults = true;
     rec.maxAlternatives = 3;
+    recognitionStartedAt = Date.now();
 
     rec.onresult = (event) => {
+      if (recognition !== rec) return; // late event from an earlier round
       let interimAcc = '';
       for (let i = event.resultIndex ?? 0; i < event.results.length; i += 1) {
         const resItem = event.results[i];
@@ -911,10 +995,12 @@ export function startResilientVoiceInput(options: ResilientVoiceOptions): VoiceS
     };
 
     rec.onerror = (event) => {
+      if (recognition !== rec) return;
       errorCode = event.error || 'recognition-error';
     };
 
     rec.onend = () => {
+      if (recognition !== rec) return;
       finalizeRecognition();
     };
 
@@ -933,7 +1019,23 @@ export function startResilientVoiceInput(options: ResilientVoiceOptions): VoiceS
   const canPromptLocalMic =
     typeof navigator !== 'undefined' && typeof navigator.mediaDevices?.getUserMedia === 'function';
 
-  if (canPromptLocalMic) {
+  // Find out (once) whether the server has an AI key, so a failed round is handled sensibly.
+  void refreshServerTranscriptionAvailability();
+
+  // On a normal page (not inside another page's frame), start the phone's recogniser
+  // straight from the tap. Going through a separate microphone check first loses the
+  // "user tapped" permission on iPhone, and on Android the mic is often not yet released.
+  const insideFrame = (() => {
+    try {
+      return window.self !== window.top;
+    } catch {
+      return true;
+    }
+  })();
+
+  if (SpeechRec && !insideFrame) {
+    startBrowserSpeechRecognition();
+  } else if (canPromptLocalMic) {
     void (async () => {
       let probeStream: MediaStream;
       try {
@@ -958,8 +1060,11 @@ export function startResilientVoiceInput(options: ResilientVoiceOptions): VoiceS
         return;
       }
 
-      // Release hardware lock cleanly before SpeechRecognition opens the mic
+      // Release hardware lock cleanly before SpeechRecognition opens the mic,
+      // then give the phone a moment to let go of it.
       probeStream.getTracks().forEach((t) => t.stop());
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      if (disposed || cancelled) return;
       startBrowserSpeechRecognition();
     })();
   } else if (SpeechRec) {
