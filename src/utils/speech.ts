@@ -888,6 +888,17 @@ export function startResilientVoiceInput(options: ResilientVoiceOptions): VoiceS
       return;
     }
 
+    // The phone's speech service is switched off (for example iPhone dictation, or a
+    // browser inside another app) or cannot do this language: say so, do not pretend
+    // the person was too quiet.
+    if (
+      (errorCode === 'service-not-allowed' || errorCode === 'language-not-supported') &&
+      !(finalTranscript || latestInterim).trim()
+    ) {
+      finishAll('Voice input unavailable in this browser. Please type below.');
+      return;
+    }
+
     const combinedTranscript = (finalTranscript || latestInterim).trim();
 
     if (userRequestedStop) {

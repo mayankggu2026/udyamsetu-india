@@ -53,6 +53,7 @@ import {
   OFFICIAL_PORTAL_SOURCES,
   VOICE_HOME_LANGUAGE_ORDER,
 } from '../data/voiceHomeCopy';
+import { describeVoiceError } from '../hooks/useMicPermission';
 import { getTopHeroPositioningCopy } from '../utils/simpleVoiceHelpers';
 import {
   canSpeakLanguageOnDevice,
@@ -759,10 +760,10 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
         voiceSessionRef.current = null;
         setVoicePhase('idle');
       },
-      onError: () => {
+      onError: (errText) => {
         voiceSessionRef.current = null;
         setVoicePhase('idle');
-        setVoiceError(copy.friendlyMicError);
+        setVoiceError(describeVoiceError(language, errText, copy.friendlyMicError));
       },
     });
   };

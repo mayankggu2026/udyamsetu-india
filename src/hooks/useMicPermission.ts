@@ -266,6 +266,29 @@ export function getMicPermissionToastCopy(
   return langTable[variant] ?? TOAST_COPY_BY_LANG.en[variant];
 }
 
+/**
+ * Turns the short error word from the voice session into a message the person can act on.
+ * "not-allowed" -> how to switch the microphone on; "no-microphone" -> connect one;
+ * "unavailable in this browser" -> open the page in Chrome. Anything else (for example
+ * "no-speech") returns the caller's gentle "could not hear clearly, tap again" text.
+ */
+export function describeVoiceError(
+  language: LanguageCode,
+  errorText: string | undefined,
+  fallbackText: string
+): string {
+  const text = (errorText || '').toLowerCase();
+  let variant: MicToastVariant | null = null;
+  if (text === 'not-allowed' || text === 'service-not-allowed') variant = 'denied';
+  else if (text === 'no-microphone') variant = 'no-microphone';
+  else if (text.includes('unavailable in this browser') || text.includes('media-devices-unavailable')) {
+    variant = 'unsupported';
+  }
+  if (!variant) return fallbackText;
+  const copy = getMicPermissionToastCopy(language, variant);
+  return `${copy.title}. ${copy.message}`;
+}
+
 export interface UseMicPermissionReturn {
   status: MicPermissionStatus;
   requesting: boolean;
