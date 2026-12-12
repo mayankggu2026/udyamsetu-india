@@ -26,7 +26,7 @@ const LIVE_HACKATHON_CAPABILITIES = [
   {
     title: 'Multimodal Gemini Proforma & Certificate Auditor',
     detail:
-      'Extracts GSTIN, HSN codes, taxable value, and Capex alignment from real JPG/PNG/PDF vendor quotes using Gemini Vision.',
+      'Extracts GSTIN, HSN codes, taxable value, and Capex alignment from real JPG/PNG/PDF vendor quotes using Gemini Vision. Needs an AI key on the server; off when no key is set.',
     icon: FileCheck2,
   },
   {
@@ -38,7 +38,7 @@ const LIVE_HACKATHON_CAPABILITIES = [
   {
     title: 'Search & Maps Grounded Circular Radar + DIC Locator',
     detail:
-      'Live web-grounded 2025–2026 MSME circular checks and geospatial nearby DIC/SIDBI/Lead Bank branch discovery.',
+      'Live web-grounded 2025–2026 MSME circular checks and geospatial nearby DIC/SIDBI/Lead Bank branch discovery. Needs an AI key on the server; off when no key is set.',
     icon: ShieldCheck,
   },
 ];
@@ -48,25 +48,25 @@ const PRODUCTION_DPI_HOOKS = [
     system: 'Udyam Registration NIC API (API Setu)',
     purpose: 'One-click URN OTP verification to auto-hydrate NIC 5-digit codes, enterprise tier, and date of incorporation.',
     partner: 'Ministry of MSME / NIC',
-    status: 'Production Partner API',
+    status: 'Planned: needs partner access',
   },
   {
     system: 'GSTN Public Taxpayer & GSTR Summary API',
     purpose: 'Automated GSTIN active status verification, HSN validation, and 12-month reported B2B/B2C turnover reconciliation.',
     partner: 'GSTN GSP / API Setu',
-    status: 'GSP Sandbox Ready',
+    status: 'Planned: not integrated yet',
   },
   {
     system: 'JanSamarth & SIDBI Udyami Mitra Webhook',
     purpose: 'Direct JSON/PDF DPR payload handoff for PMEGP, Mudra, and CGTMSE provisional credit guarantee pre-screening.',
     partner: 'SIDBI / DFS National Portal',
-    status: 'Institutional MoU Stage',
+    status: 'Planned: no agreement yet',
   },
   {
     system: 'RBI Account Aggregator (AA / Sahamati) Flow',
     purpose: 'Consent-based 12-month bank statement cash-flow ingestion to replace self-declared Year-1 turnover projections.',
     partner: 'RBI Licensed AA FIPs',
-    status: 'AA Consent Schema Ready',
+    status: 'Planned: not integrated yet',
   },
 ];
 
