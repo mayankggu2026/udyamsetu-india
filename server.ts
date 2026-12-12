@@ -3439,7 +3439,11 @@ Role & Hard Compliance Rules (NEVER VIOLATE):
             audio: { data: parsed.audio, mimeType: "audio/pcm;rate=16000" },
           });
         } else if (parsed.text) {
-          liveSession.sendRealtimeInput({ text: parsed.text });
+          // A typed question ends its turn explicitly so the advisor answers by voice right away.
+          liveSession.sendClientContent({
+            turns: [{ role: "user", parts: [{ text: String(parsed.text).slice(0, 1000) }] }],
+            turnComplete: true,
+          });
         }
       } catch {
         // ignore malformed frames
