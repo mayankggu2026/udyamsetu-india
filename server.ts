@@ -3313,7 +3313,7 @@ Generate a complete, practical Indian MSME startup launch blueprint in JSON:
     if (!ai) {
       clientWs.send(
         JSON.stringify({
-          error: "GEMINI_API_KEY is not configured for real-time voice sessions.",
+          error: "The live call is not switched on in this demo. Please use the question box on the roadmap to ask by voice or text.",
         })
       );
       clientWs.close();
@@ -3394,7 +3394,7 @@ Role & Hard Compliance Rules (NEVER VIOLATE):
             console.error("Live API error:", err);
             if (clientWs.readyState === WebSocket.OPEN) {
               clientWs.send(
-                JSON.stringify({ error: "Live voice connection interrupted." })
+                JSON.stringify({ error: "The live call was interrupted. Please try again, or use the question box to ask by voice or text." })
               );
             }
           },
@@ -3409,7 +3409,7 @@ Role & Hard Compliance Rules (NEVER VIOLATE):
       console.error("Failed to open Gemini Live session:", error);
       if (clientWs.readyState === WebSocket.OPEN) {
         clientWs.send(
-          JSON.stringify({ error: "Unable to connect to Gemini Live Voice API." })
+          JSON.stringify({ error: "The live call could not connect right now. Please use the question box to ask by voice or text." })
         );
         clientWs.close();
       }
