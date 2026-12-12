@@ -62,6 +62,20 @@ const ai = process.env.GEMINI_API_KEY
     })
   : null;
 
+// The real-time voice (Live) connection only works on the v1beta API version for this model.
+// A separate client keeps every other AI route on its default version.
+const aiLive = process.env.GEMINI_API_KEY
+  ? new GoogleGenAI({
+      apiKey: process.env.GEMINI_API_KEY,
+      httpOptions: {
+        apiVersion: "v1beta",
+        headers: {
+          "User-Agent": "aistudio-build",
+        },
+      },
+    })
+  : null;
+
 interface TranslatedPolicyPayload {
   title: string;
   summary: string;
@@ -3310,7 +3324,7 @@ Generate a complete, practical Indian MSME startup launch blueprint in JSON:
     }
     const sessionTimer = setTimeout(() => clientWs.close(), 8 * 60_000);
     clientWs.on("close", () => clearTimeout(sessionTimer));
-    if (!ai) {
+    if (!ai || !aiLive) {
       clientWs.send(
         JSON.stringify({
           error: "The live call is not switched on in this demo. Please use the question box on the roadmap to ask by voice or text.",
@@ -3330,10 +3344,10 @@ Generate a complete, practical Indian MSME startup launch blueprint in JSON:
     const capex = reqUrl.searchParams.get("capex") || "25";
     const currentStep = reqUrl.searchParams.get("module") || "idea";
 
-    let liveSession: Awaited<ReturnType<typeof ai.live.connect>> | null = null;
+    let liveSession: Awaited<ReturnType<typeof aiLive.live.connect>> | null = null;
 
     try {
-      liveSession = await ai.live.connect({
+      liveSession = await aiLive.live.connect({
         model: "gemini-3.8-live",
         config: {
           responseModalities: [Modality.AUDIO],
