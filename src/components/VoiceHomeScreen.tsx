@@ -281,8 +281,11 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
   // never answer two questions (the next step's chip appears under the same finger).
   const lastAdvanceRef = useRef<number>(0);
   const gateOpen = useCallback(() => Date.now() - lastAdvanceRef.current >= STEP_DEBOUNCE_MS, []);
+  // Set when the person has just finished the four answers; the roadmap summary is then read aloud once.
+  const summaryPendingRef = useRef(false);
   const advanceTo = useCallback((next: HomeStep) => {
     lastAdvanceRef.current = Date.now();
+    if (next === 5) summaryPendingRef.current = true;
     setBudgetChoices(null);
     try {
       window.history.pushState({ ...(window.history.state ?? {}), udyamStep: next }, '');
@@ -853,6 +856,42 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
       },
     ];
   }, [profile, statePolicy, stacking, gstInfo, language, copy.cardTitles, businessKindId, displayEcon, totalBudgetLakhs]);
+
+  // One short spoken summary of the roadmap, built only from values the app already computed (no AI).
+  const roadmapSummary = useMemo(() => {
+    const udyam = fiveCards[0];
+    const subsidy = fiveCards[2];
+    if (!udyam || !subsidy) return '';
+    const name = cleanBusinessName(spokenIdea || profile.enterpriseName, businessKindId, language);
+    const place = placeLine(
+      profile.district ? localDistrict(profile.district, language) : '',
+      localState(statePolicy.code, statePolicy.name, language)
+    );
+    return [
+      HOME_MSG.summaryIntro[lang3](name, place),
+      `${udyam.title}: ${udyam.highlightMetric}.`,
+      `${subsidy.title}: ${subsidy.highlightMetric}.`,
+      HOME_MSG.listenNote[lang3],
+      HOME_MSG.summaryOutro[lang3],
+    ].join(' ');
+  }, [fiveCards, spokenIdea, profile.enterpriseName, profile.district, businessKindId, language, statePolicy, lang3]);
+
+  // Read the summary aloud once, right after the person finishes the four answers (not on reload, not in the demo).
+  useEffect(() => {
+    if (step !== 5 || !summaryPendingRef.current || demoActive || !roadmapSummary) return;
+    const timer = window.setTimeout(() => {
+      if (!summaryPendingRef.current) return;
+      summaryPendingRef.current = false;
+      stopSpeech();
+      speakText(
+        roadmapSummary,
+        langSupport.requested.speechLang,
+        () => setSpeakingCardId('summary'),
+        () => setSpeakingCardId((prev) => (prev === 'summary' ? null : prev))
+      );
+    }, 900);
+    return () => window.clearTimeout(timer);
+  }, [step, demoActive, roadmapSummary, langSupport.requested.speechLang]);
 
   // Execute a specific Judge Demo stage (0..6)
   const executeDemoStage = useCallback(
@@ -1563,6 +1602,14 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => speakCardAloud('summary', roadmapSummary)}
+                className="min-h-[44px] px-4 py-2 rounded-xl border border-white/40 bg-white/10 hover:bg-white/20 text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors"
+              >
+                {speakingCardId === 'summary' ? <VolumeX className="w-4 h-4" aria-hidden="true" /> : <Volume2 className="w-4 h-4" aria-hidden="true" />}
+                {HOME_MSG.hearSummary[lang3]}
+              </button>
               <button
                 type="button"
                 onClick={() => setStep(1)}

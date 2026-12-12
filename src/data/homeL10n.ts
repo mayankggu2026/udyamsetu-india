@@ -389,6 +389,21 @@ export const HOME_MSG = {
     hi: 'आपके चुने सबसे करीबी प्रकार के लाइसेंस दिखा रहे हैं।',
     mr: 'तुम्ही निवडलेल्या सर्वात जवळच्या प्रकारचे परवाने दाखवत आहोत.',
   } as Msg<string>,
+  summaryIntro: {
+    en: (n: string, p: string) => `Your roadmap for ${n} in ${p} is ready.`,
+    hi: (n: string, p: string) => `${p} में ${n} के लिए आपका रोडमैप तैयार है।`,
+    mr: (n: string, p: string) => `${p} मधील ${n} साठी तुमचा रोडमॅप तयार आहे.`,
+  },
+  summaryOutro: {
+    en: 'Tap Listen on any card to hear the details, or tap Hear summary to repeat this.',
+    hi: 'विवरण सुनने के लिए किसी भी कार्ड पर “सुनें” दबाएँ, या यह दोहराने के लिए “सारांश सुनें” दबाएँ।',
+    mr: 'तपशील ऐकण्यासाठी कोणत्याही कार्डवर “ऐका” दाबा, किंवा हे पुन्हा ऐकण्यासाठी “सारांश ऐका” दाबा.',
+  } as Msg<string>,
+  hearSummary: {
+    en: 'Hear summary',
+    hi: 'सारांश सुनें',
+    mr: 'सारांश ऐका',
+  } as Msg<string>,
   listenNote: {
     en: 'These are estimates. Confirm with your District Industries Centre or your bank.',
     hi: 'ये अनुमान हैं। जिला उद्योग केंद्र या अपने बैंक से पुष्टि करें।',
