@@ -857,6 +857,8 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
     ];
   }, [profile, statePolicy, stacking, gstInfo, language, copy.cardTitles, businessKindId, displayEcon, totalBudgetLakhs]);
 
+  // Card titles start with a number ("1. Your Udyam steps") and use a middle dot; neither should be read aloud.
+  const spokenLine = (t: string) => t.replace(/^\d+\.\s*/, '').replace(/\s*·\s*/g, ', ');
   // One short spoken summary of the roadmap, built only from values the app already computed (no AI).
   const roadmapSummary = useMemo(() => {
     const udyam = fiveCards[0];
@@ -869,8 +871,8 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
     );
     return [
       HOME_MSG.summaryIntro[lang3](name, place),
-      `${udyam.title}: ${udyam.highlightMetric}.`,
-      `${subsidy.title}: ${subsidy.highlightMetric}.`,
+      `${spokenLine(udyam.title)}: ${spokenLine(udyam.highlightMetric)}.`,
+      `${spokenLine(subsidy.title)}: ${spokenLine(subsidy.highlightMetric)}.`,
       HOME_MSG.listenNote[lang3],
       HOME_MSG.summaryOutro[lang3],
     ].join(' ');
