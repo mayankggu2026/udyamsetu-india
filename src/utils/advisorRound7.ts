@@ -262,6 +262,7 @@ const OWNSHARE = frx(
 );
 const CATW = frx(/\bsc\b|\bst\b|एससी|एसटी|special\s+categor|scheduled\s+(?:caste|tribe)|अनुसूचित|विशेष\s*श्रेणी|\bobc\b|ओबीसी|\bwomen\b|\bwoman\b|महिला|\bex[\s-]*serviceme|दिव्यांग|\bdivyang|\bhandicap|\bminorit|अल्पसंख्यक/);
 const SHAREW = frx(/\bshare\b|contribution|\bhissa\b|हिस्सा|वाटा|margin|मार्जिन|\bown\b|\bpercent|%|प्रतिशत|टक्के/);
+const OTHER_SCHEME_W = /cgtmse|\bmudra\b|\bsidbi\b|stand[\s-]?up\s+india|\bpmfme\b|svanidhi|msme\s+samadh|सीजीटीएमएसई|मुद्रा/i;
 const WHOW = frx(
   /who\s+(?:can|is\s+eligible|may|are\s+eligible)|\beligib\w*\s+(?:for|criteria|conditions|to\s+apply)|\bwho\s+is\s+eligible|कौन\s*(?:अप्लाई|आवेदन|अर्ज)?\s*कर\s*सक|कौन\s*पात्र|कौन\s*योग्य|किसे\s*(?:मिल|मिलता|मिलती)|कोण\s*(?:अर्ज|अप्लाय)|कोण\s*पात्र|कोणाला\s*(?:मिळ|मिळते|मिळतो|अर्ज)|पात्रता|पात्र\s*(?:कोण|कौन)|\bpatrata|\bwho\s+can\s+apply/,
 );
@@ -379,7 +380,8 @@ const FAQ7: Faq7[] = [
   },
   {
     id: 'who_can_apply',
-    test: (t) => WHOW.test(t) && !HARD_NO_FAQ.test(t) && !EDUW.test(t),
+    // This answer is about PMEGP. A "who can use it" question about another scheme (CGTMSE, Mudra, ...) must not get it.
+    test: (t) => WHOW.test(t) && !HARD_NO_FAQ.test(t) && !EDUW.test(t) && (!OTHER_SCHEME_W.test(t) || /pmegp|पीएमईजीपी/i.test(t)),
     make: (l) =>
       A(
         l,
