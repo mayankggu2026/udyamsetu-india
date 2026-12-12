@@ -100,9 +100,9 @@ const FOOTER_TEXT = {
     mr: 'लाइव्ह AI विरुद्ध प्रोडक्शन आराखडा',
   },
   indicative: {
-    en: 'Indicative appraisal figures per Central, State & RBI norms; confirm sanction terms with DIC & Lending Bank.',
-    hi: 'ये अनुमानित आँकड़े हैं; मंज़ूरी की शर्तें DIC और अपने बैंक से पक्की कर लें।',
-    mr: 'हे अंदाजे आकडे आहेत; मंजुरीच्या अटी DIC आणि तुमच्या बँकेकडून पक्क्या करून घ्या.',
+    en: 'Indicative appraisal figures per Central, State & RBI norms; confirm sanction terms with DIC & Lending Bank. Scheme data is built into this app (version of 12 Dec 2026), not a live feed.',
+    hi: 'ये अनुमानित आँकड़े हैं; मंज़ूरी की शर्तें DIC और अपने बैंक से पक्की कर लें। योजना की जानकारी इस ऐप में बनी हुई है (12 दिसंबर 2026 का संस्करण), लाइव फ़ीड नहीं।',
+    mr: 'हे अंदाजे आकडे आहेत; मंजुरीच्या अटी DIC आणि तुमच्या बँकेकडून पक्क्या करून घ्या. योजनांची माहिती या अॅपमध्येच आहे (१२ डिसेंबर २०२६ ची आवृत्ती), थेट फीड नाही.',
   },
 };
 

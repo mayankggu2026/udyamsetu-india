@@ -660,9 +660,12 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
         const val = reading.kind === 'amount' ? reading.lakhs : null;
         if (val === null || !Number.isFinite(val) || val < 0.1 || val > 5000) {
           // No usable amount heard: say so and ask again instead of keeping an old value.
+          const tooLarge = val !== null && Number.isFinite(val) && val > 5000;
           const msg = UNSURE_RE.test(text)
             ? HOME_MSG.skipBudget[lang3]
-            : HOME_MSG.budgetNotFound[lang3](placeWordForMessage(text));
+            : tooLarge
+              ? HOME_MSG.budgetTooLarge[lang3](placeWordForMessage(text))
+              : HOME_MSG.budgetNotFound[lang3](placeWordForMessage(text));
           setVoiceError(msg);
           speakText(msg, langSupport.requested.speechLang);
           return;

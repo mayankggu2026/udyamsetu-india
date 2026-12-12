@@ -355,6 +355,11 @@ export const HOME_MSG = {
     hi: (x: string) => `“${x}” से हम रकम नहीं समझ पाए। कृपया संख्या बोलें, जैसे 5 लाख या 50,000 रुपये।`,
     mr: (x: string) => `“${x}” मधून आम्हाला रक्कम समजली नाही. कृपया संख्या सांगा, उदा. 5 लाख किंवा 50,000 रुपये.`,
   },
+  budgetTooLarge: {
+    en: (x: string) => `“${x}” is above what this tool covers (up to ₹50 crore). Please say a smaller amount, for example 5 lakh or 50 lakh.`,
+    hi: (x: string) => `“${x}” इस टूल की सीमा (₹50 करोड़ तक) से ज़्यादा है। कृपया कम रकम बोलें, जैसे 5 लाख या 50 लाख।`,
+    mr: (x: string) => `“${x}” ही रक्कम या टूलच्या मर्यादेपेक्षा (₹50 कोटी पर्यंत) जास्त आहे. कृपया कमी रक्कम सांगा, उदा. 5 लाख किंवा 50 लाख.`,
+  },
   budgetAmbiguous: {
     en: (x: number) => `You said ${x}. Did you mean an amount in lakh or in crore? Please tap one below.`,
     hi: (x: number) => `आपने ${x} कहा। क्या यह लाख में है या करोड़ में? कृपया नीचे से एक चुनें।`,

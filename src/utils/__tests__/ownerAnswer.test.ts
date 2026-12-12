@@ -8,6 +8,13 @@ describe('parseOwnerAnswer', () => {
     expect(parseOwnerAnswer('पत्नी')).toMatchObject({ kind: 'matched', category: 'Women-Owned (>=51%)' });
   });
 
+  it('asks again when wife and the speaker own it together instead of guessing woman-owned', () => {
+    for (const t of ['my wife and I', 'wife and husband', 'we, me and my wife', 'main aur meri biwi']) {
+      expect(parseOwnerAnswer(t).kind).toBe('unknown');
+    }
+    expect(parseOwnerAnswer('woman, my wife and I')).toMatchObject({ kind: 'matched', category: 'Women-Owned (>=51%)' });
+  });
+
   it('keeps SC and ST together when both are said', () => {
     expect(parseOwnerAnswer('SC ST')).toMatchObject({ kind: 'matched', category: 'SC', scstBoth: true });
   });

@@ -906,6 +906,10 @@ export const CLOSEST_CHOICES: BusinessKindId[] = [
 export function cleanBusinessName(rawText: string, kind: BusinessKindId, language: string): string {
   if (kind !== 'unknown') return pickLang3(BUSINESS_KINDS[kind].label, language);
   const t = (rawText || '').replace(/\s+/g, ' ').trim();
+  // A filler answer ("kuch bhi", "anything", "don't know") is not a business name: show a neutral title.
+  if (!t || t.length < 3 || /^(kuch\s*bhi|kuchh\s*bhi|koi\s*bhi|anything|any|whatever|nothing|business|dont\s*know|don'?t\s*know|not\s*sure|idk|pata\s*nahi|कुछ\s*भी|कोई\s*भी|काहीही|कुछ\s*नहीं|पता\s*नहीं)$/i.test(t)) {
+    return pickLang3({ en: 'Your business idea', hi: 'आपका व्यवसाय विचार', mr: 'तुमची व्यवसाय कल्पना' }, language);
+  }
   if (t.length <= 28) return t;
   const cut = t.slice(0, 28);
   const lastSpace = cut.lastIndexOf(' ');

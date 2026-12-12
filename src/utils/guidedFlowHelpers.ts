@@ -830,6 +830,11 @@ export const UNSURE_RE =
 export function parseOwnerAnswer(rawText: string): OwnerAnswer {
   const text = normalizeIndicDigits(rawText).toLowerCase();
   if (UNSURE_RE.test(text)) return { kind: 'unsure' };
+  // "my wife and I", "wife and husband": a joint answer. Do not guess woman-owned; ask the person to choose.
+  const spouseWord = /wife|biwi|bibi|patni|bayko|baiko|बीवी|पत्नी|बायको/i.test(text);
+  const clearWomanWord = /woman|women|female|lady|ladies|ladki|mahila|mahill?a|aurat|महिला|औरत|महिळ/i.test(text);
+  const jointWord = /\b(and|aur|&)\s*(i|me|myself|main|mai)\b|\b(main|mai|mein)\s*aur\b|\bwe\b|\bour\b|\bboth\b|\bhusband\b|\bjoint(ly)?\b|\bpartner|आम्ही|हम\s|हमारा|मैं\s*और|मी\s*आणि|दोनों|पति/i.test(text);
+  if (spouseWord && jointWord && !clearWomanWord) return { kind: 'unknown' };
   if (/woman|women|female|lady|ladies|ladki|mahila|mahill?a|aurat|stri\b|bai\b|biwi|bibi|patni|wife|bayko|baiko|mulgi|बीवी|पत्नी|बायको|महिला|औरत|स्त्री|महिळ|স্ত্রী|মহিলা|নারী|மகளிர்|பெண்|మహిళ|મહિલા|ಮಹಿಳ|വനിത|സ്ത്രീ|ਮਹਿਲਾ|ਔਰਤ|ମହିଳା/i.test(text)) {
     const sc = /\bsc\b|scheduled\s*caste|अनुसूचित\s*जाती|अनुसूचित\s*जाति/.test(text);
     const st = /\bst\b|tribal|adivasi|scheduled\s*tribe|आदिवासी|अनुसूचित\s*जमात/.test(text);
