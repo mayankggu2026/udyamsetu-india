@@ -189,6 +189,61 @@ const CarryThisSummary: React.FC<CarryThisSummaryProps> = ({
     foot,
   ].join('\n');
 
+  const esc = (x: string) =>
+    String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  // Prints only this page, from a clean hidden frame, so the rest of the screen cannot hide or clip it.
+  const printPage = () => {
+    const li = (arr: string[]) => `<ul>${arr.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>`;
+    const html = `<!doctype html><html lang="${esc(language)}"><head><meta charset="utf-8"><title>UdyamSetu</title>
+<style>
+@page { size: A4 portrait; margin: 14mm; }
+body { font-family: 'Noto Sans', 'Noto Sans Devanagari', 'Nirmala UI', Arial, sans-serif; color: #0F172A; font-size: 13pt; line-height: 1.5; }
+h1 { color: #0F2A4A; font-size: 20pt; margin: 0 0 2px; }
+.sub { font-weight: 600; color: #334155; margin: 0 0 10px; }
+h2 { color: #0F2A4A; font-size: 14pt; margin: 14px 0 4px; }
+ul { margin: 4px 0 0 20px; padding: 0; }
+li { margin-bottom: 3px; }
+.script { border: 1px solid #CBD5E1; background: #F8F7F4; padding: 8px 12px; border-radius: 8px; margin-top: 4px; }
+.note { color: #475569; font-size: 11pt; }
+.foot { margin-top: 16px; color: #475569; font-size: 11pt; border-top: 1px solid #CBD5E1; padding-top: 6px; }
+h2, .script { break-inside: avoid; }
+</style></head><body>
+<h1>UdyamSetu — ${esc(title)}</h1>
+<p class="sub">${esc(businessName)} · ${esc(placeText)} · ${esc(budgetWords)} ${esc(budgetText)}</p>
+<h2>1. ${esc(firstH)}</h2><p>${esc(first)}</p>
+<h2>2. ${esc(docsH)}</h2>${li(docs)}
+<h2>3. ${esc(bankH)}</h2><p class="note">${esc(bankNote)}</p><div class="script">${esc(script)}</div>
+<h2>4. ${esc(neverH)}</h2>${li(never)}
+<h2>5. ${esc(whoH)}</h2>${li(whoList)}
+<p class="foot">${esc(foot)}</p>
+</body></html>`;
+    const frame = document.createElement('iframe');
+    frame.setAttribute('aria-hidden', 'true');
+    frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+    document.body.appendChild(frame);
+    const doc = frame.contentDocument;
+    const win = frame.contentWindow;
+    if (!doc || !win) {
+      document.body.removeChild(frame);
+      return;
+    }
+    doc.open();
+    doc.write(html);
+    doc.close();
+    const go = () => {
+      try {
+        win.focus();
+        win.print();
+      } finally {
+        window.setTimeout(() => {
+          if (frame.parentNode) frame.parentNode.removeChild(frame);
+        }, 2000);
+      }
+    };
+    window.setTimeout(go, 300);
+  };
+
   const sendWhatsApp = () => {
     window.open(`https://wa.me/?text=${encodeURIComponent(plainText)}`, '_blank', 'noopener,noreferrer');
   };
@@ -202,15 +257,8 @@ const CarryThisSummary: React.FC<CarryThisSummaryProps> = ({
       data-testid="carry-this"
       className="rise-in bg-white rounded-2xl p-5 sm:p-6 border border-stone-200 shadow-[0_6px_20px_-14px_rgba(15,42,74,0.35)]"
     >
-      <style>{`@media print {
-        body * { visibility: hidden !important; }
-        #carry-this-print, #carry-this-print * { visibility: visible !important; }
-        #carry-this-print { position: absolute; left: 0; top: 0; width: 100%; padding: 8mm; }
-        .carry-no-print { display: none !important; }
-        @page { margin: 10mm; }
-      }`}</style>
 
-      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 carry-no-print">
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
         <div>
           <h2 className="text-xl sm:text-2xl font-extrabold text-[#0F2A4A]">{title}</h2>
           <p className="text-sm sm:text-base text-slate-600">{sub}</p>
@@ -218,7 +266,7 @@ const CarryThisSummary: React.FC<CarryThisSummaryProps> = ({
         <div className="flex flex-wrap gap-2 shrink-0">
           <button
             type="button"
-            onClick={() => window.print()}
+            onClick={printPage}
             className="min-h-[44px] px-4 py-2 rounded-xl border border-[#0F2A4A] bg-white text-[#0F2A4A] text-sm font-bold inline-flex items-center gap-2 cursor-pointer hover:bg-stone-50"
           >
             <Printer className="w-4 h-4" aria-hidden="true" />
@@ -235,8 +283,7 @@ const CarryThisSummary: React.FC<CarryThisSummaryProps> = ({
         </div>
       </div>
 
-      <div id="carry-this-print" className="mt-2">
-        <div className="hidden print:block text-lg font-extrabold text-[#0F2A4A]">UdyamSetu — {title}</div>
+      <div className="mt-2">
         <p className="text-sm font-semibold text-slate-700">
           {businessName} · {placeText} · {budgetWords} {budgetText}
         </p>
