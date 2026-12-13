@@ -257,6 +257,24 @@ export const OWNER_CHIP_LABELS: Record<string, { en: string; hi: string; mr: str
   company: { en: 'Private Limited / LLP', hi: 'प्राइवेट लिमिटेड / एलएलपी', mr: 'प्रायव्हेट लिमिटेड / एलएलपी' },
 };
 
+// Owner buttons for the other eight full-screen languages (machine-written; a native speaker should review).
+const OWNER_CHIP_REGIONAL: Record<string, Record<string, string>> = {
+  bn: { woman: 'মহিলা উদ্যোক্তা', general: 'সাধারণ (ব্যক্তি)', scst: 'SC / ST উদ্যোক্তা', obc: 'OBC উদ্যোক্তা', shg: 'স্বনির্ভর গোষ্ঠী / FPO', company: 'প্রাইভেট লিমিটেড / LLP' },
+  te: { woman: 'మహిళా పారిశ్రామికవేత్త', general: 'జనరల్ (వ్యక్తి)', scst: 'SC / ST పారిశ్రామికవేత్త', obc: 'OBC పారిశ్రామికవేత్త', shg: 'స్వయం సహాయక సంఘం / FPO', company: 'ప్రైవేట్ లిమిటెడ్ / LLP' },
+  ta: { woman: 'பெண் தொழில்முனைவோர்', general: 'பொது (தனிநபர்)', scst: 'SC / ST தொழில்முனைவோர்', obc: 'OBC தொழில்முனைவோர்', shg: 'சுய உதவிக் குழு / FPO', company: 'பிரைவேட் லிமிடெட் / LLP' },
+  gu: { woman: 'મહિલા ઉદ્યોગસાહસિક', general: 'સામાન્ય (વ્યક્તિ)', scst: 'SC / ST ઉદ્યોગસાહસિક', obc: 'OBC ઉદ્યોગસાહસિક', shg: 'સ્વસહાય જૂથ / FPO', company: 'પ્રાઇવેટ લિમિટેડ / LLP' },
+  kn: { woman: 'ಮಹಿಳಾ ಉದ್ಯಮಿ', general: 'ಸಾಮಾನ್ಯ (ವ್ಯಕ್ತಿ)', scst: 'SC / ST ಉದ್ಯಮಿ', obc: 'OBC ಉದ್ಯಮಿ', shg: 'ಸ್ವಸಹಾಯ ಗುಂಪು / FPO', company: 'ಪ್ರೈವೇಟ್ ಲಿಮಿಟೆಡ್ / LLP' },
+  ml: { woman: 'വനിതാ സംരംഭക', general: 'പൊതു (വ്യക്തി)', scst: 'SC / ST സംരംഭകൻ', obc: 'OBC സംരംഭകൻ', shg: 'സ്വയം സഹായ സംഘം / FPO', company: 'പ്രൈവറ്റ് ലിമിറ്റഡ് / LLP' },
+  pa: { woman: 'ਮਹਿਲਾ ਉੱਦਮੀ', general: 'ਆਮ (ਵਿਅਕਤੀ)', scst: 'SC / ST ਉੱਦਮੀ', obc: 'OBC ਉੱਦਮੀ', shg: 'ਸਵੈ-ਸਹਾਇਤਾ ਸਮੂਹ / FPO', company: 'ਪ੍ਰਾਈਵੇਟ ਲਿਮਟਿਡ / LLP' },
+  or: { woman: 'ମହିଳା ଉଦ୍ୟୋଗୀ', general: 'ସାଧାରଣ (ବ୍ୟକ୍ତି)', scst: 'SC / ST ଉଦ୍ୟୋଗୀ', obc: 'OBC ଉଦ୍ୟୋଗୀ', shg: 'ସ୍ୱୟଂ ସହାୟକ ଗୋଷ୍ଠୀ / FPO', company: 'ପ୍ରାଇଭେଟ୍ ଲିମିଟେଡ୍ / LLP' },
+};
+
+/** Label for an owner button: hand-written for English, Hindi and Marathi; the other eight screens use their own script. */
+export function ownerChipLabel(key: string, languageCode: string, lang3: 'en' | 'hi' | 'mr'): string {
+  if (lang3 !== 'en') return OWNER_CHIP_LABELS[key][lang3];
+  return OWNER_CHIP_REGIONAL[languageCode]?.[key] ?? OWNER_CHIP_LABELS[key].en;
+}
+
 export const CATEGORY_LABELS: Record<ApplicantCategory, { en: string; hi: string; mr: string }> = {
   General: { en: 'General', hi: 'सामान्य', mr: 'सर्वसाधारण' },
   'Women-Owned (>=51%)': { en: 'Woman-owned', hi: 'महिला स्वामित्व', mr: 'महिला मालकी' },

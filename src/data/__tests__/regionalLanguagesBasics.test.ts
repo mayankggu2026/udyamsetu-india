@@ -35,3 +35,38 @@ it('reads the word for woman in six more languages', () => {
     expect(parseOwnerAnswer(w)).toMatchObject({ kind: 'matched', category: 'Women-Owned (>=51%)' });
   }
 });
+
+import { ownerChipLabel } from '../homeL10n';
+
+// Who owns the business: the other categories, said in the eight regional languages.
+const OWNER_WORDS: Record<string, { general: string; sc: string; obc: string; shg: string; company: string }> = {
+  bn: { general: 'সাধারণ', sc: 'তফসিলি জাতি', obc: 'ওবিসি', shg: 'স্বনির্ভর গোষ্ঠী', company: 'প্রাইভেট লিমিটেড' },
+  te: { general: 'జనరల్', sc: 'ఎస్సీ', obc: 'ఓబీసీ', shg: 'స్వయం సహాయక సంఘం', company: 'ప్రైవేట్ లిమిటెడ్' },
+  ta: { general: 'பொது', sc: 'பட்டியல் சாதி', obc: 'ஓபிசி', shg: 'சுய உதவிக் குழு', company: 'பிரைவேட் லிமிடெட்' },
+  gu: { general: 'સામાન્ય', sc: 'અનુસૂચિત જાતિ', obc: 'ઓબીસી', shg: 'સ્વસહાય જૂથ', company: 'પ્રાઇવેટ લિમિટેડ' },
+  kn: { general: 'ಸಾಮಾನ್ಯ', sc: 'ಪರಿಶಿಷ್ಟ ಜಾತಿ', obc: 'ಒಬಿಸಿ', shg: 'ಸ್ವಸಹಾಯ ಗುಂಪು', company: 'ಪ್ರೈವೇಟ್ ಲಿಮಿಟೆಡ್' },
+  ml: { general: 'പൊതു', sc: 'പട്ടികജാതി', obc: 'ഒബിസി', shg: 'സ്വയം സഹായ സംഘം', company: 'പ്രൈവറ്റ് ലിമിറ്റഡ്' },
+  pa: { general: 'ਆਮ', sc: 'ਅਨੁਸੂਚਿਤ ਜਾਤੀ', obc: 'ਓਬੀਸੀ', shg: 'ਸਵੈ ਸਹਾਇਤਾ ਸਮੂਹ', company: 'ਪ੍ਰਾਈਵੇਟ ਲਿਮਟਿਡ' },
+  or: { general: 'ସାଧାରଣ', sc: 'ଅନୁସୂଚିତ ଜାତି', obc: 'ଓବିସି', shg: 'ସ୍ୱୟଂ ସହାୟକ ଗୋଷ୍ଠୀ', company: 'ପ୍ରାଇଭେଟ ଲିମିଟେଡ' },
+};
+
+describe.each(Object.entries(OWNER_WORDS))('owner answer in %s', (_lg, w) => {
+  it('understands general, SC, OBC, group and company', () => {
+    expect(parseOwnerAnswer(w.general)).toMatchObject({ kind: 'general' });
+    expect(parseOwnerAnswer(w.sc)).toMatchObject({ kind: 'matched', category: 'SC' });
+    expect(parseOwnerAnswer(w.obc)).toMatchObject({ kind: 'matched', category: 'OBC' });
+    expect(parseOwnerAnswer(w.shg)).toMatchObject({ kind: 'matched', category: 'SHG / FPO / Cooperative' });
+    expect(parseOwnerAnswer(w.company)).toMatchObject({ kind: 'matched', ownership: 'Private Limited Company' });
+  });
+});
+
+it('shows owner buttons in the screen language and keeps English, Hindi and Marathi unchanged', () => {
+  for (const lg of ['bn', 'te', 'ta', 'gu', 'kn', 'ml', 'pa', 'or']) {
+    for (const k of ['woman', 'general', 'scst', 'obc', 'shg', 'company']) {
+      expect(ownerChipLabel(k, lg, 'en')).not.toBe(ownerChipLabel(k, 'en', 'en'));
+    }
+  }
+  expect(ownerChipLabel('woman', 'en', 'en')).toBe('Woman entrepreneur');
+  expect(ownerChipLabel('woman', 'hi', 'hi')).toBe('महिला उद्यमी');
+  expect(ownerChipLabel('woman', 'mr', 'mr')).toBe('महिला उद्योजिका');
+});

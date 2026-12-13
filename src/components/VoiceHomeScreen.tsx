@@ -95,6 +95,7 @@ import {
   localOwnership,
   localState,
   OWNER_CHIP_LABELS,
+  ownerChipLabel,
   PLACE_CHIP_LABELS,
   toL3,
 } from '../data/homeL10n';
@@ -1563,7 +1564,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
                   }}
                   className="min-h-[44px] px-3 py-2 rounded-xl border border-stone-300 bg-white hover:border-[#15803D] hover:bg-emerald-50 text-left text-base font-semibold text-[#0F2A4A] flex items-center justify-between cursor-pointer transition-colors"
                 >
-                  <span>{OWNER_CHIP_LABELS[owner.key][lang3]}</span>
+                  <span>{ownerChipLabel(owner.key, langSupport.effective.code, lang3)}</span>
                   <ChevronRight className="w-4 h-4 text-slate-400" aria-hidden="true" />
                 </button>
               ))}

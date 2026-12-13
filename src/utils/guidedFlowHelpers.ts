@@ -856,6 +856,17 @@ export type OwnerAnswer =
 export const UNSURE_RE =
   /nahi\s*pata|nahin\s*pata|pata\s*nahi|pata\s*nahin|malum\s*nahi|maloom\s*nahi|don'?t\s*know|do\s*not\s*know|not\s*sure|no\s*idea|unsure|mahit\s*nahi|mahiti\s*nahi|kalat\s*nahi|thauk\s*nahi|माहीत\s*नाही|माहित\s*नाही|पता\s*नहीं|पता\s*नही|नहीं\s*पता|मालूम\s*नहीं|कळत\s*नाही|ठाऊक\s*नाही|समझ\s*नहीं/i;
 
+
+// Owner words in the other eight full-screen languages (bn te ta gu kn ml pa or).
+// Machine-written; a native speaker should review before these are claimed as verified.
+const RX_OWNER_SC = /ತಫಸೀಲ|ಪರಿಶಿಷ್ಟ\s*ಜಾತಿ|பட்டியல்\s*(இன|சாதி)|ஆதி\s*திராவிட|షెడ్యూల్డ్\s*కుల|ఎస్సీ|তফসিলি\s*জাতি|তফসিল\s*জাতি|અનુસૂચિત\s*જાતિ|പട്ടികജാതി|പട്ടിക\s*ജാതി|ਅਨੁਸੂਚਿਤ\s*ਜਾਤੀ|ଅନୁସୂଚିତ\s*ଜାତି|ಎಸ್\s*ಸಿ|எஸ்\s*சி|এসসি|એસસી|എസ്\s*സി|ਐਸਸੀ|ଏସ୍\s*ସି/;
+const RX_OWNER_ST = /ಪರಿಶಿಷ್ಟ\s*ಪಂಗಡ|ಆದಿವಾಸಿ|பழங்குடி|பட்டியல்\s*பழங்குடி|షెడ్యూల్డ్\s*తెగ|గిరిజన|ఆదివాసీ|ఎస్టీ|তফসিলি\s*উপজাতি|উপজাতি|আদিবাসী|અનુસૂચિત\s*જનજાતિ|આદિવાસી|പട്ടികവർഗ്ഗ|പട്ടിക\s*വർഗ്ഗ|ആദിവാസി|ਅਨੁਸੂਚਿਤ\s*ਕਬੀਲ|ਆਦਿਵਾਸੀ|ଅନୁସୂଚିତ\s*ଜନଜାତି|ଆଦିବାସୀ|ಎಸ್\s*ಟಿ|எஸ்\s*டி|এসটি|એસટી|എസ്\s*ടി|ਐਸਟੀ|ଏସ୍\s*ଟି/;
+const RX_OWNER_OBC = /ಒಬಿಸಿ|ಹಿಂದುಳಿದ|ஓபிசி|பிற்படுத்தப்பட்ட|ఓబీసీ|వెనుకబడిన|ওবিসি|অনগ্রসর|ઓબીસી|પછાત|ഒബിസി|പിന്നാക്ക|ਓਬੀਸੀ|ਪਿਛੜ|ଓବିସି|ପଛୁଆ/;
+const RX_OWNER_SHG = /ಸ್ವಸಹಾಯ|ಗುಂಪು|ಸಂಘ|சுய\s*உதவி|குழு|సంఘం|సమూహ|గ్రూప్|স্বনির্ভর|গোষ্ঠী|সমবায়|સ્વસહાય|જૂથ|સહકારી|സ്വയം\s*സഹായ|ഗ്രൂപ്പ്|സംഘം|സഹകരണ|ਸਵੈ\s*ਸਹਾਇਤਾ|ਸਮੂਹ|ਸਹਿਕਾਰੀ|ସ୍ୱୟଂ\s*ସହାୟକ|ଗୋଷ୍ଠୀ|ସମବାୟ|ಎಫ್\s*ಪಿ\s*ಒ|எஃப்\s*பி\s*ஓ/;
+const RX_OWNER_COMPANY = /ಪ್ರೈವೇಟ್|ಕಂಪನಿ|ಕಂಪೆನಿ|பிரைவேட்|கம்பெனி|ప్రైవేట్|కంపెనీ|প্রাইভেট|কোম্পানি|પ્રાઇવેટ|કંપની|പ്രൈവറ്റ്|കമ്പനി|ਪ੍ਰਾਈਵੇਟ|ਕੰਪਨੀ|ପ୍ରାଇଭେଟ|କମ୍ପାନୀ|ପ୍ରାଇଭେଟ୍/;
+const RX_OWNER_PARTNERSHIP = /ಪಾಲುದಾರಿಕೆ|ಪಾಲುದಾರ|கூட்டாண்மை|பார்ட்னர்ஷிப்|భాగస్వామ్య|భాగస్వామి|অংশীদার|ભાગીદારી|ભાગીદાર|പങ്കാളിത്ത|പാർട്ണർഷിപ്പ്|ਭਾਈਵਾਲੀ|ਸਾਂਝੇਦਾਰੀ|ଭାଗିଦାରୀ|ସାଝେଦାରୀ/;
+const RX_OWNER_GENERAL = /ಸಾಮಾನ್ಯ|ಜನರಲ್|பொது|ஜெனரல்|సాధారణ|జనరల్|সাধারণ|জেনারেল|સામાન્ય|જનરલ|പൊതു|ജനറൽ|ਆਮ|ਜਨਰਲ|ସାଧାରଣ|ଜେନେରାଲ|ವ್ಯಕ್ತಿ|தனிநபர்|వ్యక్తి|ব্যক্তি|વ્યક્તિ|വ്യക്തി|ਵਿਅਕਤੀ|ବ୍ୟକ୍ତି|ನಾನೇ|நானே|నేనే|আমি|હું જ|ഞാൻ തന്നെ/;
+
 /** Understands who owns the business. Never silently picks "General" for an answer it did not understand. */
 export function parseOwnerAnswer(rawText: string): OwnerAnswer {
   const text = normalizeIndicDigits(rawText).toLowerCase();
@@ -866,21 +877,21 @@ export function parseOwnerAnswer(rawText: string): OwnerAnswer {
   const jointWord = /\b(and|aur|&)\s*(i|me|myself|main|mai)\b|\b(main|mai|mein)\s*aur\b|\bwe\b|\bour\b|\bboth\b|\bhusband\b|\bjoint(ly)?\b|\bpartner|आम्ही|हम\s|हमारा|मैं\s*और|मी\s*आणि|दोनों|पति/i.test(text);
   if (spouseWord && jointWord && !clearWomanWord) return { kind: 'unknown' };
   if (/woman|women|female|lady|ladies|ladki|mahila|mahill?a|aurat|stri\b|bai\b|biwi|bibi|patni|wife|bayko|baiko|mulgi|बीवी|पत्नी|बायको|महिला|औरत|स्त्री|महिळ|স্ত্রী|মহিলা|নারী|மகளிர்|பெண்|మహిళ|મહિલા|ಮಹಿಳ|വനിത|സ്ത്രീ|ਮਹਿਲਾ|ਔਰਤ|ମହିଳା/i.test(text)) {
-    const sc = /\bsc\b|scheduled\s*caste|अनुसूचित\s*जाती|अनुसूचित\s*जाति/.test(text);
-    const st = /\bst\b|tribal|adivasi|scheduled\s*tribe|आदिवासी|अनुसूचित\s*जमात/.test(text);
-    const obc = /\bobc\b|other\s*backward|backward\s*class|ओबीसी|इतर\s*मागास|पिछड़ा|पिछडा/.test(text);
+    const sc = /\bsc\b|scheduled\s*caste|अनुसूचित\s*जाती|अनुसूचित\s*जाति/.test(text) || RX_OWNER_SC.test(text);
+    const st = /\bst\b|tribal|adivasi|scheduled\s*tribe|आदिवासी|अनुसूचित\s*जमात/.test(text) || RX_OWNER_ST.test(text);
+    const obc = /\bobc\b|other\s*backward|backward\s*class|ओबीसी|इतर\s*मागास|पिछड़ा|पिछडा/.test(text) || RX_OWNER_OBC.test(text);
     const also: EnterpriseProfile['category'] | undefined = sc ? 'SC' : st ? 'ST' : obc ? 'OBC' : undefined;
     return { kind: 'matched', category: 'Women-Owned (>=51%)', ...(also ? { also } : {}) };
   }
-  if (/shg|fpo|group|samuh|samooh|bachat|sahkari|sahakari|coop|समूह|बचत|गट|सहकारी|सहकार/i.test(text)) {
+  if (/shg|fpo|group|samuh|samooh|bachat|sahkari|sahakari|coop|समूह|बचत|गट|सहकारी|सहकार/i.test(text) || RX_OWNER_SHG.test(text)) {
     return { kind: 'matched', category: 'SHG / FPO / Cooperative', ownership: 'SHG / FPO / Cooperative' };
   }
-  const isSc = /\bsc\b|scheduled\s*caste|अनुसूचित\s*जाती|अनुसूचित\s*जाति/.test(text);
-  const isSt = /\bst\b|tribal|adivasi|scheduled\s*tribe|आदिवासी|अनुसूचित\s*जमात/.test(text);
+  const isSc = /\bsc\b|scheduled\s*caste|अनुसूचित\s*जाती|अनुसूचित\s*जाति/.test(text) || RX_OWNER_SC.test(text);
+  const isSt = /\bst\b|tribal|adivasi|scheduled\s*tribe|आदिवासी|अनुसूचित\s*जमात/.test(text) || RX_OWNER_ST.test(text);
   if (isSc && isSt) return { kind: 'matched', category: 'SC', scstBoth: true };
   if (isSc) return { kind: 'matched', category: 'SC' };
   if (isSt) return { kind: 'matched', category: 'ST' };
-  if (/\bobc\b|other\s*backward|backward\s*class|ओबीसी|इतर\s*मागास|पिछड़ा|पिछडा/.test(text)) return { kind: 'matched', category: 'OBC' };
+  if (/\bobc\b|other\s*backward|backward\s*class|ओबीसी|इतर\s*मागास|पिछड़ा|पिछडा/.test(text) || RX_OWNER_OBC.test(text)) return { kind: 'matched', category: 'OBC' };
   if (/minorit|अल्पसंख्यक|अल्पसंख्याक/.test(text)) return { kind: 'matched', category: 'Minorities' };
   if (/ex[\s-]?serviceman|ex[\s-]?servicemen|पूर्व\s*सैनिक|माजी\s*सैनिक/.test(text)) return { kind: 'matched', category: 'Ex-Servicemen' };
   if (/divyang|disabled|handicap|दिव्यांग|अपंग/.test(text)) return { kind: 'matched', category: 'Divyangjan (PwD)' };
@@ -890,13 +901,13 @@ export function parseOwnerAnswer(rawText: string): OwnerAnswer {
   if (/\bopc\b|one\s*person\s*company/.test(text)) {
     return { kind: 'matched', category: 'General', ownership: 'One Person Company (OPC)' };
   }
-  if (/partnership|saajhedari|sajhedari|bhagidari|साझेदारी|साझेदार|भागीदारी|भागीदार/.test(text)) {
+  if (/partnership|saajhedari|sajhedari|bhagidari|साझेदारी|साझेदार|भागीदारी|भागीदार/.test(text) || RX_OWNER_PARTNERSHIP.test(text)) {
     return { kind: 'matched', category: 'General', ownership: 'Partnership Firm' };
   }
-  if (/pvt|private\s*limited|company|प्रायव्हेट|प्राइवेट/.test(text)) {
+  if (/pvt|private\s*limited|company|प्रायव्हेट|प्राइवेट/.test(text) || RX_OWNER_COMPANY.test(text)) {
     return { kind: 'matched', category: 'General', ownership: 'Private Limited Company' };
   }
-  if (/\bgen\b|jenral|jeneral|janral|khula|खुला|general|open\s*category|samanya|saamanya|sarvasadharan|individual|proprietor|myself|swayam|khud|सामान्य|सर्वसाधारण|जनरल|व्यक्तिगत|स्वतः|खुद|मैं|मी/.test(text)) {
+  if (/\bgen\b|jenral|jeneral|janral|khula|खुला|general|open\s*category|samanya|saamanya|sarvasadharan|individual|proprietor|myself|swayam|khud|सामान्य|सर्वसाधारण|जनरल|व्यक्तिगत|स्वतः|खुद|मैं|मी/.test(text) || RX_OWNER_GENERAL.test(text)) {
     return { kind: 'general' };
   }
   return { kind: 'unknown' };
