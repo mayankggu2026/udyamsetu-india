@@ -133,9 +133,10 @@ describe('No server AI key: keep what the phone heard', () => {
     expect(shouldFallbackToMediaRecorder({ supported: false, serverTranscriptionAvailable: false })).toBe(false);
   });
 
-  it('still falls back when the server can transcribe (unchanged behaviour)', () => {
+  it('falls back only when nothing was heard, even if the server can transcribe', () => {
     const base = { supported: true, serverTranscriptionAvailable: true };
-    expect(shouldFallbackToMediaRecorder({ ...base, transcript: 'garbled', confidence: 0.3 })).toBe(true);
+    expect(shouldFallbackToMediaRecorder({ ...base, transcript: 'garbled', confidence: 0.3 })).toBe(false);
+    expect(shouldFallbackToMediaRecorder({ ...base, transcript: '', confidence: 0.3 })).toBe(true);
     expect(shouldFallbackToMediaRecorder({ ...base, errorCode: 'no-speech' })).toBe(true);
   });
 });
