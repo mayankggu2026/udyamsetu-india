@@ -286,6 +286,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
   const lastAdvanceRef = useRef<number>(0);
   const gateOpen = useCallback(() => Date.now() - lastAdvanceRef.current >= STEP_DEBOUNCE_MS, []);
   // Set when the person has just finished the four answers; the roadmap summary is then read aloud once.
+  const unknownIdeaCountRef = useRef(0);
   const summaryPendingRef = useRef(false);
   const advanceTo = useCallback((next: HomeStep) => {
     lastAdvanceRef.current = Date.now();
@@ -569,6 +570,24 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
           speakText(msg, langSupport.requested.speechLang);
           return;
         }
+        // No known business in what was heard (often a mishearing such as "Bhagwan Vishnu want to"): ask once more and
+        // show what was heard. The second answer is accepted as it is, so a genuine unusual business still goes through.
+        if (detectBusinessKind(text, nextProfile.sector) === 'unknown') {
+          if (unknownIdeaCountRef.current < 1) {
+            unknownIdeaCountRef.current += 1;
+            const heard = text.length > 60 ? text.slice(0, 60) + '…' : text;
+            const msg =
+              lang3 === 'hi'
+                ? `हमने सुना: “${heard}”। व्यवसाय समझ नहीं आया। कृपया फिर से बोलें, जैसे सिलाई, चाय की टपरी या मेडिकल स्टोर। वही सही है तो वही दोबारा बोलें।`
+                : lang3 === 'mr'
+                ? `आम्ही ऐकले: “${heard}”. व्यवसाय समजला नाही. कृपया पुन्हा सांगा, उदा. शिवणकाम, चहाची टपरी किंवा मेडिकल स्टोअर. तेच बरोबर असेल तर तेच पुन्हा सांगा.`
+                : `We heard: “${heard}”. We could not tell the business. Please say it again, for example tailoring, tea stall or medical store. If that is right, say the same again.`;
+            setVoiceError(msg);
+            speakText(msg, langSupport.requested.speechLang);
+            return;
+          }
+        }
+        unknownIdeaCountRef.current = 0;
         // A new journey: nothing is answered yet.
         setPlaceAnswered(false);
         setBudgetAnswered(false);
