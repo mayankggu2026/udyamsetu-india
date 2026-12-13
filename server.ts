@@ -966,25 +966,10 @@ Rules:
 4. Return ONLY the exact spoken transcript text with no explanations or quotes. If there is only silence or unintelligible background noise with no clear speech, return [SILENCE].`;
 
         let rawText = "";
+        // gemini-3.1-flash-lite is tried first: gemini-3.5-transcribe returns 404 on many
+        // setups and every failed call added seconds to the first question.
         try {
-          const response = await ai.models.generateContent({
-            model: "gemini-3.5-transcribe",
-            contents: {
-              parts: [
-                {
-                  inlineData: {
-                    mimeType: normalizedMime,
-                    data: validation.cleanBase64,
-                  },
-                },
-                { text: prompt },
-              ],
-            },
-          });
-          rawText = response.text ?? "";
-        } catch (primaryErr) {
-          console.error("gemini-3.5-transcribe error, retrying via gemini-3.1-flash-lite:", primaryErr);
-          const backupResponse = await ai.models.generateContent({
+          const fastResponse = await ai.models.generateContent({
             model: "gemini-3.1-flash-lite",
             contents: {
               parts: [
@@ -1001,7 +986,24 @@ Rules:
               thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
             },
           });
-          rawText = backupResponse.text ?? "";
+          rawText = fastResponse.text ?? "";
+        } catch (fastErr) {
+          console.error("gemini-3.1-flash-lite transcribe error, retrying via gemini-3.5-transcribe:", fastErr);
+          const response = await ai.models.generateContent({
+            model: "gemini-3.5-transcribe",
+            contents: {
+              parts: [
+                {
+                  inlineData: {
+                    mimeType: normalizedMime,
+                    data: validation.cleanBase64,
+                  },
+                },
+                { text: prompt },
+              ],
+            },
+          });
+          rawText = response.text ?? "";
         }
 
         const cleanTranscript = normalizeTranscriptText(rawText);

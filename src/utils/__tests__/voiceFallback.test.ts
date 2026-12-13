@@ -19,13 +19,16 @@ describe('shouldFallbackToMediaRecorder — Browser SpeechRecognition Failure De
     expect(shouldFallbackToMediaRecorder({ supported: true, errorCode: 'audio-capture' })).toBe(true);
   });
 
-  it('triggers fallback when final transcript is empty or low confidence (< 0.52)', () => {
+  it('triggers fallback when the final transcript is empty, but trusts words the browser did hear', () => {
     expect(
       shouldFallbackToMediaRecorder({ supported: true, transcript: '   ', confidence: 0.9 })
     ).toBe(true);
     expect(
       shouldFallbackToMediaRecorder({ supported: true, transcript: 'garbled', confidence: 0.35 })
-    ).toBe(true);
+    ).toBe(false);
+    expect(
+      shouldFallbackToMediaRecorder({ supported: true, errorCode: 'network', transcript: 'silai ka kaam' })
+    ).toBe(false);
   });
 
   it('does NOT trigger fallback when transcript is confident, user cancelled, or mic permission denied', () => {

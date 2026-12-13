@@ -57,19 +57,16 @@ export function shouldFallbackToMediaRecorder(check: SpeechFailureCheck): boolea
   if (check.serverTranscriptionAvailable === false) return false;
   if (!check.supported) return true;
 
+  // If the browser heard words, trust them (even when it is unsure). Recording again and
+  // waiting for the server made the first question slow. Only retry when nothing was heard.
+  const heardSomething = typeof check.transcript === 'string' && check.transcript.trim().length > 0;
+  if (heardSomething) return false;
+
   if (check.errorCode) {
     return true;
   }
 
-  if (typeof check.transcript === 'string' && check.transcript.trim().length === 0) {
-    return true;
-  }
-
-  if (
-    typeof check.confidence === 'number' &&
-    check.confidence > 0 &&
-    check.confidence < 0.52
-  ) {
+  if (typeof check.transcript === 'string') {
     return true;
   }
 
