@@ -212,6 +212,32 @@ export function pickSameScriptFallbackVoice<T extends { lang: string }>(
   );
 }
 
+/** Splits text into short sentence groups (about 240 characters) so cloud speech starts sooner and each request stays quick. */
+export function splitSpeechChunks(text: string, max = 240): string[] {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (!clean) return [];
+  const sentences = clean.split(/(?<=[.!?\u0964\u0965])\s+/);
+  const pieces: string[] = [];
+  for (const sentence of sentences) {
+    if (sentence.length <= max) { pieces.push(sentence); continue; }
+    let rest = sentence;
+    while (rest.length > max) {
+      let cut = Math.max(rest.lastIndexOf(', ', max), rest.lastIndexOf(' ', max));
+      if (cut < max / 3) cut = max;
+      pieces.push(rest.slice(0, cut + 1).trim());
+      rest = rest.slice(cut + 1).trim();
+    }
+    if (rest) pieces.push(rest);
+  }
+  const chunks: string[] = [];
+  for (const piece of pieces) {
+    const last = chunks[chunks.length - 1];
+    if (last && last.length + 1 + piece.length <= max) chunks[chunks.length - 1] = `${last} ${piece}`;
+    else chunks.push(piece);
+  }
+  return chunks;
+}
+
 export function speakText(
   text: string,
   speechLang: string,
@@ -279,6 +305,16 @@ export function speakText(
     const usingForeignFallback = !exactVoice && !prefixVoice && !sameScriptVoice && !!indianFallback;
     const textForVoice = usingForeignFallback ? toSpokenText(rawText, indianFallback!.lang) : cleanText;
 
+    // An English voice cannot read Kannada, Tamil, Telugu and similar scripts: it only mumbles. Stay silent and let
+    // the on-screen note ("no voice on this device, shown as text") explain, instead of playing a wrong-language voice.
+    if (usingForeignFallback) {
+      const nonLatin = (textForVoice.match(/[\u0900-\u0DFF]/g) || []).length;
+      if (nonLatin > textForVoice.length * 0.3) {
+        finishSpeech();
+        return;
+      }
+    }
+
     const utterance = new SpeechSynthesisUtterance(textForVoice);
     utterance.lang = speechLang || 'en-IN';
     utterance.rate = 0.96;
@@ -340,42 +376,50 @@ export function speakText(
     notifyStart();
 
     void (async () => {
-      const clip = await requestCloudTtsAudio(cleanText, speechLang, controller?.signal);
-      if (token !== activeSpeechToken || ended) return;
+      const chunks = splitSpeechChunks(cleanText);
+      const requests: Array<Promise<{ audioBase64: string; mimeType: string } | null>> = [];
+      const clipAt = (i: number) => {
+        if (i >= chunks.length) return Promise.resolve(null);
+        if (!requests[i]) requests[i] = requestCloudTtsAudio(chunks[i], speechLang, controller?.signal);
+        return requests[i];
+      };
+      clipAt(0);
+      clipAt(1);
 
-      if (clip && typeof Audio !== 'undefined') {
-        try {
-          const audio = new Audio(`data:${clip.mimeType};base64,${clip.audioBase64}`);
-          activeAudioElement = audio;
-          const cloudWatchdog = setTimeout(() => {
-            finishSpeech();
-          }, 30000);
-          activeSpeechTimers.push(cloudWatchdog);
-
-          audio.onended = () => finishSpeech();
-          audio.onerror = () => {
-            if (token === activeSpeechToken && !ended && isSpeechSynthesisSupported()) {
-              activeAudioElement = null;
-              speakWithBrowserSynthesis();
-            } else {
-              finishSpeech();
+      for (let i = 0; i < chunks.length; i++) {
+        const clip = await clipAt(i);
+        if (token !== activeSpeechToken || ended) return;
+        clipAt(i + 1);
+        let played = false;
+        if (clip && typeof Audio !== 'undefined') {
+          played = await new Promise<boolean>((resolve) => {
+            try {
+              const audio = new Audio(`data:${clip.mimeType};base64,${clip.audioBase64}`);
+              activeAudioElement = audio;
+              const cloudWatchdog = setTimeout(() => resolve(true), 30000);
+              activeSpeechTimers.push(cloudWatchdog);
+              audio.onended = () => resolve(true);
+              audio.onerror = () => resolve(false);
+              audio.play().catch(() => resolve(false));
+            } catch {
+              resolve(false);
             }
-          };
-
-          await audio.play();
-          return;
-        } catch {
+          });
           activeAudioElement = null;
         }
+        if (token !== activeSpeechToken || ended) return;
+        if (!played) {
+          // Only the very first piece may fall back to the device voice; a later failure just stops cleanly.
+          if (i === 0 && isSpeechSynthesisSupported()) {
+            started = false;
+            speakWithBrowserSynthesis();
+          } else {
+            finishSpeech();
+          }
+          return;
+        }
       }
-
-      if (token !== activeSpeechToken || ended) return;
-      if (isSpeechSynthesisSupported()) {
-        started = false;
-        speakWithBrowserSynthesis();
-      } else {
-        finishSpeech();
-      }
+      finishSpeech();
     })();
     return;
   }
