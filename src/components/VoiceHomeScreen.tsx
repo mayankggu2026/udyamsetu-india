@@ -57,6 +57,7 @@ import { describeVoiceError } from '../hooks/useMicPermission';
 import { getTopHeroPositioningCopy } from '../utils/simpleVoiceHelpers';
 import {
   canSpeakLanguageOnDevice,
+  refreshServerTranscriptionAvailability,
   speakText,
   startResilientVoiceInput,
   stopSpeech,
@@ -523,6 +524,13 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
 
   // Does this device have a voice that can read the selected language aloud?
   const [deviceCanSpeak, setDeviceCanSpeak] = useState(true);
+  // When the server has an AI key, the cloud voice reads languages the device cannot.
+  const [cloudVoiceAvailable, setCloudVoiceAvailable] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    refreshServerTranscriptionAvailability().then((ok) => { if (alive) setCloudVoiceAvailable(ok); });
+    return () => { alive = false; };
+  }, []);
   useEffect(() => {
     const check = () =>
       setDeviceCanSpeak(canSpeakLanguageOnDevice(langSupport.requested.speechLang));
@@ -1370,7 +1378,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
               <span>{copy.privacyNote}</span>
             </p>
 
-            {!deviceCanSpeak && (
+            {!deviceCanSpeak && !cloudVoiceAvailable && (
               <p
                 role="note"
                 className="text-xs sm:text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2"
