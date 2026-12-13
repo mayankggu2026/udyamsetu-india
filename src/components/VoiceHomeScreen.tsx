@@ -775,7 +775,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
   };
 
   // Build plain-language 5 cards. Wording lives in data/homeCards.ts (tested); figures come from displayEcon.
-  const fiveCards = useMemo(() => {
+  const fiveCardsBase = useMemo(() => {
     const businessKind = getBusinessKind(businessKindId);
     const texts = buildCardTexts({
       language,
@@ -860,9 +860,9 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
   // Card titles start with a number ("1. Your Udyam steps") and use a middle dot; neither should be read aloud.
   const spokenLine = (t: string) => t.replace(/^\d+\.\s*/, '').replace(/\s*·\s*/g, ', ');
   // One short spoken summary of the roadmap, built only from values the app already computed (no AI).
-  const roadmapSummary = useMemo(() => {
-    const udyam = fiveCards[0];
-    const subsidy = fiveCards[2];
+  const roadmapSummaryBase = useMemo(() => {
+    const udyam = fiveCardsBase[0];
+    const subsidy = fiveCardsBase[2];
     if (!udyam || !subsidy) return '';
     const name = cleanBusinessName(spokenIdea || profile.enterpriseName, businessKindId, language);
     const place = placeLine(
@@ -876,11 +876,81 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
       HOME_MSG.listenNote[lang3],
       HOME_MSG.summaryOutro[lang3],
     ].join(' ');
-  }, [fiveCards, spokenIdea, profile.enterpriseName, profile.district, businessKindId, language, statePolicy, lang3]);
+  }, [fiveCardsBase, spokenIdea, profile.enterpriseName, profile.district, businessKindId, language, statePolicy, lang3]);
+
+  // Languages with no hand-written card text (everything except English, Hindi and Marathi) get the finished
+  // English card text translated once by the server. If the key is missing, the call is slow or it fails,
+  // the English text stays exactly as it was. Never used in the scripted judge demo.
+  const needsTranslation = lang3 === 'en' && language !== 'en' && !demoActive && step === 5;
+  const [translated, setTranslated] = useState<{ key: string; summary: string; cards: { summary: string; metric: string }[] } | null>(null);
+  const [translating, setTranslating] = useState(false);
+  const translateKey = useMemo(() => {
+    if (!needsTranslation) return '';
+    const raw = [language, roadmapSummaryBase, ...fiveCardsBase.map((c) => `${c.summary}|${c.highlightMetric}`)].join('~');
+    let h = 0;
+    for (let i = 0; i < raw.length; i++) h = (h * 31 + raw.charCodeAt(i)) | 0;
+    return `${language}-${h}`;
+  }, [needsTranslation, language, roadmapSummaryBase, fiveCardsBase]);
+
+  useEffect(() => {
+    if (!translateKey || !roadmapSummaryBase) { setTranslating(false); return; }
+    if (translated?.key === translateKey) { setTranslating(false); return; }
+    const info = getLanguageInfo(language);
+    const ctrl = new AbortController();
+    const timer = window.setTimeout(() => ctrl.abort(), 11000);
+    let live = true;
+    setTranslating(true);
+    const items = [...fiveCardsBase.map((c) => c.summary), ...fiveCardsBase.map((c) => c.highlightMetric)];
+    fetch('/api/ai/translate-policy', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: ctrl.signal,
+      body: JSON.stringify({
+        cacheKey: `home-${translateKey}`,
+        targetLanguageCode: language,
+        targetLanguageName: info.englishName,
+        nativeName: info.nativeName,
+        script: info.script,
+        title: 'Roadmap',
+        summary: roadmapSummaryBase,
+        items,
+      }),
+    })
+      .then((r) => r.json())
+      .then((d) => {
+        if (!live) return;
+        const ok = d && d.source !== 'fallback' && Array.isArray(d.items) && d.items.length === items.length && typeof d.summary === 'string' && d.summary.trim();
+        if (ok) {
+          setTranslated({
+            key: translateKey,
+            summary: d.summary,
+            cards: fiveCardsBase.map((_, i) => ({ summary: String(d.items[i] || ''), metric: String(d.items[i + fiveCardsBase.length] || '') })),
+          });
+        }
+      })
+      .catch(() => {})
+      .finally(() => { window.clearTimeout(timer); if (live) setTranslating(false); });
+    return () => { live = false; window.clearTimeout(timer); ctrl.abort(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [translateKey]);
+
+  const useTranslated = !!translated && translated.key === translateKey && !!translateKey;
+  const fiveCards = useMemo(
+    () =>
+      useTranslated && translated
+        ? fiveCardsBase.map((c, i) => ({
+            ...c,
+            summary: translated.cards[i]?.summary || c.summary,
+            highlightMetric: translated.cards[i]?.metric || c.highlightMetric,
+          }))
+        : fiveCardsBase,
+    [fiveCardsBase, translated, useTranslated]
+  );
+  const roadmapSummary = useTranslated && translated ? translated.summary : roadmapSummaryBase;
 
   // Read the summary aloud once, right after the person finishes the four answers (not on reload, not in the demo).
   useEffect(() => {
-    if (step !== 5 || !summaryPendingRef.current || demoActive || !roadmapSummary) return;
+    if (step !== 5 || !summaryPendingRef.current || demoActive || !roadmapSummary || translating) return;
     const timer = window.setTimeout(() => {
       if (!summaryPendingRef.current) return;
       summaryPendingRef.current = false;
@@ -893,7 +963,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
       );
     }, 900);
     return () => window.clearTimeout(timer);
-  }, [step, demoActive, roadmapSummary, langSupport.requested.speechLang]);
+  }, [step, demoActive, roadmapSummary, translating, langSupport.requested.speechLang]);
 
   // Execute a specific Judge Demo stage (0..6)
   const executeDemoStage = useCallback(
