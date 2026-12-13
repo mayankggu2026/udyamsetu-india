@@ -3,7 +3,7 @@
  * Both are collapsed by default so the home screen stays short on a phone.
  * Wording and rules live in data/exportGuide.ts.
  */
-import React from 'react';
+import React, { useMemo } from 'react';
 import { ChevronDown, ExternalLink, Globe2, ListChecks, Volume2, VolumeX } from 'lucide-react';
 import type { BusinessKindId } from '../data/businessLicences';
 import {
@@ -14,6 +14,7 @@ import {
   type SchemeLine,
 } from '../data/exportGuide';
 import { toL3 } from '../data/homeL10n';
+import { useTranslatedStrings } from '../utils/useTranslatedStrings';
 
 interface Props {
   kind: BusinessKindId;
@@ -24,10 +25,10 @@ interface Props {
   stopLabel: string;
 }
 
-function SchemeList({ title, lines, language }: { title: string; lines: SchemeLine[]; language: string }) {
+function SchemeList({ title, lines, language, T }: { title: string; lines: SchemeLine[]; language: string; T: (s: string) => string }) {
   if (lines.length === 0) return null;
   const fitLabel = (f: SchemeLine['fit']) =>
-    f === 'yes' ? t3(EXPORT_GUIDE_COPY.fitYes, language) : f === 'maybe' ? t3(EXPORT_GUIDE_COPY.fitMaybe, language) : '';
+    f === 'yes' ? T(t3(EXPORT_GUIDE_COPY.fitYes, language)) : f === 'maybe' ? T(t3(EXPORT_GUIDE_COPY.fitMaybe, language)) : '';
   return (
     <div className="space-y-2">
       <h4 className="text-base font-bold text-[#0F2A4A]">{title}</h4>
@@ -38,14 +39,14 @@ function SchemeList({ title, lines, language }: { title: string; lines: SchemeLi
               <span className="font-bold text-[#0F172A] text-sm sm:text-base">{s.name}</span>
               {s.fit && <span className="text-xs font-semibold text-[#15803D]">{fitLabel(s.fit)}</span>}
             </div>
-            <p className="text-sm text-[#0F172A] leading-relaxed">{s.text}</p>
+            <p className="text-sm text-[#0F172A] leading-relaxed">{T(s.text)}</p>
             <a
               href={s.url}
               target="_blank"
               rel="noopener noreferrer"
               className="text-xs sm:text-sm text-[#0F2A4A] font-semibold underline underline-offset-2 hover:text-[#15803D] inline-flex items-center gap-1 min-h-[44px]"
             >
-              <span>{t3(EXPORT_GUIDE_COPY.officialSite, language)}: {s.domain}</span>
+              <span>{T(t3(EXPORT_GUIDE_COPY.officialSite, language))}: {s.domain}</span>
               <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
             </a>
           </li>
@@ -89,7 +90,21 @@ export default function ExportGrowthSection({ kind, language, speakingCardId, on
   const l = toL3(language);
   const card = getExportCard(kind, language);
   const guide = getStartGuide(kind, language);
-  const indicative = EXPORT_GUIDE_COPY.indicative[l];
+  const indicativeEn = EXPORT_GUIDE_COPY.indicative[l];
+  const needsTr = l === 'en' && language !== 'en';
+  const trStrings = useMemo(
+    () => [
+      EXPORT_GUIDE_COPY.exportTitle[l], EXPORT_GUIDE_COPY.exportBadge[l], EXPORT_GUIDE_COPY.firstSteps[l],
+      EXPORT_GUIDE_COPY.exportSchemes[l], EXPORT_GUIDE_COPY.otherSchemes[l], EXPORT_GUIDE_COPY.guideTitle[l],
+      EXPORT_GUIDE_COPY.guideBadge[l], indicativeEn, t3(EXPORT_GUIDE_COPY.fitYes, language),
+      t3(EXPORT_GUIDE_COPY.fitMaybe, language), t3(EXPORT_GUIDE_COPY.officialSite, language),
+      ...(card ? [card.notes, card.speech, ...card.firstSteps, ...card.schemes.map((x) => x.text)] : []),
+      guide.speech, ...guide.steps, ...guide.schemes.map((x) => x.text),
+    ],
+    [l, language, card, guide, indicativeEn]
+  );
+  const T = useTranslatedStrings(trStrings, language, needsTr);
+  const indicative = T(indicativeEn);
 
   const summaryClass =
     'list-none cursor-pointer min-h-[56px] px-5 py-3 flex items-center justify-between gap-3 [&::-webkit-details-marker]:hidden';
@@ -104,24 +119,24 @@ export default function ExportGrowthSection({ kind, language, speakingCardId, on
                 <Globe2 className="w-5 h-5" aria-hidden="true" />
               </span>
               <span className="min-w-0">
-                <span className="block font-display text-lg sm:text-xl font-bold text-[#0F2A4A]">{EXPORT_GUIDE_COPY.exportTitle[l]}</span>
-                <span className="block text-base font-bold text-[#15803D]">{EXPORT_GUIDE_COPY.exportBadge[l]}</span>
+                <span className="block font-display text-lg sm:text-xl font-bold text-[#0F2A4A]">{T(EXPORT_GUIDE_COPY.exportTitle[l])}</span>
+                <span className="block text-base font-bold text-[#15803D]">{T(EXPORT_GUIDE_COPY.exportBadge[l])}</span>
               </span>
             </span>
             <span className="w-9 h-9 rounded-full bg-stone-100 flex items-center justify-center shrink-0"><ChevronDown className="w-5 h-5 text-[#0F2A4A] transition-transform group-open:rotate-180" aria-hidden="true" /></span>
           </summary>
           <div className="px-5 pb-5 space-y-4">
-            <ListenButton cardId="export-growth" text={card.speech} speakingCardId={speakingCardId} onSpeak={onSpeak} listenLabel={listenLabel} stopLabel={stopLabel} />
-            <p className="text-base text-[#0F172A] leading-relaxed">{card.notes}</p>
+            <ListenButton cardId="export-growth" text={T(card.speech)} speakingCardId={speakingCardId} onSpeak={onSpeak} listenLabel={listenLabel} stopLabel={stopLabel} />
+            <p className="text-base text-[#0F172A] leading-relaxed">{T(card.notes)}</p>
             <div className="space-y-2">
-              <h4 className="text-base font-bold text-[#0F2A4A]">{EXPORT_GUIDE_COPY.firstSteps[l]}</h4>
+              <h4 className="text-base font-bold text-[#0F2A4A]">{T(EXPORT_GUIDE_COPY.firstSteps[l])}</h4>
               <ul className="list-disc pl-5 space-y-1.5 text-sm sm:text-base text-[#0F172A] leading-relaxed">
                 {card.firstSteps.map((s, i) => (
-                  <li key={i}>{s}</li>
+                  <li key={i}>{T(s)}</li>
                 ))}
               </ul>
             </div>
-            <SchemeList title={EXPORT_GUIDE_COPY.exportSchemes[l]} lines={card.schemes} language={language} />
+            <SchemeList title={T(EXPORT_GUIDE_COPY.exportSchemes[l])} lines={card.schemes} language={language} T={T} />
             <p className="text-sm font-semibold text-amber-900">{indicative}</p>
           </div>
         </details>
@@ -134,20 +149,20 @@ export default function ExportGrowthSection({ kind, language, speakingCardId, on
               <ListChecks className="w-5 h-5" aria-hidden="true" />
             </span>
             <span className="min-w-0">
-              <span className="block font-display text-lg sm:text-xl font-bold text-[#0F2A4A]">{EXPORT_GUIDE_COPY.guideTitle[l]}</span>
-              <span className="block text-base font-bold text-[#15803D]">{EXPORT_GUIDE_COPY.guideBadge[l]}</span>
+              <span className="block font-display text-lg sm:text-xl font-bold text-[#0F2A4A]">{T(EXPORT_GUIDE_COPY.guideTitle[l])}</span>
+              <span className="block text-base font-bold text-[#15803D]">{T(EXPORT_GUIDE_COPY.guideBadge[l])}</span>
             </span>
           </span>
           <span className="w-9 h-9 rounded-full bg-stone-100 flex items-center justify-center shrink-0"><ChevronDown className="w-5 h-5 text-[#0F2A4A] transition-transform group-open:rotate-180" aria-hidden="true" /></span>
         </summary>
         <div className="px-5 pb-5 space-y-4">
-          <ListenButton cardId="start-guide" text={guide.speech} speakingCardId={speakingCardId} onSpeak={onSpeak} listenLabel={listenLabel} stopLabel={stopLabel} />
+          <ListenButton cardId="start-guide" text={T(guide.speech)} speakingCardId={speakingCardId} onSpeak={onSpeak} listenLabel={listenLabel} stopLabel={stopLabel} />
           <ol className="list-decimal pl-5 space-y-2 text-base text-[#0F172A] leading-relaxed">
             {guide.steps.map((s, i) => (
-              <li key={i}>{s}</li>
+              <li key={i}>{T(s)}</li>
             ))}
           </ol>
-          <SchemeList title={EXPORT_GUIDE_COPY.otherSchemes[l]} lines={guide.schemes} language={language} />
+          <SchemeList title={T(EXPORT_GUIDE_COPY.otherSchemes[l])} lines={guide.schemes} language={language} T={T} />
           <p className="text-sm font-semibold text-amber-900">{indicative}</p>
         </div>
       </details>
