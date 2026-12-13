@@ -73,6 +73,7 @@ import {
   getBusinessKind,
   pickLang3,
 } from '../data/businessLicences';
+import { isBadIdeaHearing } from '../utils/voiceFallback';
 import {
   freshGuidedProfile,
   fuzzyResolveCity,
@@ -757,11 +758,19 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
       languageName: langSupport.effective.englishName,
       nativeName: langSupport.effective.nativeName,
       onPhaseChange: (phase) => setVoicePhase(phase),
-      onTranscript: (transcript: string) => {
+      onTranscript: (transcript: string, meta?: { confidence?: number }) => {
         voiceSessionRef.current = null;
         setVoicePhase('idle');
         if (!transcript.trim()) {
           setVoiceError(copy.friendlyMicError);
+          return;
+        }
+        // Question 1: a shaky guess that names no business, or the app's own question
+        // heard back through the speaker, is not an idea. Ask again instead of using it.
+        if (mode !== 'advisor' && step === 1 && isBadIdeaHearing(transcript, meta?.confidence, detectBusinessKind(transcript) !== 'unknown')) {
+          const again = HOME_MSG.ideaEmpty[lang3];
+          setVoiceError(again);
+          speakText(again, langSupport.requested.speechLang);
           return;
         }
         if (mode === 'advisor') {

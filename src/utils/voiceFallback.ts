@@ -206,3 +206,16 @@ export function cleanTranscriptNoise(raw: string): string {
   if (!cleaned || !/[\p{L}\p{N}]/u.test(cleaned) || /^(?:silence|no speech|inaudible|none|empty)$/i.test(cleaned)) return '';
   return cleaned;
 }
+
+const APP_QUESTION_ECHO_RE = /\b(?:what|which)\s+(?:state|city|place|town)\b|व्हाट\s+स्टेट|कौन\s*सा\s*(?:राज्य|शहर)|कोणत्या\s*(?:राज्यात|शहरात)/i;
+
+/**
+ * True when what the browser heard for "your business idea" should not be used:
+ * the app's own question heard back, or a low-confidence guess with no business named.
+ * `namesBusiness` tells whether the words name a business we know.
+ */
+export function isBadIdeaHearing(text: string, confidence: number | undefined, namesBusiness: boolean): boolean {
+  if (APP_QUESTION_ECHO_RE.test(text)) return true;
+  if (typeof confidence === 'number' && confidence > 0 && confidence < 0.6 && !namesBusiness) return true;
+  return false;
+}

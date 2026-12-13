@@ -4,6 +4,7 @@ import {
   pickSupportedAudioMimeType,
   shouldFallbackToMediaRecorder,
   cleanTranscriptNoise,
+  isBadIdeaHearing,
   shouldRetrySpeechRecognition,
   trimSilentAudioFrames,
 } from '../voiceFallback';
@@ -174,5 +175,18 @@ describe('cleanTranscriptNoise', () => {
     expect(cleanTranscriptNoise('00:00 - 00:03 me achaar banane ka kaam')).toBe('me achaar banane ka kaam');
     expect(cleanTranscriptNoise('मुझे आचार बनाना है')).toBe('मुझे आचार बनाना है');
     expect(cleanTranscriptNoise('Silai ka kaam shuru karna hai')).toBe('Silai ka kaam shuru karna hai');
+  });
+});
+
+describe('isBadIdeaHearing', () => {
+  it('rejects the app question heard back and shaky guesses with no business', () => {
+    expect(isBadIdeaHearing('व्हाट स्टेट व्हाट इवोल्यूशन', 0.9, false)).toBe(true);
+    expect(isBadIdeaHearing('what state are you in', undefined, false)).toBe(true);
+    expect(isBadIdeaHearing('kuch bhi', 0.3, false)).toBe(true);
+  });
+  it('keeps real ideas, and unsure text that still names a business', () => {
+    expect(isBadIdeaHearing('me achaar banana chahta hoon', 0.9, true)).toBe(false);
+    expect(isBadIdeaHearing('achaar', 0.3, true)).toBe(false);
+    expect(isBadIdeaHearing('kuch naya karna hai', undefined, false)).toBe(false);
   });
 });
