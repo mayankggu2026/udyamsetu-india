@@ -883,7 +883,7 @@ export function parseOwnerAnswer(rawText: string): OwnerAnswer {
     const also: EnterpriseProfile['category'] | undefined = sc ? 'SC' : st ? 'ST' : obc ? 'OBC' : undefined;
     return { kind: 'matched', category: 'Women-Owned (>=51%)', ...(also ? { also } : {}) };
   }
-  if (/shg|fpo|group|samuh|samooh|bachat|sahkari|sahakari|coop|समूह|बचत|गट|सहकारी|सहकार/i.test(text) || RX_OWNER_SHG.test(text)) {
+  if (/shg|fpo|group|samuh|samooh|bachat|sahkari|sahakari|coop|self[\s-]?help|producer|utpadak|utpaadak|sangathan|sanstha|society|समूह|बचत|गट|सहकारी|सहकार|उत्पादक|संगठन|संस्था|सोसाइटी|स्वयं\s*सहायता|स्वयंसहायता|स्वयंसहाय्यता|ಉತ್ಪಾದಕ|உற்பத்தியாளர்|ఉత్పత్తిదారు|উৎপাদক|ઉત્પાદક|ഉൽപാദക|ਉਤਪਾਦਕ|ଉତ୍ପାଦକ/i.test(text) || RX_OWNER_SHG.test(text)) {
     return { kind: 'matched', category: 'SHG / FPO / Cooperative', ownership: 'SHG / FPO / Cooperative' };
   }
   const isSc = /\bsc\b|scheduled\s*caste|अनुसूचित\s*जाती|अनुसूचित\s*जाति/.test(text) || RX_OWNER_SC.test(text);

@@ -85,3 +85,15 @@ it('recognises pickle and garlic powder in common spellings', () => {
     expect(detectBusinessKind(t), t).toBe('food');
   }
 });
+
+describe('farmer producer organisation / self-help group wording is understood as SHG / FPO', () => {
+  it.each([
+    'किसान उत्पादक संगठन', 'स्वयं सहायता समूह', 'किसान उत्पादक संगठन है', 'शेतकरी उत्पादक संस्था', 'स्वयं सहायता गट',
+    'farmer producer organisation', 'FPO', 'self help group', 'kisan utpadak sangathan', 'co-operative society',
+    'ರೈತ ಉತ್ಪಾದಕ ಸಂಸ್ಥೆ', 'உழவர் உற்பத்தியாளர் அமைப்பு', 'రైతు ఉత్పత్తిదారు సంఘం', 'কৃষক উৎপাদক সংগঠন', 'ખેડૂત ઉત્પાદક સંગઠન', 'കർഷക ഉൽപാദക സംഘടന', 'ਕਿਸਾਨ ਉਤਪਾਦਕ ਸੰਗਠਨ', 'ଚାଷୀ ଉତ୍ପାଦକ ସଂଗଠନ',
+  ])('%s', (phrase) => {
+    const r = parseOwnerAnswer(phrase);
+    expect(r.kind).toBe('matched');
+    expect((r as { category?: string }).category).toBe('SHG / FPO / Cooperative');
+  });
+});
