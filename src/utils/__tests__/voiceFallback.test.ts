@@ -3,6 +3,7 @@ import {
   computeAudioRms,
   pickSupportedAudioMimeType,
   shouldFallbackToMediaRecorder,
+  cleanTranscriptNoise,
   shouldRetrySpeechRecognition,
   trimSilentAudioFrames,
 } from '../voiceFallback';
@@ -160,5 +161,18 @@ describe('shouldRetrySpeechRecognition — quiet retry for a mic that was not re
     expect(shouldRetrySpeechRecognition({ elapsedMs: 300, retriesUsed: 0, cancelled: true })).toBe(false);
     expect(shouldRetrySpeechRecognition({ errorCode: 'not-allowed', elapsedMs: 300, retriesUsed: 0 })).toBe(false);
     expect(shouldRetrySpeechRecognition({ errorCode: 'service-not-allowed', elapsedMs: 300, retriesUsed: 0 })).toBe(false);
+  });
+});
+
+describe('cleanTranscriptNoise', () => {
+  it('turns silence markers and timestamps into nothing', () => {
+    for (const t of ['00:00 - 00:01 [SILENCE]', '[SILENCE]', '00:00 – 00:03 [inaudible]', '(music)', '  ', '[Music] 0:01']) {
+      expect(cleanTranscriptNoise(t)).toBe('');
+    }
+  });
+  it('keeps real speech, even with a timestamp in front', () => {
+    expect(cleanTranscriptNoise('00:00 - 00:03 me achaar banane ka kaam')).toBe('me achaar banane ka kaam');
+    expect(cleanTranscriptNoise('मुझे आचार बनाना है')).toBe('मुझे आचार बनाना है');
+    expect(cleanTranscriptNoise('Silai ka kaam shuru karna hai')).toBe('Silai ka kaam shuru karna hai');
   });
 });

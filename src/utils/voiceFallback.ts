@@ -190,3 +190,19 @@ export function pickSupportedAudioMimeType(
   }
   return 'audio/webm';
 }
+
+/**
+ * Removes transcription noise such as "00:00 - 00:01 [SILENCE]", "[inaudible]" or "(music)".
+ * Returns an empty string when nothing real was said, so it is never taken as an answer.
+ */
+export function cleanTranscriptNoise(raw: string): string {
+  const cleaned = String(raw || '')
+    .replace(/\[[^\]]*\]|\((?:silence|no speech|inaudible|music|noise|laughter|applause)[^)]*\)/gi, ' ')
+    .replace(/\b\d{1,2}:\d{2}(?::\d{2})?(?:[.,]\d+)?\s*(?:-+>?|–|—|to)?\s*(?=\d{1,2}:\d{2}|$|\s)/g, ' ')
+    .replace(/\b\d{1,2}:\d{2}(?::\d{2})?(?:[.,]\d+)?\b/g, ' ')
+    .replace(/^[\s\-–—>:,.]+|[\s\-–—>:]+$/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+  if (!cleaned || !/[\p{L}\p{N}]/u.test(cleaned) || /^(?:silence|no speech|inaudible|none|empty)$/i.test(cleaned)) return '';
+  return cleaned;
+}

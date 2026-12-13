@@ -8,6 +8,7 @@ import {
   shouldFallbackToMediaRecorder,
   shouldRetrySpeechRecognition,
   trimSilentAudioFrames,
+  cleanTranscriptNoise,
 } from './voiceFallback';
 
 export {
@@ -866,7 +867,7 @@ export function startResilientVoiceInput(options: ResilientVoiceOptions): VoiceS
             error?: string;
           };
 
-          const cleanText = (data.transcript || '').trim();
+          const cleanText = cleanTranscriptNoise(data.transcript || '');
           if (!cleanText) {
             finishAll('no-speech');
             return;

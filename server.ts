@@ -942,6 +942,10 @@ async function startServer() {
 
     const normalizeTranscriptText = (raw: string): string => {
       const stripped = raw
+        .replace(/\[[^\]]*\]|\((?:silence|no speech|inaudible|music|noise|laughter|applause)[^)]*\)/gi, " ")
+        .replace(/\b\d{1,2}:\d{2}(?::\d{2})?(?:[.,]\d+)?\b/g, " ")
+        .replace(/^[\s\-–—>:,.]+|[\s\-–—>:]+$/g, "")
+        .replace(/\s{2,}/g, " ")
         .trim()
         .replace(/^["'`]+|["'`]+$/g, "")
         .trim();
