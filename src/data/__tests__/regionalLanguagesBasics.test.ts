@@ -70,3 +70,18 @@ it('shows owner buttons in the screen language and keeps English, Hindi and Mara
   expect(ownerChipLabel('woman', 'hi', 'hi')).toBe('महिला उद्यमी');
   expect(ownerChipLabel('woman', 'mr', 'mr')).toBe('महिला उद्योजिका');
 });
+
+// Pickle and garlic powder, as people actually say or as the phone writes them down.
+it('recognises pickle and garlic powder in common spellings', () => {
+  for (const t of [
+    'me achaar banane ka kaam shuru karna chahta hoon',
+    'mujhe lehsun ka powder banane ka kaam shuru karna chahta hoon',
+    'lehsan powder', 'dhaniya powder', 'amla powder',
+    'मैं आचार बनाने का काम शुरू करना चाहता हूं', 'आचार बनाना', 'लसुन का पाउडर', 'लहसन पाउडर',
+    'लोणचं', 'लोणची बनवायची आहे',
+    'ಉಪ್ಪಿನಕಾಯಿ ಮಾಡಬೇಕು', 'ஊறுகாய் தயாரிப்பு', 'ఆవకాయ పచ్చడి', 'আচার তৈরি', 'અથાણું બનાવવું', 'അച്ചാർ നിർമ്മാണം', 'ਅਚਾਰ ਬਣਾਉਣਾ', 'ଅଚାର ତିଆରି',
+    'ಬೆಳ್ಳುಳ್ಳಿ ಪುಡಿ', 'பூண்டு பொடி', 'వెల్లుల్లి పొడి', 'রসুন গুঁড়ো', 'લસણ પાવડર', 'വെളുത്തുള്ളി പൊടി', 'ਲਸਣ ਪਾਊਡਰ', 'ରସୁନ ଗୁଣ୍ଡ',
+  ]) {
+    expect(detectBusinessKind(t), t).toBe('food');
+  }
+});
