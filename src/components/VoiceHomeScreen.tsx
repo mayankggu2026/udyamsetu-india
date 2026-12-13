@@ -87,6 +87,7 @@ import {
 } from '../utils/guidedFlowHelpers';
 import { buildCardTexts } from '../data/homeCards';
 import ExportGrowthSection from './ExportGrowthSection';
+import CarryThisSummary from './CarryThisSummary';
 import {
   fmtLakhs,
   HOME_MSG,
@@ -1855,6 +1856,17 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
               );
             })}
           </div>
+
+          {/* One page to carry: first step, papers, bank script, never-pay list, who to ask. Print or WhatsApp. */}
+          <CarryThisSummary
+            language={language}
+            lang3={lang3}
+            businessName={cleanBusinessName(spokenIdea || profile.enterpriseName, businessKindId, language)}
+            placeText={placeLine(profile.district ? localDistrict(profile.district, language) : '', localState(statePolicy.code, statePolicy.name, language))}
+            budgetText={fmtLakhs(totalBudgetLakhs, language).replace(/\.00(?=\s|$)/, '')}
+            districtText={profile.district ? localDistrict(profile.district, language) : ''}
+            budgetWords={HOME_MSG.budgetWord[lang3]}
+          />
 
           {/* Export and growth (only where export is realistic) and How to start (every business). Collapsed by default. */}
           <ExportGrowthSection
