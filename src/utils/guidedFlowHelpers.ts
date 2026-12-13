@@ -283,6 +283,7 @@ for (const [w, n] of Object.entries(NUMBER_WORDS)) {
 function numberWord(tok: string | undefined): number | undefined {
   if (!tok) return undefined;
   if (NUMBER_WORDS[tok] !== undefined) return NUMBER_WORDS[tok];
+  if (KN_TA_WORDS[tok] !== undefined) return KN_TA_WORDS[tok];
   if (/[\u0900-\u097f]/.test(tok)) return NUMBER_FOLDED.get(numFold(tok));
   const r = /^[a-z]{3,}$/.test(tok) ? ROMAN_FOLDED.get(foldIndic(tok)) : undefined;
   return r !== undefined && !Number.isNaN(r) ? r : undefined;
@@ -295,6 +296,16 @@ Object.entries(EN_TENS).forEach(([w, n]) => {
   NUMBER_WORDS[w] = n;
 });
 // "do" (Hinglish two) and the English letter "ek" clash with nothing here; kept as before.
+
+/** Kannada and Tamil spoken numbers (the common round ones a budget uses). Other forms are asked again, never guessed. */
+const KN_TA_WORDS: Record<string, number> = {
+  'ಒಂದು': 1, 'ಎರಡು': 2, 'ಮೂರು': 3, 'ನಾಲ್ಕು': 4, 'ಐದು': 5, 'ಆರು': 6, 'ಏಳು': 7, 'ಎಂಟು': 8, 'ಒಂಬತ್ತು': 9, 'ಹತ್ತು': 10,
+  'ಹನ್ನೆರಡು': 12, 'ಹದಿನೈದು': 15, 'ಇಪ್ಪತ್ತು': 20, 'ಇಪ್ಪತ್ತೈದು': 25, 'ಮೂವತ್ತು': 30, 'ನಲವತ್ತು': 40, 'ಐವತ್ತು': 50,
+  'ಅರವತ್ತು': 60, 'ಎಪ್ಪತ್ತು': 70, 'ಎಂಬತ್ತು': 80, 'ತೊಂಬತ್ತು': 90, 'ನೂರು': 100,
+  'ஒன்று': 1, 'இரண்டு': 2, 'மூன்று': 3, 'நான்கு': 4, 'ஐந்து': 5, 'ஆறு': 6, 'ஏழு': 7, 'எட்டு': 8, 'ஒன்பது': 9, 'பத்து': 10,
+  'பன்னிரண்டு': 12, 'பதினைந்து': 15, 'இருபது': 20, 'இருபத்தைந்து': 25, 'முப்பது': 30, 'நாற்பது': 40, 'ஐம்பது': 50,
+  'அறுபது': 60, 'எழுபது': 70, 'எண்பது': 80, 'தொண்ணூறு': 90, 'நூறு': 100,
+};
 
 /**
  * Replaces English and Devanagari number words (1-100, including "thirty five") with digits, so a later amount parser sees "35 lakh".
@@ -312,6 +323,7 @@ export function replaceNumberWordsWithDigits(text: string): string {
     if (eIdx >= 1) return eIdx;
     if (w === 'hundred') return 100;
     { const nw = /[ऀ-ॿ]/.test(w) ? numberWord(w) : undefined; if (nw !== undefined && Number.isInteger(nw)) return nw; }
+    if (KN_TA_WORDS[w] !== undefined) return KN_TA_WORDS[w];
     return null;
   };
   const consumed = new Set<number>();
