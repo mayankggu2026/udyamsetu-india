@@ -437,6 +437,11 @@ export const HOME_MSG = {
     hi: (stage: number, secs: number) => `जज डेमो (मराठी आवाज़) · चरण ${stage} / 7 · ${secs} सेकंड`,
     mr: (stage: number, secs: number) => `परीक्षक डेमो (मराठी आवाज) · टप्पा ${stage} / 7 · ${secs} सेकंद`,
   },
+  demoBannerTitleHi: {
+    en: (stage: number, secs: number) => `Judge Demo (Hindi voice, 1:55) · Stage ${stage} of 7 · ${secs}s`,
+    hi: (stage: number, secs: number) => `जज डेमो (हिंदी आवाज़, 1:55) · चरण ${stage} / 7 · ${secs} सेकंड`,
+    mr: (stage: number, secs: number) => `परीक्षक डेमो (हिंदी आवाज, 1:55) · टप्पा ${stage} / 7 · ${secs} सेकंद`,
+  },
   demoBannerBody: {
     en: 'Kolhapur woman entrepreneur: flour and spice mill (₹25 lakh) · Live voice, 5 cards and advisor questions ·',
     hi: 'कोल्हापुर की महिला उद्यमी: आटा और मसाला चक्की (₹25 लाख) · लाइव आवाज़, 5 कार्ड और सलाहकार के सवाल ·',

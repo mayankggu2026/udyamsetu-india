@@ -51,6 +51,20 @@ export const JUDGE_DEMO_PROFILE: EnterpriseProfile = {
 export const JUDGE_DEMO_IDEA_SPEECH_MR =
   'नमस्कार, मी कोल्हापूरची महिला उद्योजिका आहे. मला २५ लाख रुपयांच्या बजेटमध्ये पिठाची गिरणी आणि मसाला उद्योग सुरू करायचा आहे.';
 
+// Hindi 1:55 judge demo (same Kolhapur journey, Hindi voice). The advisor engine is asked the English question with
+// language 'hi', exactly as the Marathi demo does with 'mr'.
+export const JUDGE_DEMO_PROFILE_HI: EnterpriseProfile = {
+  ...JUDGE_DEMO_PROFILE,
+  enterpriseName: 'कोल्हापुर आटा चक्की एवं मसाला उद्योग',
+  promoterName: 'सुनीता पाटिल',
+};
+
+export const JUDGE_DEMO_IDEA_SPEECH_HI =
+  'नमस्कार, मैं कोल्हापुर की महिला उद्यमी हूँ। मुझे पच्चीस लाख रुपये के बजट में आटा चक्की और मसाला उद्योग शुरू करना है।';
+
+export const JUDGE_DEMO_ADVISOR_QUESTION_HI =
+  'मैंने पिछले महीने अपने पैसों से आटा चक्की की मशीन पहले ही खरीद ली है। क्या मुझे उसी मशीन पर PMEGP और राज्य सब्सिडी दोनों मिल सकती हैं?';
+
 export const JUDGE_DEMO_ADVISOR_QUESTION_EN =
   'I already bought my flour mill machinery last month with my own money. Can I still claim PMEGP and also the state subsidy for the same machine?';
 

@@ -30,6 +30,7 @@ interface HeaderProps {
   onOpenSimpleMode: () => void;
   onOpenAskExpert: () => void;
   onStartJudgeDemo?: () => void;
+  onStartJudgeDemoHindi?: () => void;
   onOpenAdvancedTools?: () => void;
 }
 
@@ -72,6 +73,7 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenSimpleMode,
   onOpenAskExpert,
   onStartJudgeDemo,
+  onStartJudgeDemoHindi,
   onOpenAdvancedTools,
 }) => {
   const langInfo = getLanguageInfo(language);
@@ -188,6 +190,21 @@ export const Header: React.FC<HeaderProps> = ({
                   >
                     <Play className="w-4 h-4 text-[#0F2A4A] shrink-0" aria-hidden="true" />
                     <span className="truncate">{menu.demoForJudges}</span>
+                  </button>
+                )}
+
+                {onStartJudgeDemoHindi && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onStartJudgeDemoHindi();
+                    }}
+                    className="w-full min-h-[46px] px-4 py-2.5 text-left text-sm font-semibold text-[#0F2A4A] hover:bg-stone-50 flex items-center gap-3 cursor-pointer"
+                  >
+                    <Play className="w-4 h-4 text-[#15803D] shrink-0" aria-hidden="true" />
+                    <span className="truncate">{menu.demoForJudgesHindi}</span>
                   </button>
                 )}
 

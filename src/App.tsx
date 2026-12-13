@@ -129,6 +129,7 @@ export default function App() {
   const [simpleVoiceMode, setSimpleVoiceMode] = useState<boolean>(false);
   const [advancedToolsOpen, setAdvancedToolsOpen] = useState<boolean>(Boolean(initialShared));
   const [judgeDemoTriggerCount, setJudgeDemoTriggerCount] = useState<number>(0);
+  const [judgeDemoVariant, setJudgeDemoVariant] = useState<'mr60' | 'hi115'>('mr60');
   const [ideaReady, setIdeaReady] = useState(false);
   const [userMode, setUserMode] = useState<UserMode>(
     initialShared?.userMode ?? savedWorkspace?.userMode ?? 'self'
@@ -465,6 +466,12 @@ export default function App() {
         onOpenSimpleMode={() => void handleOpenSimpleVoiceMode()}
         onOpenAskExpert={() => setAskExpertOpen(true)}
         onStartJudgeDemo={() => {
+          setJudgeDemoVariant('mr60');
+          setJudgeDemoTriggerCount((c) => c + 1);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onStartJudgeDemoHindi={() => {
+          setJudgeDemoVariant('hi115');
           setJudgeDemoTriggerCount((c) => c + 1);
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
@@ -498,6 +505,7 @@ export default function App() {
         onSelectLanguage={setLanguage}
         onOpenDetailModule={(mod) => openAdvancedModule(mod)}
         demoTriggerCount={judgeDemoTriggerCount}
+        demoVariant={judgeDemoVariant}
       />
 
       {/* Advanced Tools Section (All 6 existing tabs preserved intact below the clean home screen) */}

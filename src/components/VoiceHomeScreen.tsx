@@ -47,6 +47,9 @@ import {
 import {
   getVoiceHomeCopy,
   JUDGE_DEMO_ADVISOR_QUESTION_EN,
+  JUDGE_DEMO_ADVISOR_QUESTION_HI,
+  JUDGE_DEMO_IDEA_SPEECH_HI,
+  JUDGE_DEMO_PROFILE_HI,
   JUDGE_DEMO_ADVISOR_QUESTION_MR,
   JUDGE_DEMO_IDEA_SPEECH_MR,
   JUDGE_DEMO_PROFILE,
@@ -116,6 +119,8 @@ interface VoiceHomeScreenProps {
   onSelectLanguage: (lang: LanguageCode) => void;
   onOpenDetailModule: (mod: ActiveModule) => void;
   demoTriggerCount?: number;
+  /** Which scripted judge demo the header menu asked for ('mr60' default). */
+  demoVariant?: DemoVariant;
 }
 
 type HomeStep = 1 | 2 | 3 | 4 | 5;
@@ -158,6 +163,21 @@ const QUICK_OWNERS: Array<{
 ];
 
 const DEMO_STAGE_DURATIONS_MS = [10000, 7500, 7500, 8000, 8000, 7000, 12000]; // Total = 60,000ms (60s)
+
+// Two scripted judge demos share one engine: the original 60 s Marathi demo and a 1:55 Hindi demo (voice-first walk).
+type DemoVariant = 'mr60' | 'hi115';
+const DEMO_VARIANTS: Record<
+  DemoVariant,
+  { lang: 'mr' | 'hi'; speech: string; durations: number[]; totalSec: number }
+> = {
+  mr60: { lang: 'mr', speech: 'mr-IN', durations: DEMO_STAGE_DURATIONS_MS, totalSec: 60 },
+  hi115: {
+    lang: 'hi',
+    speech: 'hi-IN',
+    durations: [14000, 15000, 15000, 17000, 17000, 14000, 23000], // Total = 115,000ms (1:55)
+    totalSec: 115,
+  },
+};
 
 // Hint inside the typing box, in the user's language (machine-written; a native speaker should review).
 const IDEA_PLACEHOLDER: Record<string, string> = {
@@ -225,6 +245,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
   onSelectLanguage,
   onOpenDetailModule,
   demoTriggerCount = 0,
+  demoVariant: demoVariantProp = 'mr60',
 }) => {
   const copy = useMemo(() => getVoiceHomeCopy(language), [language]);
   const langSupport = resolveLanguageSupport(language);
@@ -322,6 +343,8 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
   const [demoActive, setDemoActive] = useState<boolean>(false);
   const [demoPaused, setDemoPaused] = useState<boolean>(false);
   const [demoStage, setDemoStage] = useState<number>(0); // 0..6
+  const [demoVariant, setDemoVariant] = useState<DemoVariant>('mr60');
+  const demoVariantRef = useRef<DemoVariant>('mr60');
   const [demoSecondsLeft, setDemoSecondsLeft] = useState<number>(60);
   const demoTimerRef = useRef<number | null>(null);
   const demoCountdownRef = useRef<number | null>(null);
@@ -1008,11 +1031,16 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
     (stageIndex: number) => {
       stopSpeech();
       setDemoStage(stageIndex);
+      const v = DEMO_VARIANTS[demoVariantRef.current];
+      const isHi = demoVariantRef.current === 'hi115';
+      const demoProfile = isHi ? JUDGE_DEMO_PROFILE_HI : JUDGE_DEMO_PROFILE;
+      const demoIdea = isHi ? JUDGE_DEMO_IDEA_SPEECH_HI : JUDGE_DEMO_IDEA_SPEECH_MR;
+      const demoQuestion = isHi ? JUDGE_DEMO_ADVISOR_QUESTION_HI : JUDGE_DEMO_ADVISOR_QUESTION_MR;
 
       if (stageIndex === 0) {
-        onSelectLanguage('mr');
-        onChangeProfile(JUDGE_DEMO_PROFILE);
-        setSpokenIdea(JUDGE_DEMO_IDEA_SPEECH_MR);
+        onSelectLanguage(v.lang);
+        onChangeProfile(demoProfile);
+        setSpokenIdea(demoIdea);
         setPickedKind(null);
         setOwnerAssumed(false);
         setPlaceAnswered(true);
@@ -1021,7 +1049,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
         demoAnswerRef.current = null;
         setAdvisorQuestion('');
         setStep(1);
-        speakText(JUDGE_DEMO_IDEA_SPEECH_MR, 'mr-IN');
+        speakText(demoIdea, v.speech);
         return;
       }
 
@@ -1029,11 +1057,11 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
         setStep(5);
         // Round 3 (R3-12): the judge must not see an empty advisor box. From stage 5 the question is already typed in,
         // and at stage 6 the live answer is fetched (without speech) so it is on screen before the advisor stage.
-        if (stageIndex >= 4) setAdvisorQuestion(JUDGE_DEMO_ADVISOR_QUESTION_MR);
+        if (stageIndex >= 4) setAdvisorQuestion(demoQuestion);
         if (stageIndex === 5) {
           void runLiveAdvisorQuestion(JUDGE_DEMO_ADVISOR_QUESTION_EN, {
-            overrideProfile: JUDGE_DEMO_PROFILE,
-            overrideLangCode: 'mr',
+            overrideProfile: demoProfile,
+            overrideLangCode: v.lang,
             speakResult: false,
           });
         }
@@ -1041,8 +1069,8 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
         if (card) {
           setSpeakingCardId(card.id);
           speakText(
-            `${card.title}. ${card.summary} ${HOME_MSG.listenNote.mr}`,
-            'mr-IN',
+            `${card.title}. ${card.summary} ${HOME_MSG.listenNote[v.lang]}`,
+            v.speech,
             () => setSpeakingCardId(card.id),
             () => setSpeakingCardId((prev) => (prev === card.id ? null : prev))
           );
@@ -1053,7 +1081,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
       if (stageIndex === 6) {
         setStep(5);
         setSpeakingCardId(null);
-        setAdvisorQuestion(JUDGE_DEMO_ADVISOR_QUESTION_MR);
+        setAdvisorQuestion(demoQuestion);
         // Bring the question and the answer into view (the page is long, the box sits below the cards).
         window.setTimeout(() => {
           advisorBoxRef.current?.scrollIntoView({
@@ -1064,11 +1092,11 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
         // The live answer was fetched during the previous stage; read it aloud. If it is missing (slow network), fetch it now.
         const ready = demoAnswerRef.current;
         if (ready) {
-          speakText(ready.split('\n').slice(0, 3).join(' '), 'mr-IN');
+          speakText(ready.split('\n').slice(0, 3).join(' '), v.speech);
         } else {
           void runLiveAdvisorQuestion(JUDGE_DEMO_ADVISOR_QUESTION_EN, {
-            overrideProfile: JUDGE_DEMO_PROFILE,
-            overrideLangCode: 'mr',
+            overrideProfile: demoProfile,
+            overrideLangCode: v.lang,
             speakResult: true,
           });
         }
@@ -1077,16 +1105,21 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
     [onSelectLanguage, onChangeProfile, fiveCards, runLiveAdvisorQuestion]
   );
 
-  const startJudgeDemo = useCallback(() => {
-    stopActiveVoice();
-    stopSpeech();
-    clearDemoTimers();
-    setDemoActive(true);
-    setDemoPaused(false);
-    setDemoSecondsLeft(60);
-    setDemoStage(0);
-    executeDemoStage(0);
-  }, [stopActiveVoice, clearDemoTimers, executeDemoStage]);
+  const startJudgeDemo = useCallback(
+    (variant: DemoVariant = 'mr60') => {
+      stopActiveVoice();
+      stopSpeech();
+      clearDemoTimers();
+      demoVariantRef.current = variant;
+      setDemoVariant(variant);
+      setDemoActive(true);
+      setDemoPaused(false);
+      setDemoSecondsLeft(DEMO_VARIANTS[variant].totalSec);
+      setDemoStage(0);
+      executeDemoStage(0);
+    },
+    [stopActiveVoice, clearDemoTimers, executeDemoStage]
+  );
 
   const stopJudgeDemo = useCallback(() => {
     clearDemoTimers();
@@ -1100,9 +1133,9 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
   useEffect(() => {
     if (demoTriggerCount > lastTriggerRef.current) {
       lastTriggerRef.current = demoTriggerCount;
-      startJudgeDemo();
+      startJudgeDemo(demoVariantProp);
     }
-  }, [demoTriggerCount, startJudgeDemo]);
+  }, [demoTriggerCount, demoVariantProp, startJudgeDemo]);
 
   // Self-running 60-second demo timer loop
   useEffect(() => {
@@ -1115,7 +1148,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
       setDemoSecondsLeft((prev) => (prev > 0 ? prev - 1 : 0));
     }, 1000);
 
-    const stageMs = DEMO_STAGE_DURATIONS_MS[demoStage] ?? 8000;
+    const stageMs = DEMO_VARIANTS[demoVariant].durations[demoStage] ?? 8000;
     demoTimerRef.current = window.setTimeout(() => {
       if (demoStage < 6) {
         executeDemoStage(demoStage + 1);
@@ -1127,7 +1160,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
     }, stageMs);
 
     return () => clearDemoTimers();
-  }, [demoActive, demoPaused, demoStage, clearDemoTimers, executeDemoStage]);
+  }, [demoActive, demoPaused, demoStage, demoVariant, clearDemoTimers, executeDemoStage]);
 
   const isListening =
     voicePhase === 'listening-speech' || voicePhase === 'recording-fallback';
@@ -1149,7 +1182,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="min-w-0">
               <div className="text-sm sm:text-base font-bold">
-                {HOME_MSG.demoBannerTitle[lang3](demoStage + 1, demoSecondsLeft)}
+                {(demoVariant === 'hi115' ? HOME_MSG.demoBannerTitleHi : HOME_MSG.demoBannerTitle)[lang3](demoStage + 1, demoSecondsLeft)}
               </div>
               <p className="text-sm text-emerald-100 mt-0.5">
                 {HOME_MSG.demoBannerBody[lang3]} {lang3 === 'en' ? INDICATIVE_VERIFY_NOTICE : HOME_MSG.listenNote[lang3]}
@@ -1395,7 +1428,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
 
             <button
               type="button"
-              onClick={startJudgeDemo}
+              onClick={() => startJudgeDemo()}
               className="min-h-[44px] px-3 py-2 text-sm text-slate-700 hover:text-[#0F2A4A] font-semibold underline underline-offset-4 decoration-stone-400 inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Play className="w-3.5 h-3.5 text-[#15803D] fill-current" aria-hidden="true" />
