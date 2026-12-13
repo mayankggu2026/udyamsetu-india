@@ -54,6 +54,22 @@ function pcm16Base64ToFloat32(base64: string): Float32Array {
   return samples;
 }
 
+/** The live call streams speech as many small text pieces. Join consecutive pieces from the same
+ *  speaker into one bubble so an answer reads as one message, not a line per fragment. */
+function appendStreamChunk(
+  prev: TranscriptEntry[],
+  kind: 'in' | 'out',
+  speaker: TranscriptEntry['speaker'],
+  chunk: string,
+): TranscriptEntry[] {
+  const last = prev[prev.length - 1];
+  if (last && last.id.startsWith(`${kind}-`)) {
+    const needsSpace = !/\s$/.test(last.text) && !/^[\s.,;:!?)\]”’'"]/.test(chunk);
+    return [...prev.slice(0, -1), { ...last, text: last.text + (needsSpace ? ' ' : '') + chunk }];
+  }
+  return [...prev, { id: `${kind}-${Date.now()}-${Math.random()}`, speaker, text: chunk }];
+}
+
 export const LiveVoiceAdvisorModal: React.FC<LiveVoiceAdvisorModalProps> = ({
   isOpen,
   onClose,
@@ -258,10 +274,7 @@ export const LiveVoiceAdvisorModal: React.FC<LiveVoiceAdvisorModalProps> = ({
           }
           if (msg.inputTranscript) {
             const spokenText = msg.inputTranscript;
-            setTranscripts((prev) => [
-              ...prev,
-              { id: `in-${Date.now()}-${Math.random()}`, speaker: 'You', text: spokenText },
-            ]);
+            setTranscripts((prev) => appendStreamChunk(prev, 'in', 'You', spokenText));
             const navMatch = detectVoiceNavigationTarget(spokenText);
             if (navMatch) {
               onNavigateRef.current(navMatch.module);
@@ -280,10 +293,7 @@ export const LiveVoiceAdvisorModal: React.FC<LiveVoiceAdvisorModalProps> = ({
             }
           }
           if (msg.outputTranscript) {
-            setTranscripts((prev) => [
-              ...prev,
-              { id: `out-${Date.now()}-${Math.random()}`, speaker: 'Advisor', text: msg.outputTranscript! },
-            ]);
+            setTranscripts((prev) => appendStreamChunk(prev, 'out', 'Advisor', msg.outputTranscript!));
           }
         } catch {
           // ignore malformed messages
