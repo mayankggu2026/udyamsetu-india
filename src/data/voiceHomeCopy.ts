@@ -73,6 +73,8 @@ export interface VoiceHomeStrings {
   qBudgetTitle: string;
   qBudgetHint: string;
   qOwnerTitle: string;
+  /** Said aloud before the next question: "Got it." (machine-written for the eight non-hand-written languages; a native speaker should review) */
+  gotIt: string;
   qOwnerHint: string;
   resultsHeading: string;
   listenCard: string;
@@ -121,6 +123,7 @@ const VOICE_HOME_STRINGS: Record<CoreUiLanguageCode, VoiceHomeStrings> = {
     qBudgetTitle: 'How much total budget do you plan to invest?',
     qBudgetHint: 'Say the amount in rupees or lakhs (for example: 25 lakhs)',
     qOwnerTitle: 'Who owns the business?',
+    gotIt: 'Got it.',
     qOwnerHint: 'Say woman entrepreneur, general, SC/ST, or women group / SHG',
     resultsHeading: 'Your 5-step setup roadmap',
     listenCard: 'Listen',
@@ -167,6 +170,7 @@ const VOICE_HOME_STRINGS: Record<CoreUiLanguageCode, VoiceHomeStrings> = {
     qBudgetTitle: 'आप कुल कितना बजट लगाना चाहते हैं?',
     qBudgetHint: 'लाख में बजट बोलें (जैसे: 25 लाख रुपये)',
     qOwnerTitle: 'इस व्यवसाय का मालिक कौन है?',
+    gotIt: 'ठीक है, यह दर्ज हो गया।',
     qOwnerHint: 'बोलें: महिला उद्यमी, सामान्य, SC/ST या स्वयं सहायता समूह',
     resultsHeading: 'आपका 5-कार्ड आसान रोडमैप',
     listenCard: 'सुनें',
@@ -213,6 +217,7 @@ const VOICE_HOME_STRINGS: Record<CoreUiLanguageCode, VoiceHomeStrings> = {
     qBudgetTitle: 'तुम्ही एकूण किती गुंतवणूक (बजेट) करणार आहात?',
     qBudgetHint: 'लाखामध्ये रक्कम बोला (उदा. 25 लाख रुपये)',
     qOwnerTitle: 'व्यवसायाचे मालक कोण आहेत?',
+    gotIt: 'ठीक आहे, नोंद झाली.',
     qOwnerHint: 'बोला: महिला उद्योजिका, सर्वसाधारण, SC/ST किंवा बचत गट',
     resultsHeading: 'तुमचा 5-कार्ड सोपा आराखडा',
     listenCard: 'ऐका',
@@ -259,6 +264,7 @@ const VOICE_HOME_STRINGS: Record<CoreUiLanguageCode, VoiceHomeStrings> = {
     qBudgetTitle: 'আপনি মোট কত টাকা বিনিয়োগ করতে চান?',
     qBudgetHint: 'লক্ষে বাজেট বলুন (যেমন: ২৫ লক্ষ টাকা)',
     qOwnerTitle: 'ব্যবসার মালিক কে?',
+    gotIt: 'ঠিক আছে, লেখা হয়েছে।',
     qOwnerHint: 'বলুন: মহিলা উদ্যোক্তা, সাধারণ, SC/ST বা স্বনির্ভর গোষ্ঠী',
     resultsHeading: 'আপনার ৫-ধাপের সহজ রোডম্যাপ',
     listenCard: 'শুনুন',
@@ -305,6 +311,7 @@ const VOICE_HOME_STRINGS: Record<CoreUiLanguageCode, VoiceHomeStrings> = {
     qBudgetTitle: 'మీరు మొత్తం ఎంత పెట్టుబడి పెట్టాలనుకుంటున్నారు?',
     qBudgetHint: 'లక్షల్లో చెప్పండి (ఉదా: 25 లక్షలు)',
     qOwnerTitle: 'ఈ వ్యాపారానికి యజమాని ఎవరు?',
+    gotIt: 'సరే, నమోదు చేశాను.',
     qOwnerHint: 'మహిళా పారిశ్రామికవేత్త, జనరల్, SC/ST లేదా SHG అని చెప్పండి',
     resultsHeading: 'మీ 5-కార్డ్ సులభమైన ప్రణాళిక',
     listenCard: 'వినండి',
@@ -351,6 +358,7 @@ const VOICE_HOME_STRINGS: Record<CoreUiLanguageCode, VoiceHomeStrings> = {
     qBudgetTitle: 'மொத்த முதலீடு எவ்வளவு திட்டமிடுகிறீர்கள்?',
     qBudgetHint: 'லட்சத்தில் சொல்லுங்கள் (எ.கா: 25 லட்சம்)',
     qOwnerTitle: 'தொழிலின் உரிமையாளர் யார்?',
+    gotIt: 'சரி, பதிவு செய்துவிட்டேன்.',
     qOwnerHint: 'பெண் தொழில்முனைவோர், பொது, SC/ST அல்லது மகளிர் குழு எனச் சொல்லுங்கள்',
     resultsHeading: 'உங்கள் 5-படி எளிய வழிகாட்டி',
     listenCard: 'கேளுங்கள்',
@@ -397,6 +405,7 @@ const VOICE_HOME_STRINGS: Record<CoreUiLanguageCode, VoiceHomeStrings> = {
     qBudgetTitle: 'તમે કુલ કેટલું બજેટ રોકવા માંગો છો?',
     qBudgetHint: 'લાખમાં રકમ બોલો (દા.ત. ૨૫ લાખ)',
     qOwnerTitle: 'આ વ્યવસાયના માલિક કોણ છે?',
+    gotIt: 'ઠીક છે, નોંધ થઈ ગઈ.',
     qOwnerHint: 'બોલો: મહિલા ઉદ્યોગસાહસિક, જનરલ, SC/ST અથવા સખી મંડળ',
     resultsHeading: 'તમારો ૫-કાર્ડ સરળ રોડમેપ',
     listenCard: 'સાંભળો',
@@ -443,6 +452,7 @@ const VOICE_HOME_STRINGS: Record<CoreUiLanguageCode, VoiceHomeStrings> = {
     qBudgetTitle: 'ನೀವು ಒಟ್ಟು ಎಷ್ಟು ಬಜೆಟ್ ಹೂಡಿಕೆ ಮಾಡಲು ಯೋಜಿಸಿದ್ದೀರಿ?',
     qBudgetHint: 'ಲಕ್ಷಗಳಲ್ಲಿ ಹೇಳಿ (ಉದಾ: 25 ಲಕ್ಷ)',
     qOwnerTitle: 'ವ್ಯಾಪಾರದ ಮಾಲೀಕರು ಯಾರು?',
+    gotIt: 'ಸರಿ, ದಾಖಲಾಯಿತು.',
     qOwnerHint: 'ಮಹಿಳಾ ಉದ್ಯಮಿ, ಸಾಮಾನ್ಯ, SC/ST ಅಥವಾ ಸ್ವಸಹಾಯ ಗುಂಪು ಎಂದು ಹೇಳಿ',
     resultsHeading: 'ನಿಮ್ಮ 5-ಕಾರ್ಡ್ ಸರಳ ಮಾರ್ಗಸೂಚಿ',
     listenCard: 'ಕೇಳಿ',
@@ -489,6 +499,7 @@ const VOICE_HOME_STRINGS: Record<CoreUiLanguageCode, VoiceHomeStrings> = {
     qBudgetTitle: 'ആകെ എത്ര രൂപ നിക്ഷേപിക്കാൻ ഉദ്ദേശിക്കുന്നു?',
     qBudgetHint: 'ലക്ഷത്തിൽ പറയൂ (ഉദാ: 25 ലക്ഷം)',
     qOwnerTitle: 'സംരംഭത്തിന്റെ ഉടമ ആരാണ്?',
+    gotIt: 'ശരി, രേഖപ്പെടുത്തി.',
     qOwnerHint: 'വനിതാ സംരംഭക, ജനറൽ, SC/ST അല്ലെങ്കിൽ കുടുംബശ്രീ/SHG എന്ന് പറയൂ',
     resultsHeading: 'നിങ്ങളുടെ 5-കാർഡ് ലളിതമായ വഴികാട്ടി',
     listenCard: 'കേൾക്കുക',
@@ -535,6 +546,7 @@ const VOICE_HOME_STRINGS: Record<CoreUiLanguageCode, VoiceHomeStrings> = {
     qBudgetTitle: 'ਤੁਸੀਂ ਕੁੱਲ ਕਿੰਨਾ ਬਜਟ ਲਗਾਉਣਾ ਚਾਹੁੰਦੇ ਹੋ?',
     qBudgetHint: 'ਲੱਖਾਂ ਵਿੱਚ ਬੋਲੋ (ਜਿਵੇਂ: 25 ਲੱਖ)',
     qOwnerTitle: 'ਕਾਰੋਬਾਰ ਦਾ ਮਾਲਕ ਕੌਣ ਹੈ?',
+    gotIt: 'ਠੀਕ ਹੈ, ਦਰਜ ਹੋ ਗਿਆ।',
     qOwnerHint: 'ਬੋਲੋ: ਮਹਿਲਾ ਉੱਦਮੀ, ਜਨਰਲ, SC/ST ਜਾਂ ਸਵੈ-ਸਹਾਇਤਾ ਸਮੂਹ',
     resultsHeading: 'ਤੁਹਾਡਾ 5-ਕਾਰਡ ਆਸਾਨ ਰੋਡਮੈਪ',
     listenCard: 'ਸੁਣੋ',
@@ -581,6 +593,7 @@ const VOICE_HOME_STRINGS: Record<CoreUiLanguageCode, VoiceHomeStrings> = {
     qBudgetTitle: 'ଆପଣ ମୋଟ କେତେ ବଜେଟ୍ ବିନିଯୋଗ କରିବେ?',
     qBudgetHint: 'ଲକ୍ଷରେ କୁହନ୍ତୁ (ଯଥା: ୨୫ ଲକ୍ଷ)',
     qOwnerTitle: 'ବ୍ୟବସାୟର ମାଲିକ କିଏ?',
+    gotIt: 'ଠିକ୍ ଅଛି, ଲେଖା ହୋଇଗଲା।',
     qOwnerHint: 'କୁହନ୍ତୁ: ମହିଳା ଉଦ୍ୟୋଗୀ, ସାଧାରଣ, SC/ST କିମ୍ବା ସ୍ୱୟଂ ସହାୟକ ଗୋଷ୍ଠୀ',
     resultsHeading: 'ଆପଣଙ୍କ ୫-କାର୍ଡ ସହଜ ରୋଡମ୍ୟାପ୍',
     listenCard: 'ଶୁଣନ୍ତୁ',

@@ -589,7 +589,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
         }
         onChangeProfile(nextProfile);
         advanceTo(2);
-        speakText(copy.qPlaceTitle, langSupport.requested.speechLang);
+        speakText(`${copy.gotIt} ${copy.qPlaceTitle}`, langSupport.requested.speechLang);
         return;
       }
 
@@ -654,7 +654,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
         onChangeProfile(nextProfile);
         setPlaceAnswered(true);
         advanceTo(3);
-        speakText(copy.qBudgetTitle, langSupport.requested.speechLang);
+        speakText(`${copy.gotIt} ${copy.qBudgetTitle}`, langSupport.requested.speechLang);
         return;
       }
 
@@ -688,7 +688,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
         onChangeProfile(nextProfile);
         setBudgetAnswered(true);
         advanceTo(4);
-        speakText(copy.qOwnerTitle, langSupport.requested.speechLang);
+        speakText(`${copy.gotIt} ${copy.qOwnerTitle}`, langSupport.requested.speechLang);
         return;
       }
 
@@ -719,7 +719,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
         advanceTo(5);
       }
     },
-    [profile, onChangeProfile, copy.qPlaceTitle, copy.qBudgetTitle, copy.qOwnerTitle, lang3, langSupport.requested.speechLang, gateOpen, advanceTo]
+    [profile, onChangeProfile, copy.gotIt, copy.qPlaceTitle, copy.qBudgetTitle, copy.qOwnerTitle, lang3, langSupport.requested.speechLang, gateOpen, advanceTo]
   );
 
   // The person tapped one of the budget choices (quick amounts, or the "lakh or crore?" question).
@@ -735,9 +735,9 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
       setTextInput('');
       setBudgetAnswered(true);
       advanceTo(4);
-      speakText(copy.qOwnerTitle, langSupport.requested.speechLang);
+      speakText(`${copy.gotIt} ${copy.qOwnerTitle}`, langSupport.requested.speechLang);
     },
-    [profile, onChangeProfile, advanceTo, copy.qOwnerTitle, langSupport.requested.speechLang]
+    [profile, onChangeProfile, advanceTo, copy.gotIt, copy.qOwnerTitle, langSupport.requested.speechLang]
   );
 
   // Trigger resilient voice capture for current step (or advisor question on Step 5)
@@ -1492,7 +1492,7 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
                     setVoiceError(null);
                     setPlaceAnswered(true);
                     advanceTo(3);
-                    speakText(copy.qBudgetTitle, langSupport.requested.speechLang);
+                    speakText(`${copy.gotIt} ${copy.qBudgetTitle}`, langSupport.requested.speechLang);
                   }}
                   className="min-h-[44px] px-3 py-2 rounded-xl border border-stone-300 bg-white hover:border-[#15803D] hover:bg-emerald-50 text-left text-base font-semibold text-[#0F2A4A] flex items-center justify-between cursor-pointer transition-colors"
                 >
