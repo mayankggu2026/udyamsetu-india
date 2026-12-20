@@ -89,6 +89,7 @@ import {
   UNSURE_RE,
 } from '../utils/guidedFlowHelpers';
 import { buildCardTexts } from '../data/homeCards';
+import StartSellingSection from './StartSellingSection';
 import ExportGrowthSection from './ExportGrowthSection';
 import CarryThisSummary from './CarryThisSummary';
 import {
@@ -1918,6 +1919,15 @@ export const VoiceHomeScreen: React.FC<VoiceHomeScreenProps> = ({
             budgetText={fmtLakhs(totalBudgetLakhs, language).replace(/\.00(?=\s|$)/, '')}
             districtText={profile.district ? localDistrict(profile.district, language) : ''}
             budgetWords={HOME_MSG.budgetWord[lang3]}
+          />
+
+          {/* Start selling: who will buy from you? Shows only the matching path (GeM, TReDS, IEC or local sales). */}
+          <StartSellingSection
+            language={language}
+            speakingCardId={speakingCardId}
+            onSpeak={speakCardAloud}
+            listenLabel={copy.listenCard}
+            stopLabel={copy.stopAudio}
           />
 
           {/* Export and growth (only where export is realistic) and How to start (every business). Collapsed by default. */}

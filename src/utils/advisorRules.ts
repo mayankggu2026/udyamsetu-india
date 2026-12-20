@@ -1,3 +1,4 @@
+import { sellingRuleFront, type SellingRuleId } from './advisorSelling';
 import {
   buyBeforeSanctionAnswer,
   doubleDipAnswer,
@@ -96,6 +97,7 @@ export interface AdvisorRuleMatch {
     | 'bribe_definition'
     | 'machine_after_sanction'
     | 'safety_not_as_asked'
+    | SellingRuleId
     | BusinessRuleId;
   verdict?: 'Yes' | 'No' | 'Depends';
   answer?: string;
@@ -165,6 +167,10 @@ export function evaluateAdvisorRuleOverride(ctx: AdvisorRuleContext): AdvisorRul
   if (r7) return { matched: true, ruleId: r7.ruleId, verdict: r7.verdict, answer: normalizeIndicDigits(r7.answer) };
   const euph = euphemismBribeAnswer(q, gl);
   if (euph) return { matched: true, ruleId: euph.ruleId, verdict: euph.verdict, answer: normalizeIndicDigits(euph.answer) };
+  // Bribes and false papers are answered above. Next: GeM registration is free, IEC needs no agent, invoices only on RBI-authorised TReDS.
+  // Narrow classes, so every older answer stays as it was.
+  const sell = sellingRuleFront(q, gl);
+  if (sell) return { matched: true, ruleId: sell.ruleId, verdict: sell.verdict, answer: normalizeIndicDigits(sell.answer) };
   const permitted = permittedAnswerFor(q, gl, ctx.profile as any);
   if (permitted) return { matched: true, ruleId: permitted.ruleId, verdict: permitted.verdict, answer: normalizeIndicDigits(permitted.answer) };
   // ROUND 7: ordinary Udyam / DIC / bank-paper / PMEGP-rule questions get a short hedged answer before the risk templates can misread them.
